@@ -115,8 +115,7 @@ function payDesc(o){const P=pagamenti(o);
 function paintTotal(prefix,b,pay){
   const off=parsePrice($(prefix+"-off").value),toPay=r2(b.due+off);
   const el=$(prefix+"-total");
-  if(prefix==="x"){el.hidden=!(toPay>0);el.className="totline";el.innerHTML=`<span class="label">Da incassare</span><b>${money(toPay)}</b>`;$("x-pay-row").hidden=!(toPay>0);
-    $("x-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));return}
+  if(prefix==="x"){paintEditDiff(b,off,pay);return}
   $("c-paybox").hidden=!(toPay>0);
   const offAll=!S.split&&pay==="offerto";
   el.className="totline";el.innerHTML=offAll?`<span class="label">Offerto</span><b>${money(b.due)}</b>`:`<span class="label">Da incassare</span><b>${money(toPay)}</b>`;
@@ -126,6 +125,19 @@ function paintTotal(prefix,b,pay){
   if(S.split){const sig=JSON.stringify([S.smode,S.smode==="piatti"?splitLines():0,S.parts.map(p=>[p.m,p.sel]),S.smode==="piatti"?$("c-off").value:0]);
     if(sig!==S.partSig||$("c-partlist").childElementCount!==S.parts.length){S.partSig=sig;renderParts()}else paintParts();$("c-cash").hidden=true}else paintCash(toPay,pay);
   if(!S.aspConfirm)$("c-create").textContent=toPay<=0?"Crea ordine":offAll?"Crea ordine (offerto)":S.split?"Crea ordine (conto diviso)":`Incassa ${money(toPay)} e crea`;
+}
+/* Modifica: già pagato e differenza, con gli stessi conti di «Salva» (moved in x-save) */
+function editMoved(o,b,off){const nOff=r2(Math.min(o.offerto||0,b.due));return r2(b.due-nOff+off-(o.incassato||0)-(o.offerta||0))}
+function paintEditDiff(b,off,pay){
+  const o=orderByNum(S.editOrder)||{},paid=r2((o.incassato||0)+(o.offerta||0)),diff=editMoved(o,b,off),el=$("x-total");
+  const main=diff>0?`<div class="totline"><span class="label">${paid>0?"Da incassare ancora":"Da incassare"}</span><b>${money(diff)}</b></div>`
+    :diff<0?`<div class="totline give"><span class="label">Da restituire</span><b>${money(-diff)}</b></div>`
+    :`<div class="totline nodiff"><b>Nessuna differenza</b></div>`;
+  el.hidden=!(paid>0||diff>0);el.className="xdiff";
+  el.innerHTML=(paid>0?`<div class="totline paid"><span class="label">Già pagato</span><span class="amt">${money(paid)}</span></div>`:"")+main;
+  $("x-pay-row").hidden=diff===0;$("x-pay-row").querySelector(".label").textContent=diff<0?"Restituisci in":"Pagamento";
+  $("x-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
+  $("x-save").textContent=diff>0?`Salva e incassa ${money(diff)}`:diff<0?`Salva e restituisci ${money(-diff)}`:"Salva modifiche";
 }
 function paintCash(toPay,pay){
   const box=$("c-cash"),el=$("c-resto"),btn=$("c-off-resto");
@@ -618,7 +630,7 @@ $("x-save").addEventListener("click",async()=>{
   const upd={nome:$("x-nome").value.trim(),note:$("x-note").value.trim(),cambi:cc.length?cc:null,righe:b.rr,extra:b.xx,importoMenu:b.menu,importoExtra:b.ext,importo:b.tot,
     singoli:b.ss,importoSingoli:b.sing,incassato:r2(b.due-nOff),offerta:xoff,coperti:S.xCop};
   if(oOff>0)upd.offerto=nOff;
-  const moved=r2(upd.incassato+xoff-(o.incassato||0)-(o.offerta||0));
+  const moved=editMoved(o,b,xoff);
   upd.metodo=moved===0?(o.metodo||(nOff>0?"offerto":"")):(o.metodo&&o.metodo!=="offerto"&&o.metodo!==S.xpay&&(o.incassato||0)>0?"misto":S.xpay);
   if(o.pagamenti){const pid=rid("p");if(moved)upd["pagamenti/"+pid]={i:moved,m:S.xpay,t:Date.now()};if(nOff!==oOff)upd["pagamenti/"+pid+"o"]={i:r2(nOff-oOff),m:"offerto",t:Date.now()}}
   const need=coursesFor(b.rr,b.ss,b.xx,cc);Object.keys(need).forEach(k=>{if(!(o.portate&&o.portate[k]))upd["portate/"+k]=need[k]});

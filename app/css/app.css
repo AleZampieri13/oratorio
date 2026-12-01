@@ -619,6 +619,10 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 #c-lines .cambi>.label,#c-lines .cambi>button[data-cadd],#x-lines .cambi>.label,#x-lines .cambi>button[data-cadd]{display:none}
 #c-paybox{border:0;border-top:2px solid var(--line);border-radius:0;padding:10px 0 0}
 #p-cassa #c-total b,#p-cassa #x-total b{font:800 2.3rem/1.1 var(--f-display)}
+#x-total .paid{color:var(--muted);padding-bottom:2px;border-bottom:1px dashed var(--line)}
+#x-total .paid .amt{font:700 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
+#x-total .give,#x-total .give .label{color:var(--danger)}
+#p-cassa #x-total .nodiff b{font-size:1.5rem;color:var(--muted)}
 /* messaggio e «Crea ordine» restano in vista in fondo allo scontrino anche quando scorre */
 .cfoot{position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .cfoot #c-create,.cfoot #x-save{width:100%}

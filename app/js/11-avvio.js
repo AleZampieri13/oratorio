@@ -45,7 +45,9 @@ function renderAll0(){
   prefillNum();
   if(S.role==="cassa"){refreshStepLabels();renderRecent();renderTicket();renderSearch();renderSel();renderMine();renderAsporto();if(S.editOrder!=null&&!orderByNum(S.editOrder)){closeEdit();$("c-msg").className="msg";$("c-msg").textContent="L'ordine che stavi modificando è stato annullato."}
     else if(S.editOrder!=null&&!S.editLocked&&isLocked(orderByNum(S.editOrder))){$("x-msg").className="msg err";$("x-msg").textContent=LOCK_MSG(S.editOrder)}
-    else if(S.editOrder!=null&&S.editLocked&&document.activeElement!==$("x-fixamt"))renderFix()}
+    else if(S.editOrder!=null&&S.editLocked&&document.activeElement!==$("x-fixamt"))renderFix();
+    /* Modifica: «Già pagato» e la differenza seguono l'ordine salvato (dopo «Salva» o un'altra cassa) */
+    else if(S.editOrder!=null&&!S.editLocked)paintTotal("x",bill(S.eqty,{},S.esqty,ccX()),S.xpay)}
   if(S.role==="camerieri")renderWaiterLists();
   if(S.role==="cucina")renderKitchen();
   if(S.role==="bar")renderBar();
