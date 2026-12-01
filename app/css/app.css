@@ -158,11 +158,9 @@ code{background:var(--bg);border-radius:6px;padding:1px 5px;font-size:.9em}
 pre.rules{background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto;font-size:.85rem;margin:6px 0 0}
 .totline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:4px}
 .totline b{font:800 1.7rem var(--f-display);font-variant-numeric:tabular-nums}
-.totline.paid b{color:var(--ready)}
 .check{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
 .due{font:800 1.3rem var(--f-display);font-variant-numeric:tabular-nums}
-.due.paid{color:var(--ready)}
 .edit-panel{border-color:var(--accent);border-width:2px}
 .pricein{max-width:120px}
 .menu-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}

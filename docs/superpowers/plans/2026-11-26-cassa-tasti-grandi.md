@@ -40,7 +40,7 @@
 - Produces: `#x-panel` sta **dentro** `.cmain`, come fratello di `#c-form`, e usa la stessa griglia (`#x-left`, `#x-right`).
 - Tutti gli `id` di oggi restano nel DOM.
 
-- [ ] **Step 1:** In `#c-left` vanno, in quest'ordine: `.cbig` (biglietto e conteggio), `#c-searchbox` con `#c-sel` e `#c-nome`, `#c-steppers` (menù), `#c-sing-box`, e la riga degli extra `.cextra` con `#c-note` (nascosta finché non si apre), `.check` di `#c-asp` con `#c-asp-row`, e `#c-coprow`. In `#c-right` vanno `#c-last-wrap`, `#c-cambi`, `#c-paid-row`, `#c-paybox`, `#c-create` e `#c-msg`. `#c-stock` resta nel DOM con `hidden`.
+- [ ] **Step 1:** In `#c-left` vanno, in quest'ordine: `.cbig` (biglietto e conteggio), `#c-searchbox` con `#c-sel` e `#c-nome`, `#c-steppers` (menù), `#c-sing-box`, e la riga degli extra `.cextra` con `#c-note` (nascosta finché non si apre), `.check` di `#c-asp` con `#c-asp-row`, e `#c-coprow`. In `#c-right` vanno `#c-last-wrap`, `#c-cambi`, `#c-paybox`, `#c-create` e `#c-msg`. `#c-stock` resta nel DOM con `hidden`.
 - [ ] **Step 2:** CSS. `.cmain` è una griglia `minmax(0,1.35fr) minmax(320px,.65fr)`. `#c-right` ha `position:sticky; top:<altezza dell'intestazione>`, `max-height:calc(100dvh - …)` e `overflow:auto`. Sotto 760 px una sola colonna e `#c-right` non è sticky. `.cbelow` è il vecchio `.grid2`.
 - [ ] **Step 3: Verifica.** Rigenera la copia di prova e apri la Cassa a 1280 × 800 (`resize_window`). Le due colonne sono affiancate, la lista ordini è sotto, e un ordine creato con gli stepper vecchi si salva (compare in «Ordini»). Nessun errore in console.
 - [ ] **Step 4: Commit** con il messaggio `Cassa: disposizione a due colonne (tasti a sinistra, scontrino a destra)`.
@@ -106,7 +106,7 @@
 - [ ] **Step 1:** Sposta la ricerca su `#c-nome`. Con una prenotazione scelta, scrivere nel campo cambia solo il nome e non cerca. Senza prenotazioni nel database, il campo non cerca mai. `hideDone` e la pulizia di `.bad` restano.
 - [ ] **Step 2:** `#c-prencount` («N gestite su M») resta accanto al biglietto.
 - [ ] **Step 3: Verifica.** Importa 3 prenotazioni con dei piatti nel modello Excel.
-  - Scrivi «ros»: compare il risultato. Sceglilo: i tasti si riempiono, c'è l'etichetta e il «già pagato» è nello scontrino se previsto.
+  - Scrivi «ros»: compare il risultato. Sceglilo: i tasti si riempiono, c'è l'etichetta.
   - Correggi il nome: l'etichetta resta. «Crea ordine» segna la prenotazione come arrivata (`prenotazioni/<id>/stato`).
   - Nuovo ordine, scegli una prenotazione, «Togli»: il modulo si svuota.
   - Svuota le prenotazioni: il campo è solo nominativo.
@@ -115,7 +115,7 @@
 ### Task 5: Modifica e Rettifica al posto del nuovo ordine
 
 **Files:**
-- Modify: `app/index.html` (`#x-panel` dentro `.cmain`; `#x-left` con `#x-steppers`, `#x-sing-box`, `#x-coprow`, `#x-nome`, `#x-note`; `#x-right` con `#x-lines`, `#x-paid`, `#x-total`, `#x-off`, `#x-pay-row`, `#x-save`, `#x-del-row`, `#x-confirm-row`, `#x-msg`; `#x-fix` e `#x-lockmsg` occupano tutta la larghezza)
+- Modify: `app/index.html` (`#x-panel` dentro `.cmain`; `#x-left` con `#x-steppers`, `#x-sing-box`, `#x-coprow`, `#x-nome`, `#x-note`; `#x-right` con `#x-lines`, `#x-total`, `#x-off`, `#x-pay-row`, `#x-save`, `#x-del-row`, `#x-confirm-row`, `#x-msg`; `#x-fix` e `#x-lockmsg` occupano tutta la larghezza)
 - Modify: `app/js/02-cassa.js` (`openEdit`, `closeEdit`, `renderEditSteppers`, gestori `#x-steppers` e `#x-sing`, rimozione da scontrino)
 
 **Interfaces:**

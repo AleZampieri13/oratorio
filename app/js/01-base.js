@@ -331,8 +331,8 @@ function buildExtra(){return []}
 function extras(o){const r=o&&o.extra;return (Array.isArray(r)?r:Object.values(r||{})).filter(Boolean)}
 const importo=rr=>Math.round(rr.reduce((a,r)=>a+r.qta*(r.prezzo||0),0)*100)/100;
 const r2=v=>Math.round(v*100)/100;
-function bill(qty,xq,paid,sq,cc){const rr=buildRighe(qty),xx=buildExtra(xq),ss=buildSingoli(sq||{}),sconto=Math.min(importo(rr),scontoCambi(cc)),menu=r2(importo(rr)-sconto),ext=importo(xx),sing=importo(ss);
-  return {rr,xx,ss,cc:cc||[],sconto,menu,ext,sing,tot:r2(menu+ext+sing),due:r2((paid?0:menu)+ext+sing),cop:cop(rr)}}
+function bill(qty,xq,sq,cc){const rr=buildRighe(qty),xx=buildExtra(xq),ss=buildSingoli(sq||{}),sconto=Math.min(importo(rr),scontoCambi(cc)),menu=r2(importo(rr)-sconto),ext=importo(xx),sing=importo(ss);
+  return {rr,xx,ss,cc:cc||[],sconto,menu,ext,sing,tot:r2(menu+ext+sing),due:r2(menu+ext+sing),cop:cop(rr)}}
 function singChips(ss){return (ss||[]).map(r=>`<span class="chip">${r.qta} ${esc(r.nome)}${r.k!=="b"?" (da solo)":""}</span>`).join("")}
 /* porzioni */
 const PORT_COLORS=["#0f766e","#b45309","#7c3aed","#be123c","#1d4ed8","#4d7c0f","#a21caf","#0e7490"];

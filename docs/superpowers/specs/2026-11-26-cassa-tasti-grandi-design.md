@@ -90,7 +90,7 @@ Oggi il nuovo ordine è un modulo lungo con stepper «− 0 +». Le opzioni che 
 
 - La ricerca della prenotazione si sposta nel campo del nominativo: scrivendo compaiono i risultati come oggi. Quando non ci sono prenotazioni il campo è un semplice nominativo.
 - Scelta del progettista: una prenotazione scelta compare come etichetta «Prenotazione: Nome · Togli» sopra il campo. Se poi il nome nel campo viene corretto, il legame resta; si scioglie solo con «Togli», come oggi. Mentre è scelta una prenotazione il campo non cerca più.
-- Scegliendo una prenotazione, i tasti si riempiono con quello che era prenotato, come fa oggi `selectPren`, e il «già pagato» si vede nello scontrino.
+- Scegliendo una prenotazione, i tasti si riempiono con quello che era prenotato, come fa oggi `selectPren`.
 
 ### Modifica ordine
 
@@ -106,7 +106,7 @@ Oggi il nuovo ordine è un modulo lungo con stepper «− 0 +». Le opzioni che 
 
 ## Da conservare (oggi c'è, deve restare raggiungibile)
 
-Numero del biglietto precompilato e modificabile; conteggio delle prenotazioni gestite; ricerca prenotazione con selezione e «Togli»; nominativo obbligatorio; menù; cambi nel menù; coperti automatici e a mano; piatti da soli per reparto; note per la cucina; asporto con «Subito» o «Lo chiama un cameriere»; «già pagato» delle prenotazioni; pagamento Contanti, POS o Offerto con «Offerto da»; ricevuto e resto; offerta con «Il resto è un'offerta»; conto diviso per piatti o a importi, in parti uguali e con «+ Parte»; messaggi di errore e di porzioni; ultimo ordine con annullo entro un minuto; lista «Asporto da consegnare»; lista ordini con Modifica o Rettifica; apertura per numero; offerta libera; incasso e fondo cassa (`c-mine-panel`); storico; modifica e rettifica; annulla ordine.
+Numero del biglietto precompilato e modificabile; conteggio delle prenotazioni gestite; ricerca prenotazione con selezione e «Togli»; nominativo obbligatorio; menù; cambi nel menù; coperti automatici e a mano; piatti da soli per reparto; note per la cucina; asporto con «Subito» o «Lo chiama un cameriere»; pagamento Contanti, POS o Offerto con «Offerto da»; ricevuto e resto; offerta con «Il resto è un'offerta»; conto diviso per piatti o a importi, in parti uguali e con «+ Parte»; messaggi di errore e di porzioni; ultimo ordine con annullo entro un minuto; lista «Asporto da consegnare»; lista ordini con Modifica o Rettifica; apertura per numero; offerta libera; incasso e fondo cassa (`c-mine-panel`); storico; modifica e rettifica; annulla ordine.
 
 ## Vincoli
 

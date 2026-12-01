@@ -44,7 +44,7 @@ const eurIn=v=>v>0?v.toFixed(2).replace(".",","):"";
 const ccC=()=>clampCambi(S.cambi,S.qty),ccX=()=>clampCambi(S.ecambi,S.eqty);
 function newPart(i){return {i:i||0,m:"contanti",r:0,chi:"",sel:{}}}
 /* «Per piatti»: le righe dell'ordine (menù e piatti da soli) con il prezzo di uno */
-function splitLines(){const b=bill(S.qty,{},false,S.sqty,ccC());
+function splitLines(){const b=bill(S.qty,{},S.sqty,ccC());
   return [...b.rr.map(r=>({k:"v:"+r.id,nome:r.nome,qta:r.qta,p:r.prezzo||0})),...b.ss.map(s=>({k:"s:"+s.pid+"|"+s.k,nome:s.nome,qta:s.qta,p:s.prezzo||0})),
     ...b.cc.filter(c=>!c.a&&c.s>0).map(c=>({k:"d:"+c.m+"|"+c.da,nome:"Sconto senza "+piattoNome(c.da,c.dn),qta:c.q,p:-c.s}))]}
 function assigned(k,except){return S.parts.reduce((a,p,j)=>a+(j===except?0:((p.sel||{})[k]||0)),0)}
@@ -103,17 +103,17 @@ function renderParts(){if(S.smode==="piatti")recalcByItems();
 $("c-smode").addEventListener("click",e=>{const b=e.target.closest("button[data-smode]");if(!b)return;S.smode=b.dataset.smode;
   if(S.smode==="piatti")S.parts.forEach(p=>{p.sel={}});renderParts();repaintC()});
 function paintParts(){
-  const b=bill(S.qty,{},false,S.sqty,ccC()),toPay=r2(b.due+parsePrice($("c-off").value)),sum=r2(S.parts.reduce((a,p)=>a+(p.i||0),0)),d=r2(toPay-sum);
+  const b=bill(S.qty,{},S.sqty,ccC()),toPay=r2(b.due+parsePrice($("c-off").value)),sum=r2(S.parts.reduce((a,p)=>a+(p.i||0),0)),d=r2(toPay-sum);
   $("c-partsum").innerHTML=`Parti: <b>${money(sum)}</b> su ${money(toPay)}${d>0?` · <span style="color:var(--danger)">mancano ${money(d)}</span>`:d<0?` · <span style="color:var(--danger)">${money(-d)} di troppo</span>`:" · ✓"}`;
   S.parts.forEach((p,k)=>{const el=document.querySelector(`[data-presto="${k}"]`);if(!el)return;if(!(p.r>0)){el.className="resto";el.innerHTML="";return}
     const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"ok");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Resto</small>${money(r)}`});
 }
 $("c-split").addEventListener("click",e=>{const b=e.target.closest("button[data-split]");if(!b)return;S.split=b.dataset.split==="1";
-  if(S.split&&!S.parts.length){const bb=bill(S.qty,{},false,S.sqty,ccC()),t=r2(bb.due+parsePrice($("c-off").value));S.parts=S.smode==="piatti"?[newPart(),newPart()]:equalParts(t,2).map(newPart)}
+  if(S.split&&!S.parts.length){const bb=bill(S.qty,{},S.sqty,ccC()),t=r2(bb.due+parsePrice($("c-off").value));S.parts=S.smode==="piatti"?[newPart(),newPart()]:equalParts(t,2).map(newPart)}
   renderSteppers()});
-$("c-equal").addEventListener("click",()=>{const n=Math.max(2,Math.min(20,parseInt($("c-nparts").value,10)||2)),b=bill(S.qty,{},false,S.sqty,ccC());
+$("c-equal").addEventListener("click",()=>{const n=Math.max(2,Math.min(20,parseInt($("c-nparts").value,10)||2)),b=bill(S.qty,{},S.sqty,ccC());
   const old=S.parts;S.parts=equalParts(r2(b.due+parsePrice($("c-off").value)),n).map((i,k)=>({...(old[k]||newPart()),i}));renderParts();repaintC()});
-$("c-addpart").addEventListener("click",()=>{const b=bill(S.qty,{},false,S.sqty,ccC()),left=r2(b.due+parsePrice($("c-off").value)-S.parts.reduce((a,p)=>a+(p.i||0),0));
+$("c-addpart").addEventListener("click",()=>{const b=bill(S.qty,{},S.sqty,ccC()),left=r2(b.due+parsePrice($("c-off").value)-S.parts.reduce((a,p)=>a+(p.i||0),0));
   S.parts.push(newPart(S.smode==="piatti"?0:(left>0?left:0)));renderParts();repaintC()});
 $("c-partlist").addEventListener("click",e=>{const row=e.target.closest(".part");if(!row)return;const k=+row.dataset.pi;
   const m=e.target.closest("button[data-pm]");if(m){S.parts[k].m=m.dataset.pm;renderParts();repaintC();return}
@@ -168,7 +168,7 @@ $("c-form").addEventListener("click",e=>{const b=e.target.closest("button[data-m
   /* col campo pieno non si chiude (le note o l'offerta partirebbero senza vederle): si va sul campo */
   if(moreOpen(k)&&moreVal(k)){$(MORE_FIELD[k]).focus();return}
   S.more[k]=!moreOpen(k);repaintC();if(S.more[k])$(MORE_FIELD[k]).focus()});
-function repaintC(){paintTotal("c",bill(S.qty,{},false,S.sqty,ccC()),S.pay)}
+function repaintC(){paintTotal("c",bill(S.qty,{},S.sqty,ccC()),S.pay)}
 /* chi scrive nel campo lo tiene aperto, anche se lo svuota (note o offerta arrivate da prenotazione o dal resto) */
 $("c-off").addEventListener("input",()=>{S.more.off=true;repaintC()});
 $("c-note").addEventListener("input",()=>{S.more.note=true;paintMore()});
@@ -180,7 +180,7 @@ $("c-ric").addEventListener("input",()=>{$("c-ric").classList.remove("bad");if($
 $("c-nome").addEventListener("input",()=>{$("c-nome").classList.remove("bad");if($("c-msg").textContent==="Scrivi il nominativo.")$("c-msg").textContent=""});
 ["c-steppers","c-sing"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.closest("button"))hideDone()}));
 $("c-off-resto").addEventListener("click",()=>{
-  const b=bill(S.qty,{},false,S.sqty,ccC()),off=parsePrice($("c-off").value),ric=parsePrice($("c-ric").value);
+  const b=bill(S.qty,{},S.sqty,ccC()),off=parsePrice($("c-off").value),ric=parsePrice($("c-ric").value);
   const resto=r2(ric-(b.due+off));if(resto>0){$("c-off").value=r2(off+resto).toFixed(2).replace(".",",");repaintC()}
 });
 function renderStock(){
@@ -267,7 +267,7 @@ function renderSteppers(){
   S.aspConfirm=null;$("c-create").textContent="Crea ordine";
   S.cambi=clampCambi(S.cambi,S.qty);$("c-lines").innerHTML=receiptHtml("c",S.qty,S.sqty,S.cambi);
   const sl=singlesList();$("c-sing-box").hidden=!sl.length;refreshStepLabels();
-  paintTotal("c",bill(S.qty,{},false,S.sqty,ccC()),S.pay);
+  paintTotal("c",bill(S.qty,{},S.sqty,ccC()),S.pay);
   $("c-asp-row").hidden=!$("c-asp").checked;$("c-aspmode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===S.aspMode)));
   renderStock();paintCop();
   if(S.editOrder!=null)renderEditSteppers();
@@ -418,7 +418,7 @@ $("c-fondo-save").addEventListener("click",()=>{if(!S.me||!hasRole(S.me,"master"
 
 async function createOrder(){
   const msg=$("c-msg");msg.className="msg err";
-  const b=bill(S.qty,{},false,S.sqty,ccC());
+  const b=bill(S.qty,{},S.sqty,ccC());
   if(!b.rr.length&&!b.ss.length&&!b.xx.length){msg.textContent="Aggiungi almeno un menù o un piatto.";return}
   if(!$("c-nome").value.trim()){msg.textContent="Scrivi il nominativo.";$("c-nome").classList.add("bad");$("c-nome").focus();return}
   let n=parseInt($("c-num").value,10);
@@ -522,14 +522,14 @@ function fixCalc(o){
   let refund=0;const desc=[];
   righe(o).forEach((r,i)=>{const d=r.qta-rr[i].qta;if(d>0)desc.push(`−${d} ${r.nome}`)});
   /* menù: si restituisce la differenza vera, tenendo conto dello sconto dei cambi («Scala») */
-  if(!o.pagatoPrima){const qm={};rr.forEach(r=>{if(r.qta>0)qm[r.id]=r.qta});const r1=rr.filter(r=>r.qta>0);
+  {const qm={};rr.forEach(r=>{if(r.qta>0)qm[r.id]=r.qta});const r1=rr.filter(r=>r.qta>0);
     refund+=Math.max(0,menuNetto(righe(o),cambi(o))-menuNetto(r1,clampCambi(cambi(o),qm)))}
   singoli(o).forEach((s,i)=>{const d=s.qta-ss[i].qta;if(d>0){refund+=d*(s.prezzo||0);desc.push(`−${d} ${s.nome} singolo`)}});
   extras(o).forEach((x,i)=>{const d=x.qta-xx[i].qta;if(d>0){refund+=d*(x.prezzo||0);desc.push(`−${d} ${x.nome}`)}});
   let noPrice=[];
   orderCourses(o).filter(c=>F.rm[c.k]).forEach(c=>{const p=portataCfg(c.k)||{};let v=0,nP=0;
-    if(!o.pagatoPrima&&!(p.prezzo>0)&&rr.some(r=>r.qta>0&&applies(portataCfg(c.k),r.id)))noPrice.push(c.l);
-    if(!o.pagatoPrima)rr.filter(r=>r.qta>0&&applies(portataCfg(c.k),r.id)).forEach(r=>{v+=r.qta*((r.id==="bimbi"&&p.prezzoBimbi>0)?p.prezzoBimbi:(p.prezzo||0))});
+    if(!(p.prezzo>0)&&rr.some(r=>r.qta>0&&applies(portataCfg(c.k),r.id)))noPrice.push(c.l);
+    rr.filter(r=>r.qta>0&&applies(portataCfg(c.k),r.id)).forEach(r=>{v+=r.qta*((r.id==="bimbi"&&p.prezzoBimbi>0)?p.prezzoBimbi:(p.prezzo||0))});
     rr.filter(r=>r.qta>0&&applies(portataCfg(c.k),r.id)).forEach(r=>{nP+=r.qta});
     ss.filter(s=>s.pid===c.k&&s.qta>0).forEach(s=>{v+=s.qta*(s.prezzo||0);nP+=s.qta});
     refund+=v;desc.push(`tolto ${c.l} (${nP} ${nP===1?"piatto":"piatti"})`)});
@@ -610,7 +610,7 @@ function renderEditSteppers(){
     const h=l==="s"?singleTilesHtml(q,a,f,base):tilesHtml(l,q,a,f,base);if($(id).dataset.h!==h){$(id).innerHTML=h;$(id).dataset.h=h}});
   $("x-lines").innerHTML=receiptHtml("x",S.eqty,S.esqty,S.ecambi);
   const sl=singlesList();$("x-sing-box").hidden=!sl.length;
-  paintTotal("x",bill(S.eqty,{},false,S.esqty,ccX()),S.xpay);
+  paintTotal("x",bill(S.eqty,{},S.esqty,ccX()),S.xpay);
   paintXCop();
 }
 /* Coperti in Modifica / Rettifica: partono da quelli salvati e cambiano solo a mano (non seguono i menù) */
@@ -633,7 +633,7 @@ $("x-close").addEventListener("click",closeEdit);
 $("x-save").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg");if(!o){closeEdit();return}
   if(isLocked(o)){m.className="msg err";m.textContent=LOCK_MSG(n);return}
-  const b=bill(S.eqty,{},false,S.esqty,ccX());
+  const b=bill(S.eqty,{},S.esqty,ccX());
   if(!b.rr.length&&!b.ss.length&&!b.xx.length){m.className="msg err";m.textContent="L'ordine è vuoto. Per toglierlo usa «Annulla ordine».";return}
   /* un pasto offerto resta offerto fino al suo importo; il resto si paga */
   const oOff=o.offerto||0,nOff=r2(Math.min(oOff,b.due)),xoff=parsePrice($("x-off").value);
