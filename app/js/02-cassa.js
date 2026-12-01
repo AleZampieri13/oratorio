@@ -1,23 +1,5 @@
 /* Cassa: nuovo ordine, modifica, rettifica, annullo */
 /* ---------- CASSA ---------- */
-function stepperHtml(list,qty,attr){
-  const anyP=S.varianti.some(x=>x.prezzo>0)||S.portate.some(x=>x.prezzo>0||x.prezzoBimbi>0);
-  const out=v=>{let miss=[];
-    if(attr==="data-sstep"||attr==="data-esstep"){const l=stockLeft(v.pid);if(l!=null&&l<=0)miss=["esaurito"]}
-    else{miss=S.portate.filter(p=>applies(p,v.id)&&stockLeft(p.id)!=null&&stockLeft(p.id)<=0).map(p=>"manca "+p.nome)}
-    return miss.length?` <span class="label" style="color:var(--danger)">${esc(miss.join(", "))}</span>`:""};
-  return list.map(v=>`<div class="stepper"><span class="name">${esc(v.nome)}${v.prezzo>0?` <span class="label">${money(v.prezzo)}</span>`:anyP?` <span class="label" style="color:var(--danger)">prezzo non impostato</span>`:""}${out(v)}</span><span class="ctl">
-    <button ${attr}="${esc(v.id)}" data-d="-1" aria-label="Togli ${esc(v.nome)}">−</button><output>${qty[v.id]||0}</output>
-    <button ${attr}="${esc(v.id)}" data-d="1" aria-label="Aggiungi ${esc(v.nome)}">+</button></span></div>`).join("");
-}
-/* piatti venduti da soli: divisi per reparto */
-function singlesHtml(qty,attr){
-  const sl=singlesList(),pOf=i=>S.portate.find(x=>x.id===i.pid)||{};
-  const key=i=>pOf(i).rep||"",groups=[...new Set(sl.map(key))];
-  if(groups.length<2)return stepperHtml(sl,qty,attr);
-  groups.sort((a,b)=>(a==="")-(b===""));
-  return groups.map(g=>`<div class="xgroup"><span class="label cgrp" style="--c:${g?repColor(g):"var(--line)"}">${esc(repNome(g)||"Altro")}</span>${stepperHtml(sl.filter(i=>key(i)===g),qty,attr)}</div>`).join("");
-}
 /* tasti grandi: porzioni che restano tolto quello che usa già l'ordine (in modifica solo quelle in più); null = senza limite */
 function tileLeft(pid,f,base){const l=stockLeft(pid);if(l==null)return null;
   const had=base&&base.portate&&base.portate[pid]?cop(righeFor(base,pid)):0;return l-(cop(righeFor(f,pid))-had)}
@@ -108,9 +90,9 @@ function paintParts(){
   S.parts.forEach((p,k)=>{const el=document.querySelector(`[data-presto="${k}"]`);if(!el)return;if(!(p.r>0)){el.className="resto";el.innerHTML="";return}
     const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"ok");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Resto</small>${money(r)}`});
 }
-$("c-split").addEventListener("click",e=>{const b=e.target.closest("button[data-split]");if(!b)return;S.split=b.dataset.split==="1";
+function setSplit(on){S.split=on;
   if(S.split&&!S.parts.length){const bb=bill(S.qty,{},S.sqty,ccC()),t=r2(bb.due+parsePrice($("c-off").value));S.parts=S.smode==="piatti"?[newPart(),newPart()]:equalParts(t,2).map(newPart)}
-  renderSteppers()});
+  renderSteppers()}
 $("c-equal").addEventListener("click",()=>{const n=Math.max(2,Math.min(20,parseInt($("c-nparts").value,10)||2)),b=bill(S.qty,{},S.sqty,ccC());
   const old=S.parts;S.parts=equalParts(r2(b.due+parsePrice($("c-off").value)),n).map((i,k)=>({...(old[k]||newPart()),i}));renderParts();repaintC()});
 $("c-addpart").addEventListener("click",()=>{const b=bill(S.qty,{},S.sqty,ccC()),left=r2(b.due+parsePrice($("c-off").value)-S.parts.reduce((a,p)=>a+(p.i||0),0));
@@ -138,7 +120,6 @@ function paintTotal(prefix,b,pay){
   $("c-paybox").hidden=!(toPay>0);
   const offAll=!S.split&&pay==="offerto";
   el.className="totline";el.innerHTML=offAll?`<span class="label">Offerto</span><b>${money(b.due)}</b>`:`<span class="label">Da incassare</span><b>${money(toPay)}</b>`;
-  $("c-split").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.split==="1")===!!S.split)));
   $("c-one").hidden=!!S.split;$("c-parts").hidden=!S.split;$("c-offby-row").hidden=!offAll;$("c-off-row").hidden=offAll||!moreOpen("off");
   document.querySelector('#c-right [data-more="off"]').hidden=offAll;paintMore();
   $("c-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
@@ -164,7 +145,7 @@ function paintMore(){document.querySelectorAll("#c-form [data-more]").forEach(b=
   $("c-note").hidden=!moreOpen("note");$("c-asp-lbl").hidden=!moreOpen("asp")}
 const MORE_FIELD={note:"c-note",asp:"c-asp",off:"c-off"};
 $("c-form").addEventListener("click",e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
-  if(k==="split"){$("c-split").querySelector(`button[data-split="${S.split?0:1}"]`).click();return}
+  if(k==="split"){setSplit(!S.split);return}
   /* col campo pieno non si chiude (le note o l'offerta partirebbero senza vederle): si va sul campo */
   if(moreOpen(k)&&moreVal(k)){$(MORE_FIELD[k]).focus();return}
   S.more[k]=!moreOpen(k);repaintC();if(S.more[k])$(MORE_FIELD[k]).focus()});
@@ -175,7 +156,7 @@ $("c-note").addEventListener("input",()=>{S.more.note=true;paintMore()});
 $("c-ric").addEventListener("input",repaintC);
 $("c-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();createOrder()}});
 function hideDone(){$("c-last-wrap").hidden=true}
-["c-search","c-nome","c-note"].forEach(id=>$(id).addEventListener("input",hideDone));
+["c-nome","c-note"].forEach(id=>$(id).addEventListener("input",hideDone));
 $("c-ric").addEventListener("input",()=>{$("c-ric").classList.remove("bad");if($("c-msg").textContent==="Scrivi quanto ti ha dato il cliente.")$("c-msg").textContent=""});
 $("c-nome").addEventListener("input",()=>{$("c-nome").classList.remove("bad");if($("c-msg").textContent==="Scrivi il nominativo.")$("c-msg").textContent=""});
 ["c-steppers","c-sing"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.closest("button"))hideDone()}));
@@ -183,10 +164,6 @@ $("c-off-resto").addEventListener("click",()=>{
   const b=bill(S.qty,{},S.sqty,ccC()),off=parsePrice($("c-off").value),ric=parsePrice($("c-ric").value);
   const resto=r2(ric-(b.due+off));if(resto>0){$("c-off").value=r2(off+resto).toFixed(2).replace(".",",");repaintC()}
 });
-function renderStock(){
-  /* le porzioni ora sono scritte sui tasti */
-  const box=$("c-stock");box.hidden=true;box.innerHTML="";
-}
 function stockProblems(rr,ss,xx,cc){const f={righe:rr,singoli:ss||[],cambi:cc||[]};
   return S.portate.map(p=>{const l=stockLeft(p.id);if(l==null)return null;const need=cop(righeFor(f,p.id));return need>l?{p,l,need,what:"porzioni"}:null}).filter(Boolean);
 }
@@ -269,7 +246,7 @@ function renderSteppers(){
   const sl=singlesList();$("c-sing-box").hidden=!sl.length;refreshStepLabels();
   paintTotal("c",bill(S.qty,{},S.sqty,ccC()),S.pay);
   $("c-asp-row").hidden=!$("c-asp").checked;$("c-aspmode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===S.aspMode)));
-  renderStock();paintCop();
+  paintCop();
   if(S.editOrder!=null)renderEditSteppers();
 }
 /* Coperti del nuovo ordine: seguono i menù finché il cassiere non li cambia a mano (− / + o scrivendo) */
