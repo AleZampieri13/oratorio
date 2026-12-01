@@ -334,6 +334,15 @@ function renderTicket(){
   if(S.lastNum==null||wrap.hidden){return}
   const o=orderByNum(S.lastNum);
   if(!o){$("c-last").innerHTML=S.undoMsg?`<b>${esc(S.undoMsg)}</b>`:"";return}
+  /* dopo «Salva modifiche»: l'esito della modifica, con quanto incassare o restituire in grande */
+  const X=S.editDone;
+  if(X&&X.n===o.numero){
+    $("c-last").innerHTML=`<div class="stack" style="gap:8px"><b style="font-size:1.25rem">Modifiche salvate</b>
+      <div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
+      ${X.big.length?`<span class="stack" style="gap:8px">${X.big.map(b=>`<span class="done-resto"><small>${esc(b.l)}</small>${money(b.v)}</span>`).join("")}</span>`:""}</div>
+      <span class="sub">${esc(X.txt)}</span>
+      <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta ${money(o.offerta)})`:""}</span></div>`;
+    return}
   const P=pagamenti(o),tp=r2((o.incassato||0)+(o.offerta||0)),resto=o.ricevuto?r2(o.ricevuto-tp):0;
   const parts=P.length>1?`<div class="stack" style="gap:2px">${P.map((p,k)=>`<span class="sub">Parte ${k+1}: <b>${money(p.i)}</b> ${PAY_LBL[p.m]||""}${p.m==="contanti"&&p.r>p.i?` · resto <b>${money(r2(p.r-p.i))}</b>`:""}${p.chi?" · "+esc(p.chi):""}${p.cosa?` <span class="label">(${esc(p.cosa)})</span>`:""}</span>`).join("")}</div>`:"";
   $("c-last").innerHTML=`<div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
@@ -461,7 +470,7 @@ async function createOrder(){
         if(st==="parziale")S.askPren={id:pren,n,nome:p.nome,txt:prenMancaTxt({...p,arr})};
         R("prenotazioni/"+pren).update({stato:st,ordine:n,["arr/n"+n]:a}).catch(()=>{})}
       else R("prenotazioni/"+pren).update({stato:"arrivata",ordine:n}).catch(()=>{})}
-    const pay=S.pay,split=S.split;S.lastNum=n;S.undoMsg="";S.numDirty=false;resetForm();$("c-last-wrap").hidden=false;
+    const pay=S.pay,split=S.split;S.lastNum=n;S.editDone=null;S.undoMsg="";S.numDirty=false;resetForm();$("c-last-wrap").hidden=false;
     setTimeout(()=>{if(S.lastNum===n)renderTicket()},61000);
     const resto=ric>0?r2(ric-toPay):0;
     if(plan.offerto>0)logChange(`Ordine ${n}${base.nome?" ("+base.nome+")":""}: pasto offerto ${money(plan.offerto)} da ${plan.offertoDa}`);
@@ -667,9 +676,13 @@ $("x-save").addEventListener("click",async()=>{
     const sp=stockProblemsDelta(fresh,b.rr,b.ss,b.xx,cc),skey=JSON.stringify([S.eqty,S.esqty,cc]);
     if(sp.length){m.className="msg err";if(!isBoss()){m.textContent=stockBlockMsg(sp);return}
       if(S.editStockWarn!==skey){S.editStockWarn=skey;m.textContent=stockTxt(sp)+". Sei master: premi di nuovo «Salva» per farlo lo stesso.";return}}
-    await R("ordini/"+n).update(upd);m.className="msg ok";
-    const money2=addOff?` Altri ${money(diff)} offerti da ${chi}.`:diff>0?` Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?` Restituisci ${money(-diff)}.`:"";
-    m.textContent="Modifiche salvate."+money2;$("x-ric").value="";
+    await R("ordini/"+n).update(upd);
+    const money2=addOff?`Altri ${money(diff)} offerti da ${chi}.`:diff>0?`Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?`Restituisci ${money(-diff)}.`:"Nessuna differenza da incassare.";
+    const big=addOff?[]:diff>0?[{l:`Incassa (${PAY_LBL[xp]})`,v:diff},...(ric>diff?[{l:"Resto",v:r2(ric-diff)}]:[])]:diff<0?[{l:"Restituisci",v:-diff}]:[];
+    /* il pannello si chiude, torna il nuovo ordine com'era e l'esito va nel riquadro dell'ultimo ordine */
+    $("x-ric").value="";m.textContent="";closeEdit();
+    S.editDone={n,big,txt:money2};S.lastNum=n;S.undoMsg="";$("c-last-wrap").hidden=false;renderTicket();
+    {const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash")}
     const ch=[before!==after?`${before} → ${after}`:"",(o.nome||"")!==upd.nome?`nome «${o.nome||""}» → «${upd.nome}»`:"",(o.note||"")!==upd.note?"note cambiate":"",copOf(o)!==upd.coperti?`Coperti ${copOf(o)} → ${upd.coperti}`:"",diff?(addOff?`offerti altri ${money(diff)} da ${chi}`:diff>0?`incassati altri ${money(diff)}`:`restituiti ${money(-diff)}`):""].filter(Boolean).join(" · ");
     if(ch)logChange(`Ordine ${n} modificato: ${ch}`)}
   catch(e){m.className="msg err";m.textContent=errText(e)}

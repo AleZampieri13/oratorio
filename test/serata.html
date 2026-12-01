@@ -461,7 +461,9 @@ async function specialAfterCreate(o,S){
       await selR("m");await selR("da");const a=await selR("a");const qn=Math.floor(rnd()*3);for(let i=0;i<qn;i++){const b=q(n,'#x-lines button[data-cfq="1"]:not([disabled])');if(b)await click(n,b)}
       if(/^Niente/.test(a)&&rnd()<.5){const sc=q(n,'#x-lines button[data-cfp="1"]');if(sc){await click(n,sc);STAT.scalati++}}
       const ok=q(n,'#x-lines button[data-cfok]:not([disabled])');if(ok){await click(n,ok);added++}else{const no=q(n,'#x-lines button[data-cfno]');if(no)await click(n,no)}}
-    if(added){await click(n,"#x-save");const m=await waitFor(()=>/Incassa|Restituisci|Modifiche salvate|non|rifiut/i.test(txt(n,"#x-msg"))&&txt(n,"#x-msg"),3000,"esito modifica").catch(()=>txt(n,"#x-msg"));
+    /* esito: errore in #x-msg (pannello aperto) oppure «Modifiche salvate» nel riquadro dell'ultimo ordine */
+    const esito=()=>{const w=q(n,"#c-last-wrap");return (txt(n,"#x-msg")+" "+(w&&!w.hidden?txt(n,"#c-last"):"")).trim()};
+    if(added){await click(n,"#x-save");const m=await waitFor(()=>/Incassa|Restituisci|Modifiche salvate|non|rifiut/i.test(esito())&&esito(),3000,"esito modifica").catch(esito);
       const eu=x=>parseFloat(x.replace(/\./g,"").replace(",","."));
       if(/Incassa altri ([\d.,]+)/.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+eu(m.match(/Incassa altri ([\d.,]+)/)[1]));
       else if(/Restituisci ([\d.,]+)/.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]-eu(m.match(/Restituisci ([\d.,]+)/)[1]));
