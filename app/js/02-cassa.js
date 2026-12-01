@@ -123,26 +123,33 @@ function paintTotal(prefix,b,pay){
   document.querySelector('#c-right [data-more="off"]').hidden=offAll;paintMore();
   $("c-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
   if(S.split){const sig=JSON.stringify([S.smode,S.smode==="piatti"?splitLines():0,S.parts.map(p=>[p.m,p.sel]),S.smode==="piatti"?$("c-off").value:0]);
-    if(sig!==S.partSig||$("c-partlist").childElementCount!==S.parts.length){S.partSig=sig;renderParts()}else paintParts();$("c-cash").hidden=true}else paintCash(toPay,pay);
+    if(sig!==S.partSig||$("c-partlist").childElementCount!==S.parts.length){S.partSig=sig;renderParts()}else paintParts();$("c-cash").hidden=true}else paintCash("c",toPay,pay);
   if(!S.aspConfirm)$("c-create").textContent=toPay<=0?"Crea ordine":offAll?"Crea ordine (offerto)":S.split?"Crea ordine (conto diviso)":`Incassa ${money(toPay)} e crea`;
 }
 /* Modifica: già pagato e differenza, con gli stessi conti di «Salva» (moved in x-save) */
 function editMoved(o,b,off){const nOff=r2(Math.min(o.offerto||0,b.due));return r2(b.due-nOff+off-(o.incassato||0)-(o.offerta||0))}
 function paintEditDiff(b,off,pay){
   const o=orderByNum(S.editOrder)||{},paid=r2((o.incassato||0)+(o.offerta||0)),diff=editMoved(o,b,off),el=$("x-total");
-  const main=diff>0?`<div class="totline"><span class="label">${paid>0?"Da incassare ancora":"Da incassare"}</span><b>${money(diff)}</b></div>`
+  /* restituendo non c'è «Offerto»: si torna ai contanti */
+  if(diff<0&&pay==="offerto")pay=S.xpay="contanti";
+  const offd=diff>0&&pay==="offerto";
+  const main=offd?`<div class="totline"><span class="label">Offerto</span><b>${money(diff)}</b></div>`
+    :diff>0?`<div class="totline"><span class="label">${paid>0?"Da incassare ancora":"Da incassare"}</span><b>${money(diff)}</b></div>`
     :diff<0?`<div class="totline give"><span class="label">Da restituire</span><b>${money(-diff)}</b></div>`
     :`<div class="totline nodiff"><b>Nessuna differenza</b></div>`;
   el.hidden=!(paid>0||diff>0);el.className="xdiff";
   el.innerHTML=(paid>0?`<div class="totline paid"><span class="label">Già pagato</span><span class="amt">${money(paid)}</span></div>`:"")+main;
   $("x-pay-row").hidden=diff===0;$("x-pay-row").querySelector(".label").textContent=diff<0?"Restituisci in":"Pagamento";
+  $("x-pay").querySelector('[data-pay="offerto"]').hidden=diff<0;
   $("x-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
-  $("x-save").textContent=diff>0?`Salva e incassa ${money(diff)}`:diff<0?`Salva e restituisci ${money(-diff)}`:"Salva modifiche";
+  $("x-offby-row").hidden=!offd;paintCash("x",diff,pay);
+  $("x-save").textContent=offd?`Salva (offerto ${money(diff)})`:diff>0?`Salva e incassa ${money(diff)}`:diff<0?`Salva e restituisci ${money(-diff)}`:"Salva modifiche";
 }
-function paintCash(toPay,pay){
-  const box=$("c-cash"),el=$("c-resto"),btn=$("c-off-resto");
-  box.hidden=!(toPay>0&&pay==="contanti");btn.hidden=true;$("c-ric").disabled=box.hidden;
-  const ric=parsePrice($("c-ric").value);
+/* «Ricevuto» e resto, nel nuovo ordine (c) e nella differenza della Modifica (x) */
+function paintCash(p,toPay,pay){
+  const box=$(p+"-cash"),el=$(p+"-resto"),btn=$(p+"-off-resto")||{};
+  box.hidden=!(toPay>0&&pay==="contanti");btn.hidden=true;$(p+"-ric").disabled=box.hidden;
+  const ric=parsePrice($(p+"-ric").value);
   if(box.hidden||!ric){el.className="resto";el.innerHTML="";return}
   const resto=r2(ric-toPay);
   if(resto<0){el.className="resto err";el.innerHTML=`<small>Mancano</small>${money(-resto)}`}
@@ -490,7 +497,7 @@ function openEdit(n){
   if(locked){const w=o.cameriereId?nameOf(o.cameriereId,o.cameriere):"";
     $("x-lockmsg").textContent=`Ordine già partito${w?` (l'ha preso ${w})`:""}: non si modifica più, ma puoi togliere quello che non è ancora stato chiamato e restituire i soldi.${boss?" Sei master: puoi anche annullarlo del tutto (cucina e cameriere vedranno sparire le schede).":""}`;
     S.fix={rm:{},q:{},sq:{},xq:{},amt:null,sig:""}}
-  S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo||"contanti";
+  S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo==="pos"?"pos":"contanti";$("x-ric").value="";$("x-offby").value=o.offertoDa||"";
   $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";$("x-title").textContent=(locked?"Rettifica ordine ":"Modifica ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
   $("x-msg").textContent="";$("x-del-row").hidden=locked&&!boss;$("x-confirm-row").hidden=true;$("c-form").hidden=true;$("x-panel").hidden=false;$("c-last-wrap").hidden=true;
   renderEditSteppers();if(locked)renderFix(true);
@@ -618,6 +625,9 @@ $("x-lines").addEventListener("click",e=>{const b=e.target.closest("button[data-
   if(f){const nb=[...$("x-lines").querySelectorAll("button[data-rm]")].find(x=>x.dataset.rm===k);if(nb)nb.focus()}});
 $("x-pay").addEventListener("click",e=>{const b=e.target.closest("button[data-pay]");if(!b)return;S.xpay=b.dataset.pay;renderEditSteppers()});
 $("x-off").addEventListener("input",renderEditSteppers);
+$("x-ric").addEventListener("input",()=>{$("x-ric").classList.remove("bad");if(/ti ha dato|hai ricevuto/.test($("x-msg").textContent))$("x-msg").textContent="";renderEditSteppers()});
+$("x-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("x-save").click()}});
+$("x-offby").addEventListener("input",()=>{$("x-offby").classList.remove("bad");if(/chi offre/.test($("x-msg").textContent))$("x-msg").textContent=""});
 $("x-close").addEventListener("click",closeEdit);
 $("x-save").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg");if(!o){closeEdit();return}
@@ -630,9 +640,24 @@ $("x-save").addEventListener("click",async()=>{
   const upd={nome:$("x-nome").value.trim(),note:$("x-note").value.trim(),cambi:cc.length?cc:null,righe:b.rr,extra:b.xx,importoMenu:b.menu,importoExtra:b.ext,importo:b.tot,
     singoli:b.ss,importoSingoli:b.sing,incassato:r2(b.due-nOff),offerta:xoff,coperti:S.xCop};
   if(oOff>0)upd.offerto=nOff;
-  const moved=editMoved(o,b,xoff);
-  upd.metodo=moved===0?(o.metodo||(nOff>0?"offerto":"")):(o.metodo&&o.metodo!=="offerto"&&o.metodo!==S.xpay&&(o.incassato||0)>0?"misto":S.xpay);
-  if(o.pagamenti){const pid=rid("p");if(moved)upd["pagamenti/"+pid]={i:moved,m:S.xpay,t:Date.now()};if(nOff!==oOff)upd["pagamenti/"+pid+"o"]={i:r2(nOff-oOff),m:"offerto",t:Date.now()}}
+  const moved=editMoved(o,b,xoff),xp=moved<0&&S.xpay==="offerto"?"contanti":S.xpay;
+  /* la differenza si paga come nel nuovo ordine: contanti con «Ricevuto», POS, oppure offerta da qualcuno */
+  const bad=(id,t)=>{m.className="msg err";m.textContent=t;$(id).classList.add("bad");$(id).focus()};
+  const ric=moved>0&&xp==="contanti"?parsePrice($("x-ric").value):0,chi=$("x-offby").value.trim();
+  let addOff=0;
+  if(moved>0&&xp==="offerto"){
+    if(!chi){bad("x-offby","Scrivi chi offre il pasto (es. Parrocchia).");return}
+    if(moved>r2(b.due-nOff-(o.incassato||0))){m.className="msg err";m.textContent="Si offrono solo i pasti, non l'offerta libera: togli l'offerta in più o scegli Contanti o POS.";return}
+    addOff=moved;upd.offerto=r2(nOff+addOff);upd.incassato=r2(b.due-upd.offerto);
+    upd.offertoDa=[...new Set([...(o.offertoDa||"").split(", "),chi].filter(Boolean))].join(", ")}
+  if(moved>0&&xp==="contanti"){if(!(ric>0)){bad("x-ric","Scrivi quanto ti ha dato il cliente.");return}
+    if(ric<moved){m.className="msg err";m.textContent=`Mancano ${money(r2(moved-ric))}: controlla quanto hai ricevuto.`;return}}
+  const money1=r2(moved-addOff);
+  upd.metodo=money1===0?(o.metodo||(upd.offerto>0?"offerto":"")):(o.metodo&&o.metodo!=="offerto"&&o.metodo!==xp&&(o.incassato||0)>0?"misto":xp);
+  /* senza pagamenti salvati (ordine a zero) il primo pagamento si scrive lo stesso, così resta anche il ricevuto */
+  if(o.pagamenti||!(r2((o.incassato||0)+(o.offerta||0)+(o.offerto||0))>0)){const pid=rid("p");
+    if(moved)upd["pagamenti/"+pid]={i:moved,m:xp,t:Date.now(),...(ric>0?{r:ric}:{}),...(addOff?{chi}:{})};
+    if(nOff!==oOff)upd["pagamenti/"+pid+"o"]={i:r2(nOff-oOff),m:"offerto",t:Date.now()}}
   const need=coursesFor(b.rr,b.ss,b.xx,cc);Object.keys(need).forEach(k=>{if(!(o.portate&&o.portate[k]))upd["portate/"+k]=need[k]});
   Object.keys(o.portate||{}).forEach(k=>{if(!need[kBase(k)])upd["portate/"+k]=null});
   const diff=moved;
@@ -643,9 +668,9 @@ $("x-save").addEventListener("click",async()=>{
     if(sp.length){m.className="msg err";if(!isBoss()){m.textContent=stockBlockMsg(sp);return}
       if(S.editStockWarn!==skey){S.editStockWarn=skey;m.textContent=stockTxt(sp)+". Sei master: premi di nuovo «Salva» per farlo lo stesso.";return}}
     await R("ordini/"+n).update(upd);m.className="msg ok";
-    const money2=diff>0?` Incassa altri ${money(diff)} (${PAY_LBL[S.xpay]}).`:diff<0?` Restituisci ${money(-diff)}.`:"";
-    m.textContent="Modifiche salvate."+money2;
-    const ch=[before!==after?`${before} → ${after}`:"",(o.nome||"")!==upd.nome?`nome «${o.nome||""}» → «${upd.nome}»`:"",(o.note||"")!==upd.note?"note cambiate":"",copOf(o)!==upd.coperti?`Coperti ${copOf(o)} → ${upd.coperti}`:"",diff?(diff>0?`incassati altri ${money(diff)}`:`restituiti ${money(-diff)}`):""].filter(Boolean).join(" · ");
+    const money2=addOff?` Altri ${money(diff)} offerti da ${chi}.`:diff>0?` Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?` Restituisci ${money(-diff)}.`:"";
+    m.textContent="Modifiche salvate."+money2;$("x-ric").value="";
+    const ch=[before!==after?`${before} → ${after}`:"",(o.nome||"")!==upd.nome?`nome «${o.nome||""}» → «${upd.nome}»`:"",(o.note||"")!==upd.note?"note cambiate":"",copOf(o)!==upd.coperti?`Coperti ${copOf(o)} → ${upd.coperti}`:"",diff?(addOff?`offerti altri ${money(diff)} da ${chi}`:diff>0?`incassati altri ${money(diff)}`:`restituiti ${money(-diff)}`):""].filter(Boolean).join(" · ");
     if(ch)logChange(`Ordine ${n} modificato: ${ch}`)}
   catch(e){m.className="msg err";m.textContent=errText(e)}
 });
