@@ -245,7 +245,7 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .cashbox{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .quick{display:flex;gap:6px}
 .quick button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
-.resto{font:800 1.3rem var(--f-display);font-variant-numeric:tabular-nums;min-height:1.2em}
+.resto{font:800 2.3rem/1.1 var(--f-display);font-variant-numeric:tabular-nums;min-height:1.1em}
 .resto.ok{color:var(--ready)} .resto.err{color:var(--danger)}
 .resto small{font:700 .78rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:8px}
 .singles{border:1px solid var(--line);border-radius:10px;padding:4px 12px}
@@ -330,7 +330,8 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .done-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .done-n{font:800 2.4rem/1 var(--f-display);font-variant-numeric:tabular-nums}
 .done-n small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.done-resto{font:800 1.9rem/1 var(--f-display);color:var(--ready);text-align:right;font-variant-numeric:tabular-nums}
+.done-resto{font:800 2.4rem/1 var(--f-display);color:var(--ready);text-align:right;font-variant-numeric:tabular-nums}
+.done-resto.in{color:var(--accent)} .done-resto.give{color:var(--danger)}
 .done-resto small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .paybox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .paybox .totline{padding:0}
@@ -637,7 +638,30 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 /* Contanti, POS, Offerto a tutta larghezza: ci stanno anche nello scontrino stretto (1024 px) */
 #c-right #c-pay,#x-right #x-pay{display:flex;width:100%}
 #c-right #c-pay button,#x-right #x-pay button{flex:1;padding-inline:6px}
+/* «Ricevuto»: campo, poi il resto grande quanto il totale su riga sua, a destra come il totale; «Il resto è un'offerta» a sinistra, leggero */
+.payrow.cash{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px}
+.payrow.cash .pricein{justify-self:end}
+.restorow{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:3.4rem}
+.restorow .resto{margin-left:auto;text-align:right}
+.restorow .resto small{display:block;margin:0 0 2px}
+/* a sinistra: sotto il campo (a destra) c'è solo il resto, e dal campo si scende dritti al tasto principale */
+.restorow .restoff{order:-1;flex:0 1 auto;max-width:10em;white-space:normal;line-height:1.15;background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:700}
+/* barra in fondo al telefono (nascosta sopra i 760 px) */
+.cbar{display:none}
 @media (max-width:760px){
+  .cbar:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;width:100%;
+    min-height:64px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:2px solid var(--accent);
+    background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 -4px 14px rgb(0 0 0 / .12)}
+  .cbar[data-done="1"]{background:var(--ready-bg);border-top-color:var(--ready)}
+  .cbar small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;color:var(--muted)}
+  .cb-c{flex:1 1 auto;min-width:0;font-weight:700}
+  .cb-tot{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cb-go{flex:0 0 auto;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800}
+  .cb-n{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+  .cb-v{margin-left:auto;text-align:right;font:800 2.3rem/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ready);white-space:nowrap}
+  .cb-v.in{color:var(--accent)} .cb-v.give{color:var(--danger)}
+  .cb-t{flex:1 1 auto;min-width:0;font-weight:700;text-align:right}
+  #p-cassa{padding-bottom:84px}
   .ctiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cgrid{grid-template-columns:1fr}
   .creceipt{position:static;max-height:none;overflow:visible}

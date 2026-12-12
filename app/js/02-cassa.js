@@ -124,6 +124,8 @@ function paintTotal(prefix,b,pay){
   $("c-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
   if(S.split){const sig=JSON.stringify([S.smode,S.smode==="piatti"?splitLines():0,S.parts.map(p=>[p.m,p.sel]),S.smode==="piatti"?$("c-off").value:0]);
     if(sig!==S.partSig||$("c-partlist").childElementCount!==S.parts.length){S.partSig=sig;renderParts()}else paintParts();$("c-cash").hidden=true}else paintCash("c",toPay,pay);
+  const nm=b.rr.reduce((a,r)=>a+r.qta,0),ns=b.ss.reduce((a,r)=>a+r.qta,0);
+  S.barTot={v:toPay,txt:[nm?`${nm} menù`:"",ns?`${ns} ${ns===1?"piatto":"piatti"}`:""].filter(Boolean).join(" + ")};paintBar();
   if(!S.aspConfirm)$("c-create").textContent=toPay<=0?"Crea ordine":offAll?"Crea ordine (offerto)":S.split?"Crea ordine (conto diviso)":`Incassa ${money(toPay)} e crea`;
 }
 /* Modifica: già pagato e differenza, con gli stessi conti di «Salva» (moved in x-save) */
@@ -174,8 +176,24 @@ $("c-off").addEventListener("input",()=>{S.more.off=true;repaintC()});
 $("c-note").addEventListener("input",()=>{S.more.note=true;paintMore()});
 $("c-ric").addEventListener("input",repaintC);
 $("c-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();createOrder()}});
-function hideDone(){$("c-last-wrap").hidden=true}
-["c-nome","c-note"].forEach(id=>$(id).addEventListener("input",hideDone));
+function hideDone(){$("c-last-wrap").hidden=true;paintBar()}
+/* barra in fondo, solo al telefono: il totale mentre si scelgono i piatti; dopo «Crea» o «Salva» biglietto e resto,
+   finché non si tocca il piatto successivo. Sparisce quando quello che mostra è già sullo schermo. */
+const PHONE=matchMedia("(max-width:760px)"),scrollHow=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+function barTarget(done){return done?$("c-last-wrap"):$("c-paybox").hidden?$("c-right"):$("c-paybox")}
+function onScreen(el){if(!el||el.hidden||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<innerHeight-($("c-bar").offsetHeight||0)-8&&r.bottom>0}
+function paintBar(){
+  const bar=$("c-bar"),w=$("c-last-wrap"),d=!w.hidden&&S.lastNum!=null&&S.barDone,t=S.barTot;let h="";
+  if(d)h=d.txt?`<span class="cb-t">${esc(d.txt)}</span>`:`<span class="cb-n"><small>Biglietto</small>${d.n}</span>`+(d.v!=null?`<span class="cb-v ${d.k}"><small>${esc(d.l)}</small>${money(d.v)}</span>`:d.l?`<span class="cb-t">${esc(d.l)}</span>`:"");
+  else if(t&&t.txt)h=`<span class="cb-c">${esc(t.txt)}</span><span class="cb-tot">${money(t.v)}</span><span class="cb-go">Paga</span>`;
+  bar.dataset.done=d?"1":"";
+  if(bar.dataset.h!==h){bar.innerHTML=h;bar.dataset.h=h}
+  bar.hidden=!h||!PHONE.matches||$("c-form").hidden||$("p-cassa").hidden||onScreen(barTarget(!!d));
+}
+$("c-bar").addEventListener("click",()=>{const d=$("c-bar").dataset.done==="1";
+  (d?$("c-last-wrap"):$("c-right")).scrollIntoView({behavior:scrollHow(),block:d?"center":"end"})});
+{let raf=0;const q=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintBar()})};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);PHONE.addEventListener("change",q)}
+const toTop=()=>scrollTo({top:0,behavior:scrollHow()});
 $("c-ric").addEventListener("input",()=>{$("c-ric").classList.remove("bad");if($("c-msg").textContent==="Scrivi quanto ti ha dato il cliente.")$("c-msg").textContent=""});
 $("c-nome").addEventListener("input",()=>{$("c-nome").classList.remove("bad");if($("c-msg").textContent==="Scrivi il nominativo.")$("c-msg").textContent=""});
 ["c-steppers","c-sing"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.closest("button"))hideDone()}));
@@ -329,21 +347,24 @@ function renderSel(){const p=S.selPren&&S.prenMap[S.selPren];$("c-sel").hidden=!
 function resetForm(){S.more={note:false,asp:false,off:false};S.cop=0;S.copHand=false;S.smode="piatti";S.cambi=[];S.cf=null;S.selPren=null;S.qty={};S.sqty={};S.split=false;S.parts=[];$("c-offby").value="";$("c-partlist").innerHTML="";$("c-asp").checked=false;S.aspMode="subito";S.pay="contanti";S.stockWarn=null;$("c-off").value="";$("c-ric").value="";$("c-nome").value="";$("c-note").value="";renderSel();renderSearch();renderSteppers()}
 $("c-sel-x").addEventListener("click",resetForm);
 function canUndo(o){return !!o&&!o.asportoSubito&&Date.now()-(o.creato||0)<60000&&!isLocked(o)}
-function renderTicket(){
+function renderTicket(){renderTicket0();paintBar()}
+function renderTicket0(){
   const wrap=$("c-last-wrap");
   if(S.lastNum==null||wrap.hidden){return}
   const o=orderByNum(S.lastNum);
-  if(!o){$("c-last").innerHTML=S.undoMsg?`<b>${esc(S.undoMsg)}</b>`:"";return}
+  if(!o){$("c-last").innerHTML=S.undoMsg?`<b>${esc(S.undoMsg)}</b>`:"";S.barDone=S.undoMsg?{txt:S.undoMsg}:null;return}
   /* dopo «Salva modifiche»: l'esito della modifica, con quanto incassare o restituire in grande */
   const X=S.editDone;
   if(X&&X.n===o.numero){
+    const M=X.main;S.barDone=M?{n:o.numero,...M}:{n:o.numero,l:"Modifiche salvate"};
     $("c-last").innerHTML=`<div class="stack" style="gap:8px"><b style="font-size:1.25rem">Modifiche salvate</b>
       <div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
-      ${X.big.length?`<span class="stack" style="gap:8px">${X.big.map(b=>`<span class="done-resto"><small>${esc(b.l)}</small>${money(b.v)}</span>`).join("")}</span>`:""}</div>
-      <span class="sub">${esc(X.txt)}</span>
+      ${M?`<span class="done-resto ${M.k}"><small>${esc(M.l)}</small>${money(M.v)}</span>`:""}</div>
+      ${X.txt?`<span class="sub">${esc(X.txt)}</span>`:""}
       <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta ${money(o.offerta)})`:""}</span></div>`;
     return}
   const P=pagamenti(o),tp=r2((o.incassato||0)+(o.offerta||0)),resto=o.ricevuto?r2(o.ricevuto-tp):0;
+  S.barDone=resto>0?{n:o.numero,l:"Resto",v:resto,k:"ok"}:{n:o.numero,l:payDesc(o)};
   const parts=P.length>1?`<div class="stack" style="gap:2px">${P.map((p,k)=>`<span class="sub">Parte ${k+1}: <b>${money(p.i)}</b> ${PAY_LBL[p.m]||""}${p.m==="contanti"&&p.r>p.i?` · resto <b>${money(r2(p.r-p.i))}</b>`:""}${p.chi?" · "+esc(p.chi):""}${p.cosa?` <span class="label">(${esc(p.cosa)})</span>`:""}</span>`).join("")}</div>`:"";
   $("c-last").innerHTML=`<div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
     ${resto>0?`<span class="done-resto"><small>Resto</small>${money(resto)}</span>`:""}</div>
@@ -476,7 +497,7 @@ async function createOrder(){
     if(plan.offerto>0)logChange(`Ordine ${n}${base.nome?" ("+base.nome+")":""}: pasto offerto ${money(plan.offerto)} da ${plan.offertoDa}`);
     msg.className="msg ok";msg.textContent=`Ordine ${n} creato${base.asportoSubito?" e mandato in cucina":""}.`+(split?" Conto diviso: vedi le parti sul biglietto.":plan.money>0?` Incassa ${money(toPay)} (${PAY_LBL[pay]}).`:plan.offerto>0?" Pasto offerto.":"")+(resto>0?` Resto ${money(resto)}.`:"");
     renderTicket();prefillNum();$("c-msg").textContent="";
-    const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash");
+    const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash");toTop();
   }catch(e){clearTimeout(slow);msg.className="msg err";msg.textContent=errText(e)}
   finally{btn.disabled=false}
 }
@@ -678,11 +699,13 @@ $("x-save").addEventListener("click",async()=>{
       if(S.editStockWarn!==skey){S.editStockWarn=skey;m.textContent=stockTxt(sp)+". Sei master: premi di nuovo «Salva» per farlo lo stesso.";return}}
     await R("ordini/"+n).update(upd);
     const money2=addOff?`Altri ${money(diff)} offerti da ${chi}.`:diff>0?`Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?`Restituisci ${money(-diff)}.`:"Nessuna differenza da incassare.";
-    const big=addOff?[]:diff>0?[{l:`Incassa (${PAY_LBL[xp]})`,v:diff},...(ric>diff?[{l:"Resto",v:r2(ric-diff)}]:[])]:diff<0?[{l:"Restituisci",v:-diff}]:[];
+    /* in grande solo quello che c'è da fare adesso: il resto (verde), l'incasso o quanto restituire (rosso); il resto va sotto, piccolo */
+    const rest=diff>0&&ric>diff,main=addOff?null:rest?{l:"Resto",v:r2(ric-diff),k:"ok"}:diff>0?{l:`Incassa (${PAY_LBL[xp]})`,v:diff,k:"in"}:diff<0?{l:"Restituisci",v:-diff,k:"give"}:null;
+    const txt=rest?`Incassati ${money(diff)} (${PAY_LBL[xp]}).`:main?"":money2;
     /* il pannello si chiude, torna il nuovo ordine com'era e l'esito va nel riquadro dell'ultimo ordine */
     $("x-ric").value="";m.textContent="";closeEdit();
-    S.editDone={n,big,txt:money2};S.lastNum=n;S.undoMsg="";$("c-last-wrap").hidden=false;renderTicket();
-    {const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash")}
+    S.editDone={n,main,txt};S.lastNum=n;S.undoMsg="";$("c-last-wrap").hidden=false;renderTicket();
+    {const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash")}toTop();
     const ch=[before!==after?`${before} → ${after}`:"",(o.nome||"")!==upd.nome?`nome «${o.nome||""}» → «${upd.nome}»`:"",(o.note||"")!==upd.note?"note cambiate":"",copOf(o)!==upd.coperti?`Coperti ${copOf(o)} → ${upd.coperti}`:"",diff?(addOff?`offerti altri ${money(diff)} da ${chi}`:diff>0?`incassati altri ${money(diff)}`:`restituiti ${money(-diff)}`):""].filter(Boolean).join(" · ");
     if(ch)logChange(`Ordine ${n} modificato: ${ch}`)}
   catch(e){m.className="msg err";m.textContent=errText(e)}
