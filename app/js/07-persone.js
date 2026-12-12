@@ -139,7 +139,8 @@ function showQR(title,hint,link,code){
   $("qr-title").textContent=title;$("qr-hint").textContent=hint;$("qr-link").textContent=link;
   $("qr-code").textContent=code||"";$("qr-code").hidden=!code;
   const box=$("qr-box");box.innerHTML="";
-  try{new QRCode(box,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent="QR non disponibile: usa il link o il codice."}
+  const draw=()=>{if(box.dataset.link!==link)return;box.innerHTML="";try{new QRCode(box,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent="QR non disponibile: usa il link o il codice."}};
+  box.dataset.link=link;if(window.QRCode)draw();else{box.textContent="Carico il QR…";needLib("qr").then(draw,()=>{if(box.dataset.link===link)box.textContent="QR non disponibile senza rete: usa il link o il codice."})}
   $("qr-modal").hidden=false;
 }
 $("qr-close").addEventListener("click",()=>{$("qr-modal").hidden=true});

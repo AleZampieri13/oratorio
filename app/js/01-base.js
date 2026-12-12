@@ -141,6 +141,16 @@ document.addEventListener("click",keepAwake,{passive:true});
 /* --hh = altezza vera dell'intestazione (per il master è più alta): lo scontrino sticky della cassa parte da lì; 0 = nascosta, non si scrive */
 function setHh(){const hd=document.querySelector("header.top"),h=hd?Math.round(hd.getBoundingClientRect().height):0;if(h>0)document.documentElement.style.setProperty("--hh",h+"px")}
 window.addEventListener("resize",setHh);window.addEventListener("orientationchange",setHh);
+/* Excel (xlsx, ~900KB) e QR servono solo a master e capo camerieri: si caricano quando servono, non all'avvio di tutti.
+   Il service worker li tiene comunque in memoria (sw.js, CDN), quindi dopo la prima volta funzionano anche senza rete. */
+const LIBS={xlsx:["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX"],qr:["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","QRCode"]},libP={};
+function needLib(k){const [url,g]=LIBS[k];if(window[g])return Promise.resolve();
+  return libP[k]=libP[k]||new Promise((ok,ko)=>{const s=document.createElement("script");s.src=url;s.async=true;
+    s.onload=()=>window[g]?ok():ko(new Error(k));s.onerror=()=>{s.remove();delete libP[k];ko(new Error(k))};document.head.appendChild(s)})}
+/* con la libreria già pronta fn parte subito (il download resta legato al tocco); altrimenti la carica e poi parte */
+function withLib(k,m,fn){if(window[LIBS[k][1]])return fn();
+  m.className="msg";m.textContent="Carico il componente Excel…";
+  needLib(k).then(fn,()=>{m.className="msg err";m.textContent="Non riesco a caricare il componente Excel: serve la rete la prima volta. Riprova con il campo."})}
 function renderGate(){
   requestAnimationFrame(setHh);/* dopo che schede e nome sono stati mostrati o nascosti, in tutti i rami */
   if(S.noAccess){showOnly("v-noaccess");$("tabs").hidden=true;$("who").hidden=true;return}
@@ -159,7 +169,8 @@ function renderGate(){
   tabs.innerHTML=allowed.map(r=>`<button role="tab" data-role="${r}" aria-selected="${r===S.role}">${TAB_LBL[r]}</button>`).join("");
   showOnly("p-"+S.role);
   keepAwake();
-  if(S.role==="persone")renderUsers();
+  if(S.role==="persone"){renderUsers();needLib("qr").catch(()=>{})}
+  if(S.role==="evento")needLib("xlsx").catch(()=>{});
   if(S.role==="listino")renderListino();
   if(S.role==="cucina")renderStockEditor();
   if(S.role==="bar")renderBarStock();
@@ -262,7 +273,7 @@ function errText(e){
   if(c.includes("permission"))return "Il database ha rifiutato la scrittura: controlla le regole e che l'accesso Anonimo sia attivo in Firebase.";
   return "Operazione non riuscita: controlla la connessione e riprova.";
 }
-function setConn(cls,t){$("conn").className="conn "+cls;$("conn-t").textContent=t}
+function setConn(cls,t,strip){$("conn").className="conn "+cls;$("conn-t").textContent=t;const o=$("offline");o.hidden=!strip;o.textContent=strip||""}
 function nextNum(){let m=0;ordersArr().forEach(o=>{if(o.numero>m)m=o.numero});Object.keys(S.annMap).forEach(k=>{const v=Number(k);if(v>m)m=v});return m+1}
 function showBanner(t){$("banner").textContent=t;$("banner").hidden=!t}
 const myName=()=>S.me?S.me.nome:"";

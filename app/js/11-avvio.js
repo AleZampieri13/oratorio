@@ -78,7 +78,7 @@ async function start(){
     const auth=firebase.auth();
     const existing=await new Promise(res=>{let done=false;const un=auth.onAuthStateChanged(u=>{if(done)return;done=true;try{un()}catch(e){}res(u)});setTimeout(()=>{if(!done){done=true;res(auth.currentUser)}},4000)});
     if(!existing){
-      if(navigator.onLine===false){setConn("err","Senza rete");showBanner("Serve la connessione per il primo avvio su questo dispositivo. Riprova appena c'è campo.");
+      if(navigator.onLine===false){setConn("err","Senza rete","⚠ Senza rete");showBanner("Serve la connessione per il primo avvio su questo dispositivo. Riprova appena c'è campo.");
         window.addEventListener("online",()=>location.reload(),{once:true});return}
       await auth.signInAnonymously();
     }
@@ -93,7 +93,7 @@ async function start(){
      catch(e){if(isDenied(e)){lsSet("acc",null);S.noAccess=true;setConn("err","Non autorizzato");renderGate();return}}}}
   const j=hashParams.get("j");if(j)S.joinCode=j.toUpperCase();
   if(j||hashParams.get("cfg")||hashParams.get("c")||hashParams.get("k"))history.replaceState(null,"",baseUrl());
-  firebase.database().ref(".info/connected").on("value",s=>{S.online=!!s.val();setConn(S.online?"ok":"err",S.online?"Collegato":"Senza rete: salvo appena torna");
+  firebase.database().ref(".info/connected").on("value",s=>{S.online=!!s.val();setConn(S.online?"ok":"err",S.online?"Collegato":"Senza rete",S.online?"":"⚠ Senza rete: si salva quando torna. Non chiudere la pagina.");
     if(!S.usersLoaded)showBanner(S.online?"":"In attesa di rete: l'app si carica appena torna il segnale.");else if(S.online&&$("banner").textContent.startsWith("In attesa di rete"))showBanner("")});
   R("config/utenti").on("value",s=>{
     S.users=Object.values(s.val()||{}).filter(u=>u&&u.id);if(!S.usersLoaded&&$("banner").textContent.startsWith("In attesa di rete"))showBanner("");S.usersLoaded=true;

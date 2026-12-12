@@ -115,8 +115,7 @@ function renderPreview(){
 $("i-map").addEventListener("change",e=>{if(e.target.dataset.map)renderPreview()});
 $("i-prune").addEventListener("change",()=>{if(S.imp)renderPreview()});
 function parseFile(file){
-  const m=$("i-msg");m.className="msg";m.textContent="Leggo il file…";
-  if(!window.XLSX){m.className="msg err";m.textContent="Il lettore di Excel non si è caricato. Ricarica la pagina e riprova.";return}
+  const m=$("i-msg");if(!window.XLSX)return withLib("xlsx",m,()=>parseFile(file));m.className="msg";m.textContent="Leggo il file…";
   const fr=new FileReader();
   fr.onload=()=>{try{
     const wb=XLSX.read(new Uint8Array(fr.result),{type:"array"});
@@ -135,8 +134,8 @@ const drop=$("i-drop");
 drop.addEventListener("dragover",e=>{e.preventDefault()});
 drop.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)parseFile(f)});
 /* modello vuoto con le colonne della serata: Nominativo, un menù per colonna, «SOLO <piatto>», Tipo, Note */
-$("i-template").addEventListener("click",()=>{const m=$("i-msg");
-  if(!window.XLSX){m.className="msg err";m.textContent="Il componente Excel non si è caricato. Ricarica la pagina.";return}
+$("i-template").addEventListener("click",()=>withLib("xlsx",$("i-msg"),modelloXlsx));
+function modelloXlsx(){const m=$("i-msg");
   /* nel modello solo i piatti della cucina (le bevande si prendono in cassa); l'import accetta comunque anche le altre colonne «SOLO …» */
   const br=barReps(),SP=soloPiatti().filter(p=>!portReps(p).some(x=>br.includes(x.r)));
   const head=["NOMINATIVO",...S.varianti.map(v=>v.nome.toUpperCase()),...SP.map(p=>"SOLO "+p.nome.toUpperCase()),"TIPO","OFFERTO","NOTE"];
@@ -146,7 +145,7 @@ $("i-template").addEventListener("click",()=>{const m=$("i-msg");
   const leg=XLSX.utils.aoa_to_sheet([["Colonna","Cosa scrivere"],["NOMINATIVO","Nome di chi prenota"],...S.varianti.map(v=>[v.nome.toUpperCase(),"Quanti menù "+v.nome]),
     ...SP.map(p=>["SOLO "+p.nome.toUpperCase(),"Quanti "+p.nome+" da soli (fuori menù)"]),["TIPO","PRESENTE (al tavolo) oppure ASPORTO"],["OFFERTO","Vuoto se paga. Se non paga: chi lo offre (es. Parrocchia) oppure «sì»"],["NOTE","Allergie, richieste…"]]);
   leg["!cols"]=[{wch:24},{wch:50}];XLSX.utils.book_append_sheet(wb,leg,"Come compilare");
-  try{XLSX.writeFile(wb,"modello-prenotazioni.xlsx");m.className="msg ok";m.textContent="Modello scaricato: compilalo e poi importalo qui."}catch(e){m.className="msg err";m.textContent="Download non riuscito su questo dispositivo: prova da un computer."}});
+  try{XLSX.writeFile(wb,"modello-prenotazioni.xlsx");m.className="msg ok";m.textContent="Modello scaricato: compilalo e poi importalo qui."}catch(e){m.className="msg err";m.textContent="Download non riuscito su questo dispositivo: prova da un computer."}}
 $("i-cancel").addEventListener("click",()=>{S.imp=null;renderImport();$("i-msg").textContent=""});
 $("i-go").addEventListener("click",async()=>{
   if(!S.imp)return;const m=$("i-msg");$("i-go").disabled=true;m.className="msg";m.textContent="Importo…";
@@ -158,10 +157,10 @@ $("i-go").addEventListener("click",async()=>{
 
 /* ---------- EVENTO: export e reset ---------- */
 function fmtTime(t){if(!t)return"";const d=new Date(t);return d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
-$("e-export").addEventListener("click",()=>{exportExcel()});
+$("e-export").addEventListener("click",()=>withLib("xlsx",$("e-export-msg"),()=>exportExcel()));
 function exportExcel(title){
   const m=$("e-export-msg");
-  if(!window.XLSX){m.className="msg err";m.textContent="Il componente Excel non si è caricato. Ricarica la pagina.";return false}
+  if(!window.XLSX){m.className="msg err";m.textContent="Non riesco a caricare il componente Excel: serve la rete la prima volta. Riprova con il campo.";return false}
   const V=S.varianti,O=ordersArr().sort((a,b)=>a.numero-b.numero),P=prensArr().sort((a,b)=>String(a.nome).localeCompare(String(b.nome))),T=totals();
   const qtyOf=(o,v)=>{const r=righe(o).find(x=>x.id===v.id);return r?r.qta:0};
   const XN=[...new Set([...S.extra.map(x=>x.nome),...O.flatMap(o=>extras(o).map(x=>x.nome))])];
@@ -198,6 +197,7 @@ $("e-reset").addEventListener("click",()=>{$("e-reset-row").hidden=true;$("e-con
 $("e-reset-no").addEventListener("click",()=>{$("e-reset-row").hidden=false;$("e-confirm-row").hidden=true});
 $("e-reset-save").addEventListener("click",async()=>{
   const m=$("e-reset-msg");
+  try{await needLib("xlsx")}catch(e){}
   if(!exportExcel()){m.className="msg err";m.textContent="Non sono riuscito a scaricare l'Excel, quindi non ho cancellato niente. Riprova da un computer oppure scegli «Cancella senza scaricare».";return}
   m.className="msg";m.textContent="Excel scaricato. Archivio…";await sleep(1500);await doReset();
 });
@@ -252,6 +252,7 @@ function withArchive(A,fn){
 }
 $("e-arch").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const m=$("e-arch-msg");
   if(b.dataset.archxl){b.disabled=true;try{const s=await R("archivio/"+b.dataset.archxl).once("value"),A=s.val();if(!A){m.className="msg err";m.textContent="Serata non trovata.";return}
+      try{await needLib("xlsx")}catch(e){}
       const ok=withArchive(A,()=>exportExcel(A.nome));m.className=ok?"msg ok":"msg err";m.textContent=ok?`Excel di «${A.nome}» scaricato.`:$("e-export-msg").textContent}
     catch(err){m.className="msg err";m.textContent=errText(err)}finally{b.disabled=false}return}
   if(b.dataset.archdel){if(!isBoss()||!armed(b,"Elimino?"))return;const id=b.dataset.archdel;
