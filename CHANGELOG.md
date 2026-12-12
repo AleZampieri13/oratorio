@@ -1,5 +1,11 @@
 # Versioni
 
+## 51
+- **Cassa:** al telefono totale sempre in vista in basso; biglietto e resto restano dopo Crea e Salva; errori sotto il campo; tasti di almeno 44px; asporto in un tocco; prezzi ed etichette più grandi. Nomi più chiari: «Paga un altro» e «+ Offerta in più». Tolto il menù pagato in anticipo.
+- **Modifica ordine:** striscia blu «Stai modificando», «Già pagato» e differenza da incassare o restituire, «Elimina ordine» in fondo e «Chiudi senza salvare».
+- **Tutti:** senza rete compare una striscia ambra a tutta larghezza; maiuscolo solo su tasti, etichette, titoli e piatti (cucina, uscita e bar restano tutti in maiuscolo); l'app si apre più in fretta perché Excel e QR si caricano solo quando servono.
+- **Persone:** nome sopra e tasti sotto, senza scritte sovrapposte.
+
 ## 50
 - **Cassa:** menù e piatti sono tasti grandi (un tocco = uno in più); a destra lo scontrino con «−», totale, pagamento e «Crea ordine» sempre in vista. Anche Modifica ordine funziona così. La prenotazione si cerca scrivendo nel campo del nominativo.
 
