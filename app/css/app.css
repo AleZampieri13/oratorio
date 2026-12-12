@@ -8,6 +8,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   --accent:#0e6a53; --accent-ink:#ffffff;
   --call:#a35d00; --call-bg:#fff0d2; --ready:#1c7537; --ready-bg:#dcf2e1;
   --wait-bg:#e9eeeb; --done:#86918c; --danger:#b3261e; --danger-bg:#fbe3e1;
+  --edit:#1f4fa3; --edit-ink:#ffffff;
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", Roboto, system-ui, sans-serif;
   --r:12px;
@@ -17,12 +18,14 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   --accent:#43c39c; --accent-ink:#05231a;
   --call:#f3b54e; --call-bg:#3a2a0d; --ready:#71d48c; --ready-bg:#13301d;
   --wait-bg:#212b27; --done:#6c7873; --danger:#ff8f86; --danger-bg:#3a1513; color-scheme:dark;
+  --edit:#8fb2ff; --edit-ink:#0a1b3d;
 }}
 :root[data-theme="dark"]{
   --bg:#0e1412; --surface:#17201c; --ink:#e7eeea; --muted:#9caaa3; --line:#2a3631;
   --accent:#43c39c; --accent-ink:#05231a;
   --call:#f3b54e; --call-bg:#3a2a0d; --ready:#71d48c; --ready-bg:#13301d;
   --wait-bg:#212b27; --done:#6c7873; --danger:#ff8f86; --danger-bg:#3a1513; color-scheme:dark;
+  --edit:#8fb2ff; --edit-ink:#0a1b3d;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
@@ -628,6 +631,20 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .cfoot{position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .cfoot #c-create,.cfoot #x-save{width:100%}
 .cfoot .msg:empty{display:none}
+/* Modifica e Rettifica: tutto il pannello in blu (il verde è il nuovo ordine), con la striscia «Stai modificando…» sempre in vista sotto la testata */
+#x-panel{--accent:var(--edit);--accent-ink:var(--edit-ink)}
+.xstrip{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:-16px -16px 0;padding:10px 12px 10px 16px;min-height:60px;background:var(--edit);color:var(--edit-ink);border-radius:10px 10px 0 0}
+#p-cassa .xstrip h2{font-size:1.2rem;font-weight:700;line-height:1.2;color:inherit;overflow-wrap:anywhere}
+.xstrip .btn{flex:none;background:transparent;color:inherit;border:2px solid currentColor}
+#x-panel .creceipt{top:calc(var(--hh) + env(safe-area-inset-top,0px) + 64px);max-height:calc(100dvh - var(--hh) - 76px)}
+/* «Chiudi senza salvare» accanto a «Salva», sempre sulla stessa riga (anche al telefono): il testo va a capo dentro il tasto */
+.xbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.xbtns #x-cancel{padding:8px 10px;line-height:1.15}
+.cfoot .xbtns #x-save{width:auto;padding:12px 10px;line-height:1.15}
+/* «Elimina ordine»: in fondo al pannello, staccato dal resto */
+.xdel{border-top:2px solid var(--line);padding-top:14px;margin-top:6px}
+.xdel-q{margin:0 0 10px;font-weight:700}
 /* tastini «+ …» a scomparsa, col bordo tratteggiato */
 .cmrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cmore{min-height:48px;padding:8px 14px;border:2px dashed var(--muted);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:700;text-transform:inherit;cursor:pointer;touch-action:manipulation}

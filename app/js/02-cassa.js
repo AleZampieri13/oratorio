@@ -521,14 +521,14 @@ function openEdit(n){
   const locked=isLocked(o),boss=isBoss();S.cf=null;
   /* dopo un giro in Modifica «Crea ordine» rifà il primo tocco con la spiegazione (asporto diretto, porzioni) */
   S.aspConfirm=null;S.stockWarn=null;repaintC();
-  /* messaggio e «Annulla ordine»: nello scontrino in Modifica, in fondo al pannello in Rettifica (lì lo scontrino è nascosto) */
-  if(locked)$("x-panel").append($("x-msg"),$("x-del-row"),$("x-confirm-row"));else{$("x-foot").prepend($("x-msg"));$("x-right").append($("x-del-row"),$("x-confirm-row"))}
+  /* messaggio: sopra «Salva» in Modifica, in fondo al pannello in Rettifica (lì lo scontrino è nascosto); «Elimina ordine» sempre in fondo al pannello, staccato */
+  if(locked)$("x-panel").append($("x-msg"));else $("x-foot").prepend($("x-msg"));$("x-panel").append($("x-del-row"),$("x-confirm-row"));
   m.textContent="";S.editLocked=locked;$("x-body").hidden=locked;$("x-lockmsg").hidden=!locked;$("x-fix").hidden=!locked;
   if(locked){const w=o.cameriereId?nameOf(o.cameriereId,o.cameriere):"";
-    $("x-lockmsg").textContent=`Ordine già partito${w?` (l'ha preso ${w})`:""}: non si modifica più, ma puoi togliere quello che non è ancora stato chiamato e restituire i soldi.${boss?" Sei master: puoi anche annullarlo del tutto (cucina e cameriere vedranno sparire le schede).":""}`;
+    $("x-lockmsg").textContent=`Ordine già partito${w?` (l'ha preso ${w})`:""}: non si modifica più, ma puoi togliere quello che non è ancora stato chiamato e restituire i soldi.${boss?" Sei master: puoi anche eliminarlo del tutto (cucina e cameriere vedranno sparire le schede).":""}`;
     S.fix={rm:{},q:{},sq:{},xq:{},amt:null,sig:""}}
   S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo==="pos"?"pos":"contanti";$("x-ric").value="";$("x-offby").value=o.offertoDa||"";
-  $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";$("x-title").textContent=(locked?"Rettifica ordine ":"Modifica ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
+  $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";S.xOffOpen=!!o.offerta;paintXOff();$("x-title").textContent=(locked?"Stai rettificando l'ordine ":"Stai modificando l'ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
   $("x-msg").textContent="";$("x-del-row").hidden=locked&&!boss;$("x-confirm-row").hidden=true;$("c-form").hidden=true;$("x-panel").hidden=false;$("c-last-wrap").hidden=true;
   renderEditSteppers();if(locked)renderFix(true);
   /* aperto dalla lista sotto: il pannello finisce sopra lo schermo; si scorre solo se il titolo non si vede (sotto la testata fissa) */
@@ -602,7 +602,7 @@ async function saveFix(){
   if(late.length){m.textContent=`${late.map(x=>x.l).join(", ")}: è appena stato chiamato, non si può più togliere.`;F.rm={};renderFix(true);return}
   const reduced=Object.keys(F.q).some(k=>F.q[k]<(righe(o).find(r=>r.id===k)||{}).qta)||Object.keys(F.sq).length&&singoli(o).some(s=>F.sq[s.pid+"|"+s.k]!=null&&F.sq[s.pid+"|"+s.k]<s.qta);
   if(reduced&&!c.noneCalled){m.textContent="Nel frattempo è stato chiamato un piatto: i coperti non si possono più togliere.";F.q={};F.sq={};renderFix(true);return}
-  if(!c.rr.length&&!c.ss.length&&!c.xx.length){m.textContent="Così non resta niente: per togliere tutto serve «Annulla ordine» (solo il master).";return}
+  if(!c.rr.length&&!c.ss.length&&!c.xx.length){m.textContent="Così non resta niente: per togliere tutto serve «Elimina ordine» (solo il master).";return}
   const cop0=copOf(o),copTxt=S.xCop!==cop0?`Coperti ${cop0} → ${S.xCop}`:"";
   /* cambiano solo i coperti: niente storno, si salva solo il numero */
   if(!c.desc.length){if(!copTxt)return;
@@ -654,7 +654,11 @@ $("x-lines").addEventListener("click",e=>{const b=e.target.closest("button[data-
   const k=b.dataset.rm,q=k[0]==="m"?S.eqty:S.esqty,id=k.slice(2),f=document.activeElement===b;q[id]=Math.max(0,(q[id]||0)-1);renderEditSteppers();$("x-msg").textContent="";
   if(f){const nb=[...$("x-lines").querySelectorAll("button[data-rm]")].find(x=>x.dataset.rm===k);if(nb)nb.focus()}});
 $("x-pay").addEventListener("click",e=>{const b=e.target.closest("button[data-pay]");if(!b)return;S.xpay=b.dataset.pay;renderEditSteppers()});
-$("x-off").addEventListener("input",renderEditSteppers);
+$("x-off").addEventListener("input",()=>{S.xOffOpen=true;paintXOff();renderEditSteppers()});
+/* «+ Offerta» come nel nuovo ordine: apre il campo; col campo pieno non si chiude, si va sul campo */
+function paintXOff(){const v=!!$("x-off").value.trim(),open=!!S.xOffOpen||v,b=$("x-off-more");$("x-off-row").hidden=!open;b.setAttribute("aria-expanded",String(open));if(v)b.setAttribute("data-on","1");else b.removeAttribute("data-on")}
+$("x-off-more").addEventListener("click",()=>{if($("x-off").value.trim()){$("x-off").focus();return}S.xOffOpen=!S.xOffOpen;paintXOff();if(S.xOffOpen)$("x-off").focus()});
+$("x-cancel").addEventListener("click",closeEdit);
 $("x-ric").addEventListener("input",()=>{$("x-ric").classList.remove("bad");if(/ti ha dato|hai ricevuto/.test($("x-msg").textContent))$("x-msg").textContent="";renderEditSteppers()});
 $("x-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("x-save").click()}});
 $("x-offby").addEventListener("input",()=>{$("x-offby").classList.remove("bad");if(/chi offre/.test($("x-msg").textContent))$("x-msg").textContent=""});
@@ -663,7 +667,7 @@ $("x-save").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg");if(!o){closeEdit();return}
   if(isLocked(o)){m.className="msg err";m.textContent=LOCK_MSG(n);return}
   const b=bill(S.eqty,{},S.esqty,ccX());
-  if(!b.rr.length&&!b.ss.length&&!b.xx.length){m.className="msg err";m.textContent="L'ordine è vuoto. Per toglierlo usa «Annulla ordine».";return}
+  if(!b.rr.length&&!b.ss.length&&!b.xx.length){m.className="msg err";m.textContent="L'ordine è vuoto. Per toglierlo usa «Elimina ordine».";return}
   /* un pasto offerto resta offerto fino al suo importo; il resto si paga */
   const oOff=o.offerto||0,nOff=r2(Math.min(oOff,b.due)),xoff=parsePrice($("x-off").value);
   const cc=clampCambi(S.ecambi,S.eqty);
@@ -710,14 +714,14 @@ $("x-save").addEventListener("click",async()=>{
     if(ch)logChange(`Ordine ${n} modificato: ${ch}`)}
   catch(e){m.className="msg err";m.textContent=errText(e)}
 });
-$("x-del").addEventListener("click",()=>{$("x-del-row").hidden=true;$("x-confirm-row").hidden=false});
+$("x-del").addEventListener("click",()=>{$("x-confirm-q").textContent=`Eliminare l'ordine ${S.editOrder}? Sparisce anche per cucina e camerieri.`;$("x-del-row").hidden=true;$("x-confirm-row").hidden=false;$("x-del-no").focus()});
 $("x-del-no").addEventListener("click",()=>{$("x-del-row").hidden=false;$("x-confirm-row").hidden=true});
 $("x-del-yes").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n);if(!o){closeEdit();return}
   const boss=!!S.me&&hasRole(S.me,"master");
   if(isLocked(o)&&!boss){$("x-confirm-row").hidden=true;$("x-del-row").hidden=false;$("x-msg").className="msg err";$("x-msg").textContent=LOCK_MSG(n);return}
   try{await burnOrder(n,o,r2((o.incassato||0)+(o.offerta||0)),isLocked(o)?"dal master dopo la partenza":"");
-    closeEdit();const m=$("c-msg");const back=r2((o.incassato||0)+(o.offerta||0));m.className="msg ok";m.textContent=`Ordine ${n} annullato.`+(back>0?` Restituisci ${money(back)}${o.offerta>0?` (di cui ${money(o.offerta)} di offerta, se la vogliono indietro)`:""}.`:"")}
+    closeEdit();const m=$("c-msg");const back=r2((o.incassato||0)+(o.offerta||0));m.className="msg ok";m.textContent=`Ordine ${n} eliminato.`+(back>0?` Restituisci ${money(back)}${o.offerta>0?` (di cui ${money(o.offerta)} di offerta, se la vogliono indietro)`:""}.`:"")}
   catch(e){$("x-msg").className="msg err";$("x-msg").textContent=errText(e)}
 });
 

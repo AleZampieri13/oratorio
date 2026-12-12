@@ -23,3 +23,6 @@ test/emu/
 
 # bozze grafiche delle discussioni
 .superpowers/
+
+# grafo di graphify (si rifà con /graphify)
+graphify-out/
