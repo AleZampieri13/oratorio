@@ -137,7 +137,7 @@
         <div class="cextra">
         <div class="cmrow">
           <button type="button" class="cmore" data-more="note" aria-expanded="false" aria-controls="c-note">+ Note cucina</button>
-          <button type="button" class="cmore" data-more="asp" aria-expanded="false" aria-controls="c-asp-lbl">+ Asporto</button>
+          <button type="button" class="cmore" data-more="asp" aria-pressed="false" aria-controls="c-asp-row">+ Asporto</button>
           <div class="stepper coprow" id="c-coprow"><label class="name" for="c-cop">Coperti</label><span class="ctl"><button type="button" data-cop="-1" aria-label="Un coperto in meno">−</button><input type="text" id="c-cop" class="copin" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button type="button" data-cop="1" aria-label="Un coperto in più">+</button></span></div>
         </div>
         <p class="hint" id="c-cop-hint">Persone a tavola, contate dai menù: cambia il numero se serve.</p>
@@ -159,6 +159,7 @@
             <div class="restorow" aria-live="polite"><span class="resto" id="c-resto"></span><button type="button" class="btn small restoff" id="c-off-resto" hidden>Il resto è un'offerta</button></div></div>
           </div>
           <div class="stack" id="c-parts" hidden>
+            <div class="payrow"><span class="label">Conto diviso</span><button class="btn small" id="c-unsplit" type="button">Annulla divisione</button></div>
             <div class="payrow"><span class="label">Come dividere</span><span class="seg" id="c-smode"><button type="button" data-smode="piatti">Per piatti</button><button type="button" data-smode="importi">A importi</button></span></div>
             <p class="hint" id="c-smode-hint"></p>
             <div class="row" id="c-eqrow"><span class="label">In parti uguali</span><input type="number" id="c-nparts" inputmode="numeric" min="2" max="20" value="2" class="pricein" aria-label="Quante parti"><button class="btn small" id="c-equal" type="button">Dividi</button></div>
