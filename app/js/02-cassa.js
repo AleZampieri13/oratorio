@@ -399,11 +399,16 @@ $("c-last").addEventListener("click",async e=>{
     S.undoMsg=`Ordine ${n} annullato.`+(back>0?` Restituisci ${money(back)}.`:"");S.numDirty=false;prefillNum();renderTicket()}
   catch(err){$("c-msg").className="msg err";$("c-msg").textContent=errText(err)}
 });
-function dots(o){return `<span class="dots">${orderCourses(o).map(c=>`<span class="dot ${esc(c.p.stato||"attesa")}" title="${esc(c.l)}"></span>`).join("")}</span>`}
+/* stato delle portate a parole, raggruppate per stato (il pallino colorato resta solo come aiuto) */
+const ST_CORTO=[["pronta","Da portare"],["chiamata","In cucina"],["attesa","Da chiamare"],["servita","In tavola"]];
+function dots(o){const cc=orderCourses(o);if(!cc.length)return "";
+  const g=ST_CORTO.map(([st,l])=>[st,l,cc.filter(c=>(c.p.stato||"attesa")===st).map(c=>c.l)]).filter(x=>x[2].length);
+  return `<div class="cstati">${g.map(([st,l,ns])=>`<span class="cst"><span class="dot ${st}" aria-hidden="true"></span><span><b>${l}:</b> ${ns.map(esc).join(", ")}</span></span>`).join("")}</div>`}
 function payTxt(o){const d=payDesc(o);return d?esc(d)+(o.offerta>0?` (offerta in più ${money(o.offerta)})`:""):""}
 function recentBtn(o){return isLocked(o)?`<button class="btn small" data-open="${o.numero}">Rettifica</button>`:`<button class="btn small" data-open="${o.numero}">Modifica</button>`}
-function recentRow(o,when){return `<div class="li plain"><span class="n">${o.numero}</span>
-    <span>${o.nome?`<b>${esc(o.nome)}</b>`:""}<div class="chips">${o.asporto?'<span class="pill asp">Asporto</span>':""}${righeChips(righe(o))}${singChips(singoli(o))}${cambiChips(cambi(o))}</div>${payTxt(o)?`<div class="sub">${payTxt(o)}</div>`:""}${when&&o.creato?`<div class="sub">alle ${fmtTime(o.creato)}${o.creatoDa?" · "+esc(o.creatoDa):""}</div>`:""}</span><span class="recact">${dots(o)}${recentBtn(o)}</span></div>`}
+function recentRow(o,when){return `<div class="li plain rec"><span class="n">${o.numero}</span>
+    <span class="rname">${o.nome?`<b>${esc(o.nome)}</b>`:""}</span><span class="recact">${recentBtn(o)}</span>
+    <div class="rbody"><div class="chips">${o.asporto?'<span class="pill asp">Asporto</span>':""}${righeChips(righe(o))}${singChips(singoli(o))}${cambiChips(cambi(o))}</div>${dots(o)}${payTxt(o)?`<div class="sub">${payTxt(o)}</div>`:""}${when&&o.creato?`<div class="sub">alle ${fmtTime(o.creato)}${o.creatoDa?" · "+esc(o.creatoDa):""}</div>`:""}</div></div>`}
 function renderRecent(){
   const all=ordersArr().sort((a,b)=>b.numero-a.numero),list=all.slice(0,15),old=all.slice(15);
   $("c-recent").innerHTML=list.length?list.map(o=>recentRow(o)).join(""):'<div class="empty">Nessun ordine.</div>';

@@ -216,6 +216,15 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .kparts{font-size:.95rem;font-weight:700;color:var(--muted)}
 .recact{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:nowrap}
 .recact .btn{min-width:7.5em}
+/* elenco «Ordini» della cassa: numero, nome e Modifica in alto; piatti e stato sotto */
+.li.rec{row-gap:6px}
+.li.rec .rname{min-width:0;overflow-wrap:anywhere}
+.li.rec .rbody{grid-column:2/-1;display:grid;gap:6px;min-width:0}
+.cstati{display:grid;gap:3px;font-size:.92rem;color:var(--muted)}
+.cst{display:flex;align-items:baseline;gap:6px}
+.cst .dot{flex:0 0 auto;align-self:center}
+.cst b{color:var(--ink)}
+@media (max-width:760px){.li.rec .rbody{grid-column:1/-1}}
 .callmore{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rprow{display:flex;gap:8px;align-items:center}
 .rprow .label{min-width:84px}
