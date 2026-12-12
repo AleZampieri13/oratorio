@@ -81,7 +81,7 @@ function renderEvent(){
     (P.length?`<div><span class="label">Coperti prenotati</span><b>${pc}</b></div>`:"")+
     Object.keys(perX).map(n=>`<div><span class="label">${esc(n)}</span><b>${perX[n]}</b></div>`).join("")+
     (payTotals().offerte>0?`<div><span class="label">Offerte</span><b>${money(payTotals().offerte)}</b></div>`:"")+
-    (T.offerti>0?`<div><span class="label">Pasti offerti</span><b>${money(T.offerti)}</b></div>`:"")+
+    (T.offerti>0?`<div><span class="label">Pagati da altri</span><b>${money(T.offerti)}</b></div>`:"")+
     (T.valore>0?`<div><span class="label">Incassato in cassa</span><b>${money(T.cassa)}</b></div><div><span class="label">Totale</span><b>${money(T.valore)}</b></div>`:"");
   renderClose();renderTimes();
   const cnt=(k,st)=>O.filter(o=>o.portate&&o.portate[k]&&(o.portate[k].stato||"attesa")===st).length;

@@ -71,7 +71,7 @@ function prenGestite(P){return P.filter(p=>p.stato==="arrivata"||p.stato==="chiu
 function prenPill(p){if(p.stato==="chiusa"){const q=prenQuanti(p);return `<span class="pill ready">Chiusa · n. ${esc(prenNums(p).join(", ")||p.ordine)} · ${q.arr} su ${q.tot}</span>`}
   if(p.stato==="arrivata")return `<span class="pill ready">Arrivati · n. ${esc(prenNums(p).join(", ")||p.ordine)}</span>`;
   if(p.stato==="parziale")return `<span class="pill call">Arrivati in parte · n. ${esc(prenNums(p).join(", "))} · ${prenRestTxt(p)}</span>`;return ""}
-function prenChips(p){return (p.asporto?'<span class="pill asp">Asporto</span>':"")+(p.offerto?`<span class="pill ok">Offerto · ${esc(p.offerto)}</span>`:"")+righeChips(righe(p))+prenSing(p).map(x=>`<span class="chip">${x.q} ${esc(x.nome)} (da solo)</span>`).join("")}
+function prenChips(p){return (p.asporto?'<span class="pill asp">Asporto</span>':"")+(p.offerto?`<span class="pill ok">Paga ${esc(p.offerto)}</span>`:"")+righeChips(righe(p))+prenSing(p).map(x=>`<span class="chip">${x.q} ${esc(x.nome)} (da solo)</span>`).join("")}
 function planImport(built,prune){
   const byName={};prensArr().forEach(p=>{const k=norm(p.nome);(byName[k]=byName[k]||[]).push(p)});
   const upd={},stats={nuove:0,aggiornate:0,tolte:0},touched=new Set();
@@ -107,7 +107,7 @@ function renderPreview(){
   const dups=built.filter((p,i)=>cnt[norm(p.nome)]>1&&built.findIndex(x=>norm(x.nome)===norm(p.nome))===i).map(p=>`${p.nome} (${cnt[norm(p.nome)]} volte)`);
   $("i-preview").innerHTML=`<table><thead><tr><th>Nominativo</th><th>Cosa</th><th>Note</th></tr></thead><tbody>`+
     built.slice(0,6).map(p=>`<tr><td>${esc(p.nome)}</td><td><div class="chips">${prenChips(p)||'<span class="pill call">niente</span>'}</div></td><td>${esc(p.note)}</td></tr>`).join("")+`</tbody></table>`+
-    `<p class="hint" style="margin-top:8px"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${nOff} offerti`:""}</b><br>${tot} coperti${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
+    `<p class="hint" style="margin-top:8px"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${nOff} pagati da altri`:""}</b><br>${tot} coperti${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
     ${pl.nuove} nuove, ${pl.aggiornate} aggiornate${pl.tolte?`, ${pl.tolte} da togliere`:""}. Chi è già arrivato resta arrivato.</p>`+
     (dups.length?`<p class="msg err">Nomi ripetuti nel file: ${esc(dups.join(", "))}. Diventano prenotazioni separate: controlla che non siano doppioni.</p>`:"");
   $("i-go").textContent=`Importa ${built.length} prenotazioni`;$("i-go").disabled=!built.length;
@@ -166,7 +166,7 @@ function exportExcel(title){
   const qtyOf=(o,v)=>{const r=righe(o).find(x=>x.id===v.id);return r?r.qta:0};
   const XN=[...new Set([...S.extra.map(x=>x.nome),...O.flatMap(o=>extras(o).map(x=>x.nome))])];
   const xOf=(o,n)=>{const r=extras(o).find(x=>x.nome===n);return r?r.qta:0};
-  const ord=[["Numero","Nominativo",...V.map(v=>v.nome),"Coperti","Piatti da soli","Cambi nel menù","Asporto",...XN,"Importo menù €","Importo piatti da soli €","Importo extra €","Importo totale €","Incassato in cassa €","Restituito con rettifiche €","Offerta €","Ricevuto €","Pagamenti","Pasto offerto €","Offerto da","Ora","Creato da","Fila","Dove","Note",...S.portate.map(p=>p.nome)]];
+  const ord=[["Numero","Nominativo",...V.map(v=>v.nome),"Coperti","Piatti da soli","Cambi nel menù","Asporto",...XN,"Importo menù €","Importo piatti da soli €","Importo extra €","Importo totale €","Incassato in cassa €","Restituito con rettifiche €","Offerta €","Ricevuto €","Pagamenti","Pagato da altri €","Chi paga","Ora","Creato da","Fila","Dove","Note",...S.portate.map(p=>p.nome)]];
   O.forEach(o=>ord.push([o.numero,o.nome||"",...V.map(v=>qtyOf(o,v)),copOf(o),singoli(o).map(s=>`${s.qta} ${s.nome}`).join(", "),cambiTxt(cambi(o)),o.asporto?(o.asportoSubito?"Sì, subito":"Sì"):"No",...XN.map(n=>xOf(o,n)),o.importoMenu!=null?o.importoMenu:(o.importo||0),o.importoSingoli||0,o.importoExtra||0,o.importo||0,
     o.incassato||0,o.stornato||0,o.offerta||0,o.ricevuto||"",payDesc(o),o.offerto||0,o.offertoDa||"",fmtTime(o.creato),nameOf(o.creatoDaId,o.creatoDa),o.fila?filaNome(o.fila):"",o.dove||o.tavolo||"",o.note||"",
     ...S.portate.map(p=>o.portate&&o.portate[p.id]?(o.portate[p.id].stato||"attesa"):"—")]));
@@ -176,7 +176,7 @@ function exportExcel(title){
   const per={};O.forEach(o=>righe(o).forEach(r=>{per[r.nome]=(per[r.nome]||0)+r.qta}));
   const rie=[["Voce","Valore"],["Ordini",T.n],["Coperti",T.cop],...S.portate.map(p=>[p.nome+" (porzioni)",usedFor(p.id)]),
     ...XN.map(n=>["Venduti "+n,O.reduce((a,o)=>a+xOf(o,n),0)]),
-    ["Incassato per menù ed extra €",T.cassa],["Pasti offerti (non incassati) €",T.offerti],["Offerte negli ordini €",r2(O.reduce((a,o)=>a+(o.offerta||0),0))],["Offerte senza ordine €",r2(Object.values(S.offMap).reduce((a,d)=>a+(d.importo||0),0))],["Restituito con rettifiche (già tolto dagli incassi) €",r2(O.reduce((a,o)=>a+(o.stornato||0),0))],
+    ["Incassato per menù ed extra €",T.cassa],["Pagati da altri (non incassati) €",T.offerti],["Offerte in più negli ordini €",r2(O.reduce((a,o)=>a+(o.offerta||0),0))],["Offerte senza ordine €",r2(Object.values(S.offMap).reduce((a,d)=>a+(d.importo||0),0))],["Restituito con rettifiche (già tolto dagli incassi) €",r2(O.reduce((a,o)=>a+(o.stornato||0),0))],
     ["Totale incassato in cassa (contanti + POS) €",r2(payTotals().contanti+payTotals().pos)],["di cui contanti €",payTotals().contanti],["di cui POS €",payTotals().pos],
     ...(()=>{const X=closeTotals();return [["Fondi cassa €",X.fondo],["Contanti attesi nei cassetti €",X.attesi],...(X.contato!=null?[["Contanti contati €",X.contato],["Differenza €",r2(X.contato-X.attesi)]]:[]),
       ...X.ids.flatMap(id=>{const c=postCalc(id),n=postNome(id);return [[`${n}: fondo €`,c.fondo],[`${n}: contanti €`,c.contanti],[`${n}: POS €`,c.pos],[`${n}: contanti attesi €`,c.attesi],...(c.contato!=null?[[`${n}: contati €`,c.contato],[`${n}: differenza €`,c.diff]]:[])]})]})(),

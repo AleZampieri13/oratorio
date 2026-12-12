@@ -670,6 +670,9 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
     min-height:64px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:2px solid var(--accent);
     background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 -4px 14px rgb(0 0 0 / .12)}
   .cbar[data-done="1"]{background:var(--ready-bg);border-top-color:var(--ready)}
+  .cbar[data-edit="1"]{border-top-color:var(--edit)}
+  .cbar[data-edit="1"] .cb-go{background:var(--edit);color:var(--edit-ink)}
+  .cbar[data-edit="1"] .cb-v.in{color:var(--edit)}
   .cbar small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;color:var(--muted)}
   .cb-c{flex:1 1 auto;min-width:0;font-weight:700}
   .cb-tot{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
