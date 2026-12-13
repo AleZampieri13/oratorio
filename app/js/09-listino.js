@@ -60,10 +60,10 @@ document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#p-
 function repOpts(sel){return S.L.reparti.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?"selected":""}>${esc(r.nome)}${r.bar?" (bar)":""}</option>`).join("")}
 /* scelte del cameriere: un elenco, una scelta per riga */
 function sceltaList(p){const sc=p.scelte||[],id=esc(p.id);
-  return `<div class="wide sclist"><span class="label">Scelte del cameriere</span>
+  return `<div class="wide sclist"><span class="label">Scelte</span>
     ${sc.map((x,i)=>`<div class="row"><span class="scdot" aria-hidden="true">•</span><input type="text" id="lpsi-${id}-${i}" data-psc="${id}|${i}" value="${esc(x)}" aria-label="Scelta ${i+1} di ${esc(p.nome)}"><button type="button" class="btn small" data-pscx="${id}|${i}" aria-label="Togli ${esc(x)}">✕</button></div>`).join("")}
-    <div class="row"><span class="scdot" aria-hidden="true">+</span><input type="text" id="lpsc-${id}" data-pscnew="${id}" placeholder="${sc.length?"Un'altra scelta":"es. Naturale"}" aria-label="Nuova scelta per ${esc(p.nome)}"><button type="button" class="btn small" data-pscadd="${id}">Aggiungi</button></div>
-    ${sc.length===1?`<p class="hint u-danger">Aggiungine almeno un'altra: con una sola il cameriere non ha niente da scegliere.</p>`:sc.length?"":`<p class="hint">Solo se il cameriere deve scegliere, es. Acqua: Naturale e Frizzante.</p>`}</div>`}
+    <div class="row"><span class="scdot" aria-hidden="true">+</span><input type="text" id="lpsc-${id}" data-pscnew="${id}" placeholder="${sc.length?"Altra scelta":"es. Naturale"}" aria-label="Nuova scelta per ${esc(p.nome)}"><button type="button" class="btn small" data-pscadd="${id}">Aggiungi</button></div>
+    ${sc.length===1?`<p class="hint u-danger">Aggiungine almeno un'altra: con una sola il cameriere non ha niente da scegliere.</p>`:""}</div>`}
 function saveScelte(p,sc,log){const nx={...p};if(sc.length)nx.scelte=sc;else delete nx.scelte;saveL("piatti",S.L.piatti.map(x=>x.id===p.id?nx:x),"l-pmsg","Salvato.",log)}
 function addScelta(pid){const p=S.L.piatti.find(x=>x.id===pid),inp=$("lpsc-"+pid);if(!p||!inp)return;const v=inp.value.trim();if(!v){inp.focus();return}
   const sc=p.scelte||[];if(sc.some(x=>norm(x)===norm(v))){emsg("l-pmsg",`${p.nome}: «${v}» c'è già.`);return}
@@ -88,7 +88,7 @@ function renderListinoInner(){
       <div class="xf"><label><span class="label">Reparto</span><select id="lpr-${esc(p.id)}">${repOpts(p.rep)}</select></label>
         <label><span class="label">Prezzo da solo</span><input type="text" inputmode="decimal" id="lps-${esc(p.id)}" value="${euro(p.prezzo)}" placeholder="non si vende"></label>
         <label><span class="label">Da solo bambini</span><input type="text" inputmode="decimal" id="lpb-${esc(p.id)}" value="${euro(p.prezzoBimbi)}" placeholder="—"></label>
-        <label><span class="label">Pronto entro (minuti)</span><input type="number" inputmode="numeric" min="1" max="180" id="lpm-${esc(p.id)}" value="${p.min||""}" placeholder="${MIN_DEF}"></label>
+        <label><span class="label">Pronto entro (min)</span><input type="number" inputmode="numeric" min="1" max="180" id="lpm-${esc(p.id)}" value="${p.min||""}" placeholder="${MIN_DEF}"></label>
         ${sceltaList(p)}</div></div>`).join("")
     :'<div class="empty">Nessun piatto. Aggiungine uno qui sotto.</div>';
   $("l-newprep").innerHTML=repOpts($("l-newprep").value||(L.reparti.find(r=>!r.bar)||L.reparti[0]||{}).id);

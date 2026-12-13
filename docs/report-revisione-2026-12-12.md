@@ -114,7 +114,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P3 – Cucina: senza tasto «Pronto» (lo segna l'uscita, giusto), ma la pagina non lo dice. Una riga: «Il pronto lo segna l'uscita piatti».
 
 **Listino** (telefono)
-- P2 – Pagina di **9.000 px**: ogni piatto occupa ~320 px (4 campi e le scelte) e il suggerimento «Solo se il cameriere deve scegliere, es. Acqua…» è ripetuto sotto ogni piatto (10 volte). Dirlo una volta sola, in alto.
+- P2 – Pagina di **9.000 px**: ogni piatto occupa ~320 px (4 campi e le scelte) e il suggerimento «Solo se il cameriere deve scegliere, es. Acqua…» è ripetuto sotto ogni piatto (10 volte). Dirlo una volta sola, in alto. — fatto il 13/12
 - P2 – Il testo dice «i prezzi si salvano appena esci dal campo», ma sotto c'è anche «Salva prezzi menù»: non si capisce se va premuto.
 - P2 – Reparti al telefono: «↑» in prima riga e «↓» in seconda, accanto a «Rimuovi» (al computer è tutto su una riga).
 - P3 – «Bar (bar)» nell'elenco dei reparti; tasto «BAR» barrato sugli altri reparti: poco chiaro.

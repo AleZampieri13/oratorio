@@ -410,9 +410,15 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .xf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .xf label{display:flex;flex-direction:column;gap:4px;min-width:0}
 .xf label.wide,.xf .wide{grid-column:1 / -1}
-.sclist{display:flex;flex-direction:column;gap:6px}
 .sclist .row{gap:8px;align-items:center;flex-wrap:nowrap}
 .sclist .scdot{width:1.2em;text-align:center;font-weight:800;color:var(--muted)}
+/* «Scelte» a sinistra, le righe a destra: niente riga in più per l'etichetta */
+.sclist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center}
+.sclist>.label{grid-column:1;grid-row:1}
+.sclist>:not(.label){grid-column:2}
+/* Listino: dove c'è posto (computer, tablet) i quattro campi del piatto stanno su una riga */
+#l-port{container-type:inline-size}
+@container (min-width:560px){#l-port .xf{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* scelte del cameriere (es. naturale / frizzante) */
 .wsc{flex-basis:100%;display:grid;grid-template-columns:max-content auto;justify-content:start;align-items:center;gap:4px 14px;padding:2px 0 4px}
 .wsc .stepper{display:contents}
