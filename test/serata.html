@@ -524,6 +524,8 @@ async function specialTick(t,S){
       const m1=db().ordini[o.n];const amt=r2((m0.incassato||0)-(m1.incassato||0));
       check(!(m1.portate&&m1.portate["p-dolce"])&&amt===sugg&&amt===r2(Math.min(3*coperti,m0.incassato||0)),`Rettifica dopo la partenza: tolta la Torta dal n. ${o.n} (${coperti} piatti), restituiti ${amt} €`,txt(o.cassa,"#x-msg"));
       L[o.cassa][m0.metodo==="pos"?"pos":"contanti"]=r2(L[o.cassa][m0.metodo==="pos"?"pos":"contanti"]-amt);STAT.rettifiche++;
+      {const tot=r2((m1.incassato||0)+(m1.offerto||0)),parti=r2((m1.importoMenu||0)+(m1.importoSingoli||0)+(m1.importoExtra||0));
+       check(r2(m1.importo)===tot&&parti===r2(m1.importo)&&r2(m0.importo-m1.importo)===amt,`Rettifica: il Totale del n. ${o.n} scende di ${amt} € (${m0.importo} → ${m1.importo} €) e torna con incassato + pagati da altri`,JSON.stringify({importo:m1.importo,incassato:m1.incassato,offerto:m1.offerto,menu:m1.importoMenu,singoli:m1.importoSingoli,extra:m1.importoExtra,cambi:m1.cambi}))}
       await sleep(STEP*3);check(!/Torta|Dolce/.test(txt(o.waiter,`[data-card="${o.n}"] .cact`)),"Il cameriere non vede più la Torta (né il reparto Dolce) in quell'ordine",txt(o.waiter,`[data-card="${o.n}"] .cact`));
       await click(o.cassa,"#x-close")}}
   // il master annulla un ordine già in cucina
@@ -667,6 +669,7 @@ async function closing(){
    if(STAT.divisiPiatti)check(!STAT.divisiPiattiKo.length,`Conti divisi per piatti: ${STAT.divisiPiatti} ordini, la parte 1 paga esattamente il menù scelto (più l'offerta) e sul biglietto c'è cosa paga`,STAT.divisiPiattiKo.join(" | "));
    if(STAT.contiDivisi)check(divisi.length>0&&divisi.every(o=>Math.abs(vals(o.pagamenti).reduce((a,p)=>a+p.i,0)-((o.incassato||0)+(o.offerta||0)))<.01),
      `Conti divisi: ${divisi.length} ordini pagati in due parti (contanti + POS), le parti tornano con il totale`)}
+  check(Math.abs((riep["Totale €"]||0)-r2((riep["Incassato per menù ed extra €"]||0)+(riep["Pagati da altri (non incassati) €"]||0)))<.01,`Excel: Totale ${riep["Totale €"]} € = incassato per menù ed extra + pagati da altri, anche dopo le rettifiche (${STAT.rettifiche})`,JSON.stringify(O.filter(o=>Math.abs((o.importo||0)-(o.incassato||0)-(o.offerto||0))>.005).map(o=>[o.numero,o.importo,o.incassato,o.offerto])));
   check(Math.abs((riep["di cui contanti €"]||0)-totC)<.01&&Math.abs((riep["di cui POS €"]||0)-totP)<.01,`Excel: contanti ${riep["di cui contanti €"]} € e POS ${riep["di cui POS €"]} € tornano con le casse`);
   check(R.excel&&["Tempi","Annullati","Registro modifiche"].every(f=>R.excel.fogli.includes(f))&&R.excel.tempi.length>4,"Excel: fogli Tempi, Annullati e Registro modifiche");
   R.stats={...R.stats,...STAT,ordini:O.length,annullati:A.length,dolci,vini,incassi:L,totContanti:totC,totPos:totP};

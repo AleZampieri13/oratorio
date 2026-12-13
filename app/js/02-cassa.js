@@ -629,20 +629,27 @@ function fixCalc(o){
   const xx=extras(o).map(x=>({...x,qta:Math.min(x.qta,F.xq[x.id]!=null?F.xq[x.id]:x.qta)}));
   let refund=0;const desc=[];
   righe(o).forEach((r,i)=>{const d=r.qta-rr[i].qta;if(d>0)desc.push(`−${d} ${r.nome}`)});
-  /* menù: si restituisce la differenza vera, tenendo conto dello sconto dei cambi («Scala») */
-  {const qm={};rr.forEach(r=>{if(r.qta>0)qm[r.id]=r.qta});const r1=rr.filter(r=>r.qta>0);
-    refund+=Math.max(0,menuNetto(righe(o),cambi(o))-menuNetto(r1,clampCambi(cambi(o),qm)))}
+  const qm={};rr.forEach(r=>{if(r.qta>0)qm[r.id]=r.qta});const r1=rr.filter(r=>r.qta>0);
+  /* un piatto del menù tolto resta scritto nell'ordine come cambio «senza …» con il suo prezzo da solo (come «Scala»):
+     così importo, Excel, cucina e porzioni vedono il menù senza quel piatto, e una rettifica dopo non lo conta due volte */
+  let cc=clampCambi(cambi(o),qm);const noPrice=[];
+  orderCourses(o).filter(c=>F.rm[c.k]).forEach(c=>{const p=portataCfg(c.k)||{},kb=kBase(c.k);let nP=0,senzaPrezzo=false;
+    const pr=id=>(id==="bimbi"&&p.prezzoBimbi>0)?p.prezzoBimbi:(p.prezzo||0);
+    righeFor({...o,righe:r1,cambi:cc},c.k).forEach(u=>{
+      if(qm[u.id]){cc.push({m:u.id,da:kb,a:"",q:u.qta,dn:c.l,s:pr(u.id)});nP+=u.qta;if(!(pr(u.id)>0))senzaPrezzo=true;return}
+      /* menù dove questo piatto era al posto di un altro: il cambio «al posto di» diventa «senza» quell'altro */
+      const sw=u.id.startsWith("c-")&&cc.find(x=>x.a===kb&&u.id==="c-"+x.m+"-"+x.da);
+      if(sw){sw.q-=u.qta;cc.push({m:sw.m,da:sw.da,a:"",q:u.qta,dn:sw.dn,s:pr(sw.m)});nP+=u.qta;if(!(pr(sw.m)>0))senzaPrezzo=true}});
+    cc=cc.filter(x=>x.q>0);
+    if(senzaPrezzo)noPrice.push(c.l);
+    ss.filter(s=>s.pid===c.k&&s.qta>0).forEach(s=>{refund+=s.qta*(s.prezzo||0);nP+=s.qta});
+    desc.push(`tolto ${c.l} (${nP} ${nP===1?"piatto":"piatti"})`)});
+  /* menù: si restituisce la differenza vera, tenendo conto degli sconti dei cambi («Scala» e piatti tolti qui) */
+  refund+=Math.max(0,menuNetto(righe(o),cambi(o))-menuNetto(r1,cc));
   singoli(o).forEach((s,i)=>{const d=s.qta-ss[i].qta;if(d>0){refund+=d*(s.prezzo||0);desc.push(`−${d} ${s.nome} singolo`)}});
   extras(o).forEach((x,i)=>{const d=x.qta-xx[i].qta;if(d>0){refund+=d*(x.prezzo||0);desc.push(`−${d} ${x.nome}`)}});
-  let noPrice=[];
-  orderCourses(o).filter(c=>F.rm[c.k]).forEach(c=>{const p=portataCfg(c.k)||{};let v=0,nP=0;
-    if(!(p.prezzo>0)&&rr.some(r=>r.qta>0&&applies(portataCfg(c.k),r.id)))noPrice.push(c.l);
-    rr.filter(r=>r.qta>0&&applies(portataCfg(c.k),r.id)).forEach(r=>{v+=r.qta*((r.id==="bimbi"&&p.prezzoBimbi>0)?p.prezzoBimbi:(p.prezzo||0))});
-    rr.filter(r=>r.qta>0&&applies(portataCfg(c.k),r.id)).forEach(r=>{nP+=r.qta});
-    ss.filter(s=>s.pid===c.k&&s.qta>0).forEach(s=>{v+=s.qta*(s.prezzo||0);nP+=s.qta});
-    refund+=v;desc.push(`tolto ${c.l} (${nP} ${nP===1?"piatto":"piatti"})`)});
   ss=ss.filter(s=>!F.rm[s.pid]);
-  return {rr:rr.filter(r=>r.qta>0),ss:ss.filter(s=>s.qta>0),xx:xx.filter(x=>x.qta>0),refund:r2(Math.max(0,Math.min(refund,o.incassato||0))),desc,noneCalled,noPrice};
+  return {rr:r1,cc,ss:ss.filter(s=>s.qta>0),xx:xx.filter(x=>x.qta>0),refund:r2(Math.max(0,Math.min(refund,o.incassato||0))),desc,noneCalled,noPrice};
 }
 function fixStep(list,qmap,attr,key){return list.map(r=>{const k=key(r),cur=qmap[k]!=null?qmap[k]:r.qta;
   return `<div class="stepper"><span class="name">${esc(r.nome)} <span class="label">${cur<r.qta?"erano "+r.qta:""}</span></span><span class="ctl"><button ${attr}="${esc(k)}" data-max="${r.qta}" data-d="-1" aria-label="Togli ${esc(r.nome)}">−</button><output>${cur}</output><button ${attr}="${esc(k)}" data-max="${r.qta}" data-d="1" ${cur>=r.qta?"disabled":""} aria-label="Rimetti ${esc(r.nome)}">+</button></span></div>`}).join("")}
@@ -689,12 +696,14 @@ async function saveFix(){
     catch(e){m.textContent=errText(e)}
     return}
   const amt=r2(Math.max(0,Math.min(F.amt!=null?F.amt:c.refund,o.incassato||0)));
-  const qm={};c.rr.forEach(r=>{qm[r.id]=r.qta});const cc=clampCambi(cambi(o),qm);
+  const cc=c.cc;
   const upd={righe:c.rr,singoli:c.ss,extra:c.xx,importoMenu:menuNetto(c.rr,cc),importoSingoli:importo(c.ss),importoExtra:importo(c.xx)};
   upd.importo=r2(upd.importoMenu+upd.importoSingoli+upd.importoExtra);upd.coperti=S.xCop;
-  if(cambi(o).length)upd.cambi=cc.length?cc:null;
+  if(cambi(o).length||cc.length)upd.cambi=cc.length?cc:null;
   const need=coursesFor(c.rr,c.ss,c.xx,cc);
-  Object.keys(o.portate||{}).forEach(k=>{if((F.rm[k]||!need[kBase(k)])&&(o.portate[k].stato||"attesa")==="attesa")upd["portate/"+k]=null});
+  Object.keys(o.portate||{}).forEach(k=>{if((F.rm[k]||!need[kBase(k)])&&(o.portate[k].stato||"attesa")==="attesa"){upd["portate/"+k]=null;
+    /* tolto il giro «dopo» di un piatto: i suoi menù sono già «senza», il conto dei giri non lo aspetta più */
+    if(k!==kBase(k)&&o.dopo&&o.dopo[k]!=null)upd["dopo/"+k]=null}});
   upd.incassato=r2((o.incassato||0)-amt);upd.stornato=r2((o.stornato||0)+amt);
   const sid=rid("s"),rm=refundM(o);upd["storni/"+sid]={t:Date.now(),da:myName(),daId:S.me?S.me.id:"",cosa:c.desc.join(", "),importo:amt,metodo:rm};
   if(o.pagamenti&&amt>0)upd["pagamenti/"+sid]={i:-amt,m:rm,t:Date.now()};
