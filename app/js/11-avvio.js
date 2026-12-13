@@ -134,6 +134,7 @@ async function start(){
   firebase.database().ref(".info/serverTimeOffset").on("value",s=>{S.srvOff=s.val()||0});
   /* QR d'iscrizione (#j=…) o rientro di un cameriere uscito: il codice vale solo se il database lo accetta */
   const j=hashParams.get("j"),jc=j?j.toUpperCase():lsGet("joinmode")==="1"?lsGet("joincode"):null;
+  if(j)lsSet("finita",null);/* nuovo QR inquadrato: si torna all'elenco dei nomi */
   if(jc)checkJoin(jc).then(ok=>{if(ok===false){lsSet("joincode",null);if(j)showBanner("Questo QR d'iscrizione non è più valido. Chiedi al capo camerieri quello nuovo.");return}
     if(!S.me){S.joinCode=jc;lsSet("joincode",jc);if(S.usersLoaded)renderGate()}});
   if(j||hashParams.get("cfg")||hashParams.get("c")||hashParams.get("k"))history.replaceState(null,"",baseUrl());
@@ -142,7 +143,7 @@ async function start(){
   R("config/utenti").on("value",s=>{
     S.users=Object.values(s.val()||{}).filter(u=>u&&u.id);if(!S.usersLoaded&&$("banner").textContent.startsWith("In attesa di rete"))showBanner("");S.usersLoaded=true;
     const prev=S.me&&S.me.id,prevRoles=S.me?rolesOf(S.me).join()+"|"+userReps(S.me).join():"";restoreSession();
-    if(prev&&!S.me)showBanner("La tua sessione è scaduta: accedi di nuovo.");
+    if(prev&&!S.me&&lsGet("finita")!=="1")showBanner("La tua sessione è scaduta: accedi di nuovo.");
     if(S.me&&!prev)renderGate();
     else if(!S.me||!prev)renderGate();
     /* ruoli o reparti cambiati dal master: le schede in alto si aggiornano subito */

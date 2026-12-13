@@ -97,7 +97,7 @@ $("cfg-go").addEventListener("click",()=>{
 });
 
 /* ---------- vista, ruoli, schermo acceso ---------- */
-const VIEWS=["v-config","v-setup","v-login","v-join","v-noaccess","p-cassa","p-camerieri","p-cucina","p-uscita","p-bar","p-listino","p-persone","p-evento"];
+const VIEWS=["v-config","v-setup","v-login","v-join","v-finita","v-noaccess","p-cassa","p-camerieri","p-cucina","p-uscita","p-bar","p-listino","p-persone","p-evento"];
 function showOnly(id){VIEWS.forEach(x=>$(x).hidden=x!==id)}
 /* Sessione nel database: il telefono scrive in sessioni/<suo id> chi è, con l'impronta del PIN
    (o il gettone del cameriere). Le regole del database la accettano solo se è giusta, e da lì
@@ -134,6 +134,8 @@ function restoreSession(){
   let s=null;try{s=JSON.parse(lsGet("sess")||"null")}catch(e){}
   const u=s&&S.users.find(x=>x.id===s.uid);
   S.me=sessionValid(u,s&&s.k)?u:null;
+  /* «Nuovo evento» toglie l'ingresso a tutti i camerieri insieme: chi era entrato dal QR vede «La serata è finita», non l'accesso col PIN */
+  if(!S.me&&u&&u.ruolo==="cameriere"&&!S.users.some(x=>x.ruolo==="cameriere"&&x.entrato))lsSet("finita","1");
   if(S.me&&!S._wf){S.wFilter=hasRole(S.me,"master")?"tutte":"mie";S._wf=true}
   if(!S.me&&s)lsSet("sess",null);
   if(!S.me&&S.priv)privOff();
@@ -149,7 +151,7 @@ function restoreSession(){
         else privOn()})}}
 }
 function startSession(u,k){
-  S.me=u;S.sessSig=sigOf(u);lsSet("sess",JSON.stringify({uid:u.id,k}));
+  S.me=u;S.sessSig=sigOf(u);lsSet("sess",JSON.stringify({uid:u.id,k}));lsSet("finita",null);
   S.role=null;S.wFilter=hasRole(u,"master")?"tutte":"mie";S.seenReady=null;$("toast").hidden=true;
   if(/sessione è scaduta|QR d'iscrizione non è più valido/.test($("banner").textContent))showBanner("");
   closeEdit();resetForm();S.lastNum=null;S.openNum=null;$("w-prev").hidden=true;$("w-num").value="";
@@ -187,6 +189,7 @@ function renderGate(){
   if(!S.root){showOnly(S.cfg?null:"v-config");$("tabs").hidden=true;$("who").hidden=true;return}
   if(!S.usersLoaded){showOnly(null);$("tabs").hidden=true;$("who").hidden=true;return}
   if(!S.users.length){showOnly("v-setup");$("tabs").hidden=true;$("who").hidden=true;return}
+  if(!S.me&&lsGet("finita")==="1"){showOnly("v-finita");$("tabs").hidden=true;$("who").hidden=true;return}
   if(!S.me&&S.joinCode){showOnly("v-join");$("tabs").hidden=true;$("who").hidden=true;renderJoin();return}
   if(!S.me){showOnly("v-login");$("tabs").hidden=true;$("who").hidden=true;renderLogin();return}
   const allowed=allowedFor(S.me);
@@ -272,6 +275,7 @@ function renderJoin(){
     /* basta un nome «in uso» per dire come sbloccarlo: «Libera» è nella scheda Camerieri del capo (e Persone del master) */
     +(ws.some(u=>!!u.entrato&&!myTok(u))?'<p class="hint">Il tuo nome è «in uso»? Chiedi al capo camerieri di toccare «Libera» accanto al tuo nome.</p>':"");
 }
+$("f-pin").addEventListener("click",()=>{lsSet("finita",null);renderGate()});
 $("j-pin").addEventListener("click",()=>{lsSet("joinmode",null);lsSet("joincode",null);S.joinCode=null;renderGate()});
 $("j-list").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-juid]");if(!b||b.disabled)return;const m=$("j-msg");m.textContent="";
