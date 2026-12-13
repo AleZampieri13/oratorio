@@ -69,7 +69,7 @@ function prenQuanti(p){const tot=cop(righe(p));return {arr:tot-cop(prenLeft(p).r
 /* gestite = arrivate + chiuse */
 function prenGestite(P){return P.filter(p=>p.stato==="arrivata"||p.stato==="chiusa").length}
 /* «Prenotazioni: 11 arrivate su 16, 5 solo in parte» (chiuse contano come arrivate) */
-function prenCountTxt(P,par){return P.length?`Prenotazioni: ${prenGestite(P)} arrivate su ${P.length}${par?`, ${par} solo in parte`:""}`:""}
+function prenCountTxt(P,par){return P.length?`Prenotazioni: ${plur(prenGestite(P),"arrivata","arrivate")} su ${P.length}${par?`, ${par} solo in parte`:""}`:""}
 function prenPill(p){if(p.stato==="chiusa"){const q=prenQuanti(p);return `<span class="pill ready">Chiusa · n. ${esc(prenNums(p).join(", ")||p.ordine)} · ${q.arr} su ${q.tot}</span>`}
   if(p.stato==="arrivata")return `<span class="pill ready">Arrivati · n. ${esc(prenNums(p).join(", ")||p.ordine)}</span>`;
   if(p.stato==="parziale")return `<span class="pill call">Arrivati in parte · n. ${esc(prenNums(p).join(", "))} · ${prenRestTxt(p)}</span>`;return ""}
@@ -92,7 +92,7 @@ function renderImport(){
   const opts=`<option value="">— nessuna —</option>`+imp.headers.map((h,i)=>`<option value="${i}">${esc(h||("Colonna "+(i+1)))}</option>`).join("");
   $("i-map").innerHTML=fields().map(([k,l])=>`<label for="im-${k}">${esc(l)}</label><select id="im-${k}" data-map="1">${opts}</select>`).join("");
   fields().forEach(([k])=>{$("im-"+k).value=imp.map[k]||""});
-  $("i-info").textContent=`Foglio «${imp.sheet}»: ${imp.rows.length} righe trovate. Controlla che ogni campo punti alla colonna giusta.`;
+  $("i-info").textContent=`Foglio «${imp.sheet}»: ${plur(imp.rows.length,"riga trovata","righe trovate")}. Controlla che ogni campo punti alla colonna giusta.`;
   const miss=imp.headers.map((h,i)=>({h,i})).filter(x=>x.h&&!Object.values(imp.map).includes(String(x.i))).map(x=>x.h);
   $("i-basehint").textContent=(S.varianti[0]?`Se il file ha solo il totale delle persone, i coperti che non rientrano negli altri menù vanno su «${S.varianti[0].nome}». `:"")+(miss.length?`Colonne non usate: ${miss.join(", ")}.`:"");
   renderPreview();
@@ -109,10 +109,10 @@ function renderPreview(){
   const dups=built.filter((p,i)=>cnt[norm(p.nome)]>1&&built.findIndex(x=>norm(x.nome)===norm(p.nome))===i).map(p=>`${p.nome} (${cnt[norm(p.nome)]} volte)`);
   $("i-preview").innerHTML=`<table><thead><tr><th>Nominativo</th><th>Cosa</th><th>Note</th></tr></thead><tbody>`+
     built.slice(0,6).map(p=>`<tr><td>${esc(p.nome)}</td><td><div class="chips">${prenChips(p)||'<span class="pill call">niente</span>'}</div></td><td>${esc(p.note)}</td></tr>`).join("")+`</tbody></table>`+
-    `<p class="hint u-mt8"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${nOff} pagati da altri`:""}</b><br>${tot} coperti${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
-    ${pl.nuove} nuove, ${pl.aggiornate} aggiornate${pl.tolte?`, ${pl.tolte} da togliere`:""}. Chi è già arrivato resta arrivato.</p>`+
+    `<p class="hint u-mt8"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${plur(nOff,"pagato da altri","pagati da altri")}`:""}</b><br>${plur(tot,"coperto","coperti")}${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
+    ${plur(pl.nuove,"nuova","nuove")}, ${plur(pl.aggiornate,"aggiornata","aggiornate")}${pl.tolte?`, ${pl.tolte} da togliere`:""}. Chi è già arrivato resta arrivato.</p>`+
     (dups.length?`<p class="msg err">Nomi ripetuti nel file: ${esc(dups.join(", "))}. Diventano prenotazioni separate: controlla che non siano doppioni.</p>`:"");
-  $("i-go").textContent=`Importa ${built.length} prenotazioni`;$("i-go").disabled=!built.length;
+  $("i-go").textContent=`Importa ${plur(built.length,"prenotazione","prenotazioni")}`;$("i-go").disabled=!built.length;
 }
 $("i-map").addEventListener("change",e=>{if(e.target.dataset.map)renderPreview()});
 $("i-prune").addEventListener("change",()=>{if(S.imp)renderPreview()});
@@ -153,7 +153,7 @@ $("i-go").addEventListener("click",async()=>{
   if(!S.imp)return;const m=$("i-msg");$("i-go").disabled=true;m.className="msg";m.textContent="Importo…";
   const {upd,stats}=planImport(S.imp.built||[],$("i-prune").checked);
   try{await R("prenotazioni").update(upd);
-    m.className="msg ok";m.textContent=`Fatto: ${stats.nuove} nuove, ${stats.aggiornate} aggiornate${stats.tolte?`, ${stats.tolte} tolte`:""}.`;S.imp=null;renderImport();
+    m.className="msg ok";m.textContent=`Fatto: ${plur(stats.nuove,"nuova","nuove")}, ${plur(stats.aggiornate,"aggiornata","aggiornate")}${stats.tolte?`, ${plur(stats.tolte,"tolta","tolte")}`:""}.`;S.imp=null;renderImport();
   }catch(e){m.className="msg err";m.textContent=errText(e);$("i-go").disabled=false}
 });
 
@@ -255,7 +255,7 @@ $("e-newkey").addEventListener("click",async()=>{const b=$("e-newkey"),m=$("e-ne
 async function loadArchive(){
   const box=$("e-arch"),m=$("e-arch-msg");S.archShown=true;$("e-arch-load").textContent="Aggiorna";
   try{const s=await R("archivioIndice").once("value"),L=Object.values(s.val()||{}).sort((a,b)=>b.t-a.t);
-    box.innerHTML=L.length?L.map(a=>`<div class="li plain two"><span><b>${esc(a.nome)}</b><div class="sub">${new Date(a.t).toLocaleDateString("it-IT")} · ${a.ordini} ordini · ${a.coperti} coperti · contanti ${money(a.contanti)} · POS ${money(a.pos)}</div></span>
+    box.innerHTML=L.length?L.map(a=>`<div class="li plain two"><span><b>${esc(a.nome)}</b><div class="sub">${new Date(a.t).toLocaleDateString("it-IT")} · ${plur(a.ordini,"ordine","ordini")} · ${plur(a.coperti,"coperto","coperti")} · contanti ${money(a.contanti)} · POS ${money(a.pos)}</div></span>
       <span class="row"><button class="btn small" data-archxl="${esc(a.id)}">Scarica Excel</button>${isBoss()?`<button class="btn small danger" data-archdel="${esc(a.id)}">Elimina</button>`:""}</span></div>`).join("")
       :'<div class="empty">Nessuna serata archiviata. Si archivia con «Nuovo evento».</div>'}
   catch(e){m.className="msg err";m.textContent=errText(e)}

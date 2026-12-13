@@ -282,7 +282,7 @@ function renderUscita(){
   $("o-wip").innerHTML=(wip.length||aspW.length)?aspW.map(aspLine).join("")+wG.map(g=>g.its.length>1?wipM(g):wipS(g.its[0])).join("")
     :'<div class="empty">Niente in preparazione.</div>';
   const done=flatCourses("servita").filter(c=>inOScope(c,sc)&&c.t&&Date.now()-c.t<3*60000).sort((a,b)=>b.t-a.t).slice(0,12);
-  $("o-done").innerHTML=done.length?done.map(c=>`<div class="li plain two"><span><b class="kwho">${esc(kWho(c.o,c.o.portate[c.k]))}</b> · <b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b> · ${cop(righeFor(c.o,c.k))} piatti<div class="sub">n. ${c.o.numero} · consegnato ${ago(c.t)==="adesso"?"adesso":"da "+ago(c.t)}</div></span>
+  $("o-done").innerHTML=done.length?done.map(c=>`<div class="li plain two"><span><b class="kwho">${esc(kWho(c.o,c.o.portate[c.k]))}</b> · <b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b> · ${plur(cop(righeFor(c.o,c.k)),"piatto","piatti")}<div class="sub">n. ${c.o.numero} · consegnato ${ago(c.t)==="adesso"?"adesso":"da "+ago(c.t)}</div></span>
       <button class="btn small" ${S.pending.has(c.o.numero+"|"+c.k)?"disabled":""} data-unserve="${c.o.numero}|${c.k}">Non consegnato</button></div>`).join("")
     :'<div class="empty">Niente.</div>';
 }

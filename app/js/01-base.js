@@ -306,6 +306,8 @@ function orderByNum(n){return S.ordMap[n]}
 function righe(o){const r=o&&o.righe;return (Array.isArray(r)?r:Object.values(r||{})).filter(Boolean)}
 function righeChips(rr){return (rr||[]).map(r=>`<span class="chip">${r.qta} ${esc(r.nome)}</span>`).join("")}
 function cop(rr){return (rr||[]).reduce((a,r)=>a+(r.qta||0),0)}
+/* numero con il nome al singolare o al plurale: plur(1,"coperto","coperti") = «1 coperto» */
+function plur(n,uno,tanti){return n+" "+(n===1?uno:tanti)}
 /* persone di un ordine o di una prenotazione: i coperti scritti in cassa; gli ordini vecchi (senza) contano i menù */
 function copOf(o){const c=o&&o.coperti;return typeof c==="number"&&c>=0?c:cop(righe(o))}
 /* campo Coperti: solo cifre; vuoto = null */

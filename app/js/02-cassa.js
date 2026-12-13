@@ -378,7 +378,7 @@ function renderSearch(){
   box.hidden=false;
   box.innerHTML=hits.length?hits.map(p=>`<button data-pren="${esc(p.id)}" ${p.stato==="arrivata"?"disabled":""}>
     <span><b>${esc(p.nome)}</b><div class="chips u-mt4">${prenChips(p)}</div></span>
-    ${prenPill(p)||`<span class="pill wait">${copOf(p)} coperti</span>`}</button>`+
+    ${prenPill(p)||`<span class="pill wait">${plur(copOf(p),"coperto","coperti")}</span>`}</button>`+
     (p.stato==="chiusa"&&S.prenOpen===p.id?`<div class="pren-riapri"><span class="sub">Chiusa: riaprila per caricare quello che manca</span><button data-prenriapri="${esc(p.id)}">Riapri</button></div>`:"")).join("")
     :'<div class="empty boxed">Nessuna prenotazione trovata. Puoi creare l\'ordine lo stesso.</div>';
 }

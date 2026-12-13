@@ -73,7 +73,7 @@ function renderListinoInner(){
       <input type="text" inputmode="decimal" class="pricein" id="lmv-${esc(m.id)}" value="${euro(m.prezzo)}" placeholder="0,00" aria-label="Prezzo ${esc(m.nome)}">
       <button class="btn danger small" data-delmenu="${esc(m.id)}">Rimuovi</button></div>
     <div class="chips">${L.piatti.map(p=>`<button class="tog" data-mp="${esc(m.id)}|${esc(p.id)}" aria-pressed="${m.piatti.includes(p.id)}">${esc(p.nome)}</button>`).join("")}</div>
-    <div class="sub">${m.piatti.length} piatti per coperto</div></div>`).join("")
+    <div class="sub">${plur(m.piatti.length,"piatto","piatti")} per coperto</div></div>`).join("")
     :'<div class="empty">Nessun menù: in cassa si vendono solo i piatti da soli.</div>';
   $("l-newports").innerHTML=L.piatti.map(p=>`<button class="tog" data-np="${esc(p.id)}" aria-pressed="${S.newMenu.has(p.id)}">${esc(p.nome)}</button>`).join("");
   /* piatti */
@@ -153,7 +153,7 @@ $("l-port").addEventListener("change",e=>{const t=e.target,L=S.L;
   if(m[1]==="r"){if(v===p.rep)return;nx.rep=v;log=`${p.nome}: lo prepara ${repNome(v)}`}
   if(m[1]==="g"){if(v===(p.gruppo||""))return;if(v)nx.gruppo=v;else delete nx.gruppo;log=`${p.nome}: gruppo «${v||"—"}»`}
   if(m[1]==="s"){const x=parsePrice(v);if(x===p.prezzo)return;nx.prezzo=x;log=`Prezzo da solo ${p.nome}: ${money(p.prezzo)} → ${money(x)}`}
-  if(m[1]==="m"){const x=Math.max(0,Math.min(180,Math.round(+v||0)));if(x===(p.min||0))return;if(x)nx.min=x;else delete nx.min;log=`${p.nome}: pronto entro ${x||MIN_DEF} minuti`}
+  if(m[1]==="m"){const x=Math.max(0,Math.min(180,Math.round(+v||0)));if(x===(p.min||0))return;if(x)nx.min=x;else delete nx.min;log=`${p.nome}: pronto entro ${plur(x||MIN_DEF,"minuto","minuti")}`}
   if(m[1]==="b"){const x=parsePrice(v);if(x===p.prezzoBimbi)return;nx.prezzoBimbi=x;log=`Prezzo da solo bambini ${p.nome}: ${money(p.prezzoBimbi)} → ${money(x)}`}
   saveL("piatti",L.piatti.map(x=>x.id===p.id?nx:x),"l-pmsg","Salvato.",log);
 });
