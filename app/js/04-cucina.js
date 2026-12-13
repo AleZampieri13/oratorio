@@ -50,8 +50,8 @@ function kScNow(o,k){const L=kScList(o,k),sig=L.map(s=>s.q).join(","),st=S.kNow[
 function kNowOf(o,k){const q=cop(righeFor(o,k));if(kScMode(o,k)){const t=kScNow(o,k).reduce((a,b)=>a+b,0);return t>=1?Math.min(q,t):q}
   const st=S.kNow[o.numero+"|"+k];return st&&st.q===q?Math.max(1,Math.min(q,st.x)):q}
 function kQtyHtml(o,k){const q=cop(righeFor(o,k)),key=`${o.numero}|${esc(k)}`;
-  if(kScMode(o,k)){const v=kScNow(o,k);return `<span class="kscq">${kScList(o,k).map((s,i)=>s.q>0?`<span class="kscr">${q<2?`<b class="kscn">${s.q}</b>`:qtyField("kqs",`${key}|${i}`,v[i],s.q,`Quante ${s.n} sono pronte`)}<span class="scn">${esc(s.n)}</span></span>`:"").join("")}</span>`}
-  if(q<2)return `<b>${q}</b>`;const x=kNowOf(o,k);return qtyField("kqi",key,x,q,`Quanti ${piattoNome(k)} sono pronti`)}
+  if(kScMode(o,k)){const v=kScNow(o,k);return `<span class="kscq">${kScList(o,k).map((s,i)=>s.q>0?`<span class="kscr">${q<2?`<b class="kscn">${s.q}</b>`:qtyField("kqs",`${key}|${i}`,v[i],s.q,`Quante ${s.n} sono pronte`,"Pronti")}<span class="scn">${esc(s.n)}</span></span>`:"").join("")}</span>`}
+  if(q<2)return `<b>${q}</b>`;const x=kNowOf(o,k);return qtyField("kqi",key,x,q,`Quanti ${piattoNome(k)} sono pronti`,"Pronti")}
 /* cucina: solo le quantità, senza campi (il pronto lo segna l'uscita) */
 function kQtyPlain(o,k){if(kScMode(o,k))return `<span class="kscq">${kScList(o,k).map(s=>s.q>0?`<span class="kscr"><b class="kscn">${s.q}</b><span class="scn">${esc(s.n)}</span></span>`:"").join("")}</span>`;
   return `<b>${cop(righeFor(o,k))}</b>`}
@@ -113,7 +113,7 @@ function renderRepView(sc,ids,opts){const nb=!!(opts&&opts.noBtn);
     return `<article class="kcard ${late?"late":""}${tn.c}"${tn.s}><div class="top"><span class="n nm">${esc(wn)}</span><span class="age">${clockAgo(g.t)}</span></div>
       <div class="what kcourse oline"><b class="onum">n. ${gNums(g.G)}</b>${nome?`<span class="ocli">${esc(nome)}</span>`:""}${g.G.some(x=>x.asporto)&&wn!=="Asporto"?'<span class="pill asp">Asporto</span>':""}</div>
       <ul class="kitems">${g.items.map(it=>{const c=it.its[0],m=it.its.length>1,sp=m?scMerge(it.its.map(x=>x.p)):c.p;
-        return `<li class="${isLate(it.k,it.t)?"klate":""}" style="${pcv(it.k)}">${nb?(m?`<b>${itsQ(it.its)}</b>`:kQtyPlain(c.o,it.k)):m?(itsQ(it.its)>=2?qtyField("kqg",gq(it),gx(it),itsQ(it.its),`Quanti ${piattoNome(it.k)} sono pronti`):`<b>${itsQ(it.its)}</b>`):kQtyHtml(c.o,it.k)}<span class="kin pt" style="${pcv(it.k)}">${esc(it.l)}${scTxt(sp)&&(m||!kScMode(c.o,it.k))?` <small class="ksc">${scLines(sp)}</small>`:""}</span>${many?btn1(it):""}</li>`}).join("")}</ul>
+        return `<li class="${isLate(it.k,it.t)?"klate":""}" style="${pcv(it.k)}">${nb?(m?`<b>${itsQ(it.its)}</b>`:kQtyPlain(c.o,it.k)):m?(itsQ(it.its)>=2?qtyField("kqg",gq(it),gx(it),itsQ(it.its),`Quanti ${piattoNome(it.k)} sono pronti`,"Pronti"):`<b>${itsQ(it.its)}</b>`):kQtyHtml(c.o,it.k)}<span class="kin pt" style="${pcv(it.k)}">${esc(it.l)}${scTxt(sp)&&(m||!kScMode(c.o,it.k))?` <small class="ksc">${scLines(sp)}</small>`:""}</span>${many?btn1(it):""}</li>`}).join("")}</ul>
       ${g.G.filter(x=>x.note).map(x=>`<div class="note">${multi?`<b>n. ${x.numero}:</b> `:""}${esc(x.note)}</div>`).join("")}
       ${nb?"":many?`<button class="btn primary big" data-rsetall="${multi?esc(g.items.map(ent).join(";")):o.numero+"|"+esc(g.items.map(it=>it.k+"~"+it.r).join(","))}">${g.items.some(it=>it.its.length===1?kNowOf(it.its[0].o,it.k)<cop(righeFor(it.its[0].o,it.k)):gx(it)<itsQ(it.its))?"Segna pronti questi":"Tutto pronto"}</button>`
         :btn1(g.items[0])}</article>`}).join("")
@@ -274,7 +274,7 @@ function renderUscita(){
     const busy=its.some(y=>S.pending.has(y.o.numero+"|"+y.k)||oReadyReps(y,sc).some(r=>S.pending.has(y.o.numero+"|"+y.k+"|"+r)));
     const sp=scMerge(its.map(y=>y.o.portate[y.k])),t=Math.min(...its.map(y=>y.t||Date.now()));
     return `<div class="li plain two"><span><b class="kwho">${esc(wn)}</b>${c.o.asporto&&wn!=="Asporto"?' <span class="pill asp">Asporto</span>':""} · <b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b><div class="sub">${c.o.fila?esc(filaNome(c.o.fila))+" · ":""}n. ${gNums(its.map(y=>y.o))} · chiamata ${ago(t)==="adesso"?"adesso":"da "+ago(t)}${scTxt(sp)?" · "+esc(scTxt(sp)):""}</div></span>
-      <span class="row nowrap">${q>=2?qtyField("kqg",esc(key),x,q,`Quanti ${piattoNome(c.k)} sono pronti`):`<b>${q}</b>`}<button class="btn small primary kbtn" ${busy?"disabled":""} data-ogm="${esc(its.map(y=>y.o.numero+">"+y.k).join(","))}" data-gqk="${esc(key)}" data-part="Pronti" data-full="Pronto">${x<q?"Pronti "+x:"Pronto"}</button></span></div>`};
+      <span class="row nowrap">${q>=2?qtyField("kqg",esc(key),x,q,`Quanti ${piattoNome(c.k)} sono pronti`,"Pronti"):`<b>${q}</b>`}<button class="btn small primary kbtn" ${busy?"disabled":""} data-ogm="${esc(its.map(y=>y.o.numero+">"+y.k).join(","))}" data-gqk="${esc(key)}" data-part="Pronti" data-full="Pronto">${x<q?"Pronti "+x:"Pronto"}</button></span></div>`};
   const wipS=c=>{const pt=partsTxt(c.o.portate[c.k]),wn=kWho(c.o,c.o.portate[c.k]);
     const busy=S.pending.has(c.o.numero+"|"+c.k)||oReadyReps(c,sc).some(r=>S.pending.has(c.o.numero+"|"+c.k+"|"+r));
     return `<div class="li plain two"><span><b class="kwho">${esc(wn)}</b>${c.o.asporto&&wn!=="Asporto"?' <span class="pill asp">Asporto</span>':""} · <b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b><div class="sub">${c.o.fila?esc(filaNome(c.o.fila))+" · ":""}n. ${gNums(unitiOf(c.o))} · chiamata ${ago(c.t)==="adesso"?"adesso":"da "+ago(c.t)}${pt?" · "+pt:""}</div></span>

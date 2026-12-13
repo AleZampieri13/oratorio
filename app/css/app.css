@@ -548,6 +548,8 @@ ul.kitems li .kqty{flex:none}
 .coprow .copin{display:inline-block;width:2.2em;padding:6px 4px;text-align:center;font:800 1.4rem var(--f-display);font-variant-numeric:tabular-nums}
 .qtyf .qtyin{width:3.4em;padding:6px 4px;text-align:center;font:800 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
 .qtyf .qtyof{color:var(--ink);font-weight:700;white-space:nowrap}
+/* parola davanti al campo («PRONTI 2 / 2»): dice che il numero è quanti sono pronti */
+.qtyf .qtylb{align-self:center;font:700 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 /* cucina e bar: nome del piatto come nell'uscita (grande, maiuscolo, colore del reparto) */
 ul.kitems{gap:8px}
 ul.kitems li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px}
@@ -558,6 +560,9 @@ ul.kitems li>b{font-size:2rem}
 /* cucina, bar e uscita: quantità grandi */
 .kcard .qtyf .qtyin{font-size:1.7rem;width:2.6em;padding:4px 2px}
 .kcard .qtyf .qtyof{font:800 1.7rem var(--f-display)}
+.kcard .qtyf .qtylb{font-size:1rem}
+/* al telefono la parola va sopra il campo, così il tasto «Pronto» resta dentro la scheda */
+@media (max-width:480px){.qtyf:has(.qtylb){display:inline-grid;grid-template-columns:auto auto;align-items:baseline;row-gap:2px}.qtyf .qtylb,.kcard .qtyf .qtylb{grid-column:1 / -1;justify-self:start;font-size:.75rem;line-height:1}}
 /* maiuscolo su cucina, uscita e bar (si leggono da lontano) e altrove solo su tasti, etichette, titoli, schede e nomi dei piatti; frasi, avvisi e spiegazioni normali (non i campi dove si scrive) */
 body *{text-transform:inherit}
 #p-cucina,#p-uscita,#p-bar,button,.btn,.label,label,th,h1,h2,h3,.tabs,.csec,.conn,.chip,.pill,.kcard,.post,.tav,.ticket,.rline,.wpiatto,.wpn,.cname,.rname,.name,.cb-c,.who,.wleft b{text-transform:uppercase}
