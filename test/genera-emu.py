@@ -9,6 +9,7 @@ if OUT.exists():
     shutil.rmtree(OUT)
 (OUT / "js").mkdir(parents=True)
 shutil.copytree(APP / "css", OUT / "css")
+shutil.copytree(APP / "fonts", OUT / "fonts")
 html = (APP / "index.html").read_text(encoding="utf-8")
 html = html.replace('<script src="js/config.js"></script>', '<script src="emu-shim.js"></script>\n<script src="js/config.js"></script>')
 html = html.replace("<title>Ordini Oratorio</title>", "<title>EMULATORE - Ordini Oratorio</title>")

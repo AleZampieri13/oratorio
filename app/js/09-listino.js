@@ -63,7 +63,7 @@ function sceltaList(p){const sc=p.scelte||[],id=esc(p.id);
   return `<div class="wide sclist"><span class="label">Scelte del cameriere</span>
     ${sc.map((x,i)=>`<div class="row"><span class="scdot" aria-hidden="true">•</span><input type="text" id="lpsi-${id}-${i}" data-psc="${id}|${i}" value="${esc(x)}" aria-label="Scelta ${i+1} di ${esc(p.nome)}"><button type="button" class="btn small" data-pscx="${id}|${i}" aria-label="Togli ${esc(x)}">✕</button></div>`).join("")}
     <div class="row"><span class="scdot" aria-hidden="true">+</span><input type="text" id="lpsc-${id}" data-pscnew="${id}" placeholder="${sc.length?"Un'altra scelta":"es. Naturale"}" aria-label="Nuova scelta per ${esc(p.nome)}"><button type="button" class="btn small" data-pscadd="${id}">Aggiungi</button></div>
-    ${sc.length===1?`<p class="hint" style="color:var(--danger)">Aggiungine almeno un'altra: con una sola il cameriere non ha niente da scegliere.</p>`:sc.length?"":`<p class="hint">Solo se il cameriere deve scegliere, es. Acqua: Naturale e Frizzante.</p>`}</div>`}
+    ${sc.length===1?`<p class="hint u-danger">Aggiungine almeno un'altra: con una sola il cameriere non ha niente da scegliere.</p>`:sc.length?"":`<p class="hint">Solo se il cameriere deve scegliere, es. Acqua: Naturale e Frizzante.</p>`}</div>`}
 function saveScelte(p,sc,log){const nx={...p};if(sc.length)nx.scelte=sc;else delete nx.scelte;saveL("piatti",S.L.piatti.map(x=>x.id===p.id?nx:x),"l-pmsg","Salvato.",log)}
 function addScelta(pid){const p=S.L.piatti.find(x=>x.id===pid),inp=$("lpsc-"+pid);if(!p||!inp)return;const v=inp.value.trim();if(!v){inp.focus();return}
   const sc=p.scelte||[];if(sc.some(x=>norm(x)===norm(v))){emsg("l-pmsg",`${p.nome}: «${v}» c'è già.`);return}
@@ -153,7 +153,6 @@ $("l-port").addEventListener("change",e=>{const t=e.target,L=S.L;
     if(v===old)return;if(v&&sc.some((x,j)=>j!==+i&&norm(x)===norm(v))){t.value=old;emsg("l-pmsg",`${p.nome}: «${v}» c'è già.`);return}
     if(v)sc[+i]=v;else sc.splice(+i,1);saveScelte(p,sc,`${p.nome}: scelta ${old} → ${v||"tolta"}`);return}
   if(t.dataset.pscnew)return;
-  if(t.dataset.pcol){const p=L.piatti.find(x=>x.id===t.dataset.pcol);if(p)saveL("piatti",L.piatti.map(x=>x.id===p.id?{...x,colore:t.value}:x),"l-pmsg",`Colore di ${p.nome} salvato.`);return}
   const m=/^lp([nrgsbm])-(.+)$/.exec(t.id||"");if(!m)return;const p=L.piatti.find(x=>x.id===m[2]);if(!p)return;t.dataset.dirty="";
   const v=t.value.trim();let nx={...p},log="";
   if(m[1]==="n"){if(!v||v===p.nome){t.value=p.nome;return}nx.nome=v;log=`Piatto ${p.nome} → ${v}`}

@@ -57,7 +57,7 @@ function previewOrder(){
   S.prevNum=n;box.hidden=false;
   box.innerHTML=`<div class="prevcard"><span class="tav"><small>n.</small>${o.numero}</span><span class="tmid"><b>${esc(o.nome||"Senza nome")}</b>
     <span class="sub">${copOf(o)} coperti</span>${o.note?`<span class="note">${esc(o.note)}</span>`:""}</span></div>
-    <div class="row"><button class="btn primary big" id="w-add" style="flex:1">Aggiungi</button><button class="btn" id="w-prev-x">No</button></div>`;
+    <div class="row"><button class="btn primary big u-grow" id="w-add">Aggiungi</button><button class="btn" id="w-prev-x">No</button></div>`;
 }
 $("w-open").addEventListener("click",previewOrder);
 $("w-num").addEventListener("keydown",e=>{if(e.key==="Enter")previewOrder()});
@@ -163,19 +163,16 @@ function wScMove(n,k,i,d){const o=orderByNum(n);if(!o)return;const sc=wScFor(o,k
 /* «una parte dopo»: il piatto si divide in due chiamate (es. 1 acqua adesso, 1 dopo) */
 function canMerge(o,k){if(kRound(k)<2||stOf(o,k)!=="attesa")return null;const b=kBase(k);
   return [b,...Object.keys(o.portate||{}).filter(x=>x!==k&&x!==b&&kBase(x)===b).sort((x,y)=>kRound(x)-kRound(y))].find(x=>o.portate[x]&&stOf(o,x)==="attesa")||null}
-function wSplitHtml(o,c,q){const W_=S.wSplit;if(!W_||W_.n!==o.numero||W_.k!==c.k)return "";const x=Math.max(1,Math.min(q-1,W_.x||1));W_.x=x;
-  return `<div class="wsplit"><span class="stepper sm"><span class="name">Adesso</span><span class="ctl"><button type="button" data-wsx="-1" ${x>1?"":"disabled"} aria-label="Uno in meno adesso">−</button><output>${x}</output><button type="button" data-wsx="1" ${x<q-1?"":"disabled"} aria-label="Uno in più adesso">+</button></span></span>
-    <span class="sub">dopo: <b>${q-x}</b></span><button type="button" class="btn small primary" data-wsplitok="${o.numero}|${esc(c.k)}">Dividi</button><button type="button" class="btn small" data-wsplitno="1">Chiudi</button></div>`}
 /* quante porzioni chiamare adesso: parte dal totale; se si abbassa, il resto diventa «2ª volta» */
 function wNowOf(o,k){const q=cop(righeFor(o,k)),st=S.wNow[o.numero+"|"+k];return st&&st.q===q?Math.max(1,Math.min(q,st.x)):q}
 function wQtyHtml(o,c,q){const x=wNowOf(o,c.k),key=`${o.numero}|${esc(c.k)}`;
   return qtyField("wqi",key,x,q,`Quante ${c.l} chiamare adesso`)}
-async function splitCourse(n,k,now,opts){const o=orderByNum(n);if(!o||!o.portate||!o.portate[k]||stOf(o,k)!=="attesa"){S.wSplit=null;renderWaiterLists();return}
+async function splitCourse(n,k,now,opts){const o=orderByNum(n);if(!o||!o.portate||!o.portate[k]||stOf(o,k)!=="attesa"){renderWaiterLists();return}
   const q=cop(righeFor(o,k)),later=q-now;if(!(now>=1&&later>=1))return;
   const b=kBase(k),D=o.dopo||{},used=[...Object.keys(o.portate),...Object.keys(D)].filter(x=>kBase(x)===b).map(kRound),nk=b+"~"+(Math.max(1,...used)+1),upd={};
   upd["dopo/"+nk]=later;if(k!==b)upd["dopo/"+k]=(D[k]||0)-later;
   upd["portate/"+nk]={stato:"attesa",t:0,nome:(portataCfg(b)||{}).nome||o.portate[k].nome||"",ord:o.portate[k].ord||0};
-  try{await R("ordini/"+n).update(upd);S.wSplit=null;delete S.wNow[n+"|"+k];if(!(opts&&opts.silent)){const pn=(portataCfg(b)||{}).nome||"";toast(`${pn}: ${now} adesso, ${later} dopo · ${whereTxt(o)}`,{ms:5000})}return true}
+  try{await R("ordini/"+n).update(upd);delete S.wNow[n+"|"+k];if(!(opts&&opts.silent)){const pn=(portataCfg(b)||{}).nome||"";toast(`${pn}: ${now} adesso, ${later} dopo · ${whereTxt(o)}`,{ms:5000})}return true}
   catch(e){$("w-msg").textContent=errText(e);return false}}
 async function mergeCourse(n,k){const o=orderByNum(n),t=o&&canMerge(o,k);if(!t)return;const D=o.dopo||{},upd={["dopo/"+k]:null,["portate/"+k]:null};
   if(kRound(t)>1)upd["dopo/"+t]=(D[t]||0)+(D[k]||0);
@@ -326,10 +323,6 @@ $("w-tables").addEventListener("click",async e=>{
   if(t.dataset.unserve){const [n,k]=t.dataset.unserve.split("|");await unserve(Number(n),k);return}
   if(t.dataset.callpart){const [n,k]=t.dataset.callpart.split("|"),o=orderByNum(Number(n));if(!o||!canAct(o))return;t.disabled=true;const x=wNowOf(o,k);
     if(x<cop(righeFor(o,k))&&!(await splitCourse(Number(n),k,x,{silent:true})))return;await setStato(Number(n),k,"chiamata");return}
-  if(t.dataset.wsplit){const [n,k]=t.dataset.wsplit.split("|");S.wSplit={n:Number(n),k,x:1};renderWaiterLists();return}
-  if(t.dataset.wsx){if(S.wSplit){S.wSplit.x=(S.wSplit.x||1)+Number(t.dataset.wsx)}renderWaiterLists();return}
-  if(t.dataset.wsplitno){S.wSplit=null;renderWaiterLists();return}
-  if(t.dataset.wsplitok){const [n,k]=t.dataset.wsplitok.split("|");t.disabled=true;await splitCourse(Number(n),k,S.wSplit?S.wSplit.x||1:1);return}
   if(t.dataset.wmerge){const [n,k]=t.dataset.wmerge.split("|");t.disabled=true;await mergeCourse(Number(n),k);return}
   if(t.dataset.wsc){const [n,k,i]=t.dataset.wsc.split("|");wScMove(Number(n),k,Number(i),Number(t.dataset.d));renderWaiterLists();return}
   if(t.dataset.uncall){if(!armed(t,"Annullo?"))return;const [n,k]=t.dataset.uncall.split("|");const o=orderByNum(Number(n));
@@ -384,7 +377,5 @@ function renderWHist(recent){
 $("w-histbtn").addEventListener("click",()=>{S.wHistShow=!S.wHistShow;renderWaiterLists()});
 $("w-hist").addEventListener("toggle",e=>{const d=e.target.closest&&e.target.closest("details[data-h]");if(!d)return;const n=Number(d.dataset.h),s=S.wHistOpen||(S.wHistOpen=new Set());if(d.open)s.add(n);else s.delete(n);
   $("w-hist").dataset.h="";},true);
-/* compatibilità con il resto dell'app */
-function renderDetail(){}
 function readyItems(){return flatCourses("pronta").filter(x=>!x.o.asportoSubito&&(seesAll()||mineOrder(x.o)))}
 

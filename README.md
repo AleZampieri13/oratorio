@@ -31,7 +31,7 @@ Dentro `app/`: `index.html` (schermate), `css/app.css` (aspetto), `js/config.js`
 
 ## Pubblicare una versione
 
-1. Aumenta la versione in `app/index.html` (due volte «Versione N») e in `app/sw.js` (`ordini-oratorio-vN`).
+1. Aumenta la versione in `app/js/01-base.js` (`const VERSIONE=N`): la scritta «Versione N» e la memoria di `sw.js` la prendono da lì.
 2. Aggiorna `CHANGELOG.md`.
 3. Fai girare la serata simulata (sotto) e controlla «0 non ok».
 4. Commit e Push su `main`, poi pubblicazione su Firebase (sotto). Dettagli in `docs/GUIDA-GITHUB.md`.

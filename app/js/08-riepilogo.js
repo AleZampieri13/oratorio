@@ -42,7 +42,7 @@ function renderClose(){
     if(document.activeElement!==$("pc-"+id))$("pc-"+id).value=c.contato==null?"":eur2(c.contato);
     $("pd-"+id).innerHTML=diffHtml(c.diff);});
   const X=closeTotals();
-  $("e-close-tot").innerHTML=`<div class="post" style="border-color:var(--accent)"><b>Totale di tutte le casse</b><div class="nums">
+  $("e-close-tot").innerHTML=`<div class="post tot"><b>Totale di tutte le casse</b><div class="nums">
     <span><small>Contanti</small>${money(X.T.contanti)}</span><span><small>POS</small>${money(X.T.pos)}</span><span><small>di cui offerte</small>${money(X.T.offerte)}</span>
     <span><small>Fondi</small>${money(X.fondo)}</span><span><small>Contanti attesi</small>${money(X.attesi)}</span>${X.contato!=null?`<span><small>Contati</small>${money(X.contato)}</span>`:""}</div>
     ${X.contato!=null?diffHtml(r2(X.contato-X.attesi)):""}</div>`;

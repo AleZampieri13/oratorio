@@ -107,7 +107,7 @@ function paintSteps(d){const byI=S.smode==="piatti";
   $("c-steps").innerHTML=st.map(([t,ok,why],k)=>`<li class="${ok?"done":k===now?"now":""}"${k===now?' aria-current="step"':""}>${ok?"✓ ":""}${esc(t)}${why&&k===now?`<small>${esc(why)}</small>`:""}</li>`).join("")}
 function paintParts(){
   const b=bill(S.qty,{},S.sqty,ccC()),toPay=r2(b.due+parsePrice($("c-off").value)),sum=r2(S.parts.reduce((a,p)=>a+(p.i||0),0)),d=r2(toPay-sum);
-  $("c-partsum").innerHTML=`Parti: <b>${money(sum)}</b> su ${money(toPay)}${d>0?` · <span style="color:var(--danger)">mancano ${money(d)}</span>`:d<0?` · <span style="color:var(--danger)">${money(-d)} di troppo</span>`:" · ✓"}`;
+  $("c-partsum").innerHTML=`Parti: <b>${money(sum)}</b> su ${money(toPay)}${d>0?` · <span class="u-danger">mancano ${money(d)}</span>`:d<0?` · <span class="u-danger">${money(-d)} di troppo</span>`:" · ✓"}`;
   paintSteps(d);
   S.parts.forEach((p,k)=>{const el=document.querySelector(`[data-presto="${k}"]`);if(!el)return;if(!(p.r>0)){el.className="resto";el.innerHTML="";return}
     const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"give");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Dai resto</small>${money(r)}`});
@@ -377,10 +377,10 @@ function renderSearch(){
   const hits=P.filter(p=>norm(p.nome).includes(q)).slice(0,8);
   box.hidden=false;
   box.innerHTML=hits.length?hits.map(p=>`<button data-pren="${esc(p.id)}" ${p.stato==="arrivata"?"disabled":""}>
-    <span><b>${esc(p.nome)}</b><div class="chips" style="margin-top:4px">${prenChips(p)}</div></span>
+    <span><b>${esc(p.nome)}</b><div class="chips u-mt4">${prenChips(p)}</div></span>
     ${prenPill(p)||`<span class="pill wait">${copOf(p)} coperti</span>`}</button>`+
     (p.stato==="chiusa"&&S.prenOpen===p.id?`<div class="pren-riapri"><span class="sub">Chiusa: riaprila per caricare quello che manca</span><button data-prenriapri="${esc(p.id)}">Riapri</button></div>`:"")).join("")
-    :'<div class="empty" style="padding:10px 12px">Nessuna prenotazione trovata. Puoi creare l\'ordine lo stesso.</div>';
+    :'<div class="empty boxed">Nessuna prenotazione trovata. Puoi creare l\'ordine lo stesso.</div>';
 }
 $("c-nome").addEventListener("input",renderSearch);
 $("c-results").addEventListener("click",async e=>{
@@ -422,7 +422,7 @@ function renderTicket0(){
   const X=S.editDone;
   if(X&&X.n===o.numero){
     const M=X.main;S.barDone=M?{n:o.numero,...M}:{n:o.numero,l:"Modifiche salvate"};
-    $("c-last").innerHTML=`<div class="stack" style="gap:8px"><div class="done-h"><b>Ordine ${o.numero}: modifiche salvate</b>${ok}</div>
+    $("c-last").innerHTML=`<div class="stack u-gap8"><div class="done-h"><b>Ordine ${o.numero}: modifiche salvate</b>${ok}</div>
       <div class="done-top"><span class="done-n"><small>Ordine</small>${o.numero}</span>
       ${M?`<span class="done-resto ${M.k}"><small>${esc(M.l)}</small>${money(M.v)}</span>`:""}</div>
       ${X.txt?`<span class="sub">${esc(X.txt)}</span>`:""}
@@ -431,20 +431,20 @@ function renderTicket0(){
   const P=pagamenti(o),tp=r2((o.incassato||0)+(o.offerta||0)),resto=o.ricevuto?r2(o.ricevuto-tp):0;
   S.barDone=resto>0?{n:o.numero,l:"Dai resto",v:resto,k:"give"}:{n:o.numero,l:payDesc(o)};
   const piatti=[...righe(o),...singoli(o)].map(r=>`${r.qta} × ${esc(r.nome)}`).join(" · ");
-  const parts=P.length>1?`<div class="stack" style="gap:2px">${P.map((p,k)=>`<span class="sub">Parte ${k+1}: <b>${money(p.i)}</b> ${PAY_LBL[p.m]||""}${p.m==="contanti"&&p.r>p.i?` · resto <b>${money(r2(p.r-p.i))}</b>`:""}${p.chi?" · "+esc(p.chi):""}${p.cosa?` <span class="label">(${esc(p.cosa)})</span>`:""}</span>`).join("")}</div>`:"";
+  const parts=P.length>1?`<div class="stack u-gap2">${P.map((p,k)=>`<span class="sub">Parte ${k+1}: <b>${money(p.i)}</b> ${PAY_LBL[p.m]||""}${p.m==="contanti"&&p.r>p.i?` · resto <b>${money(r2(p.r-p.i))}</b>`:""}${p.chi?" · "+esc(p.chi):""}${p.cosa?` <span class="label">(${esc(p.cosa)})</span>`:""}</span>`).join("")}</div>`:"";
   $("c-last").innerHTML=`<div class="done-h"><b>Ordine ${o.numero} creato</b>${ok}</div>
     <div class="done-top"><span class="done-n"><small>Scrivi sul biglietto</small>${o.numero}</span>
     ${resto>0?`<span class="done-resto give"><small>Dai resto</small>${money(resto)}</span>`:""}</div>
     ${piatti?`<span class="done-p">${piatti}</span>`:""}
     <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta in più ${money(o.offerta)})`:""}${o.asportoSubito?" · asporto mandato in cucina":""}</span>${parts}
-    ${canUndo(o)?`<button class="btn danger small" id="c-undo" style="align-self:flex-start">${undoLbl(o)}</button>`
-      :`<button class="btn small" id="c-reedit" type="button" style="align-self:flex-start">Modifica ordine ${o.numero}</button>`}${askPrenHtml()}`;
+    ${canUndo(o)?`<button class="btn danger small" id="c-undo">${undoLbl(o)}</button>`
+      :`<button class="btn small u-start" id="c-reedit" type="button">Modifica ordine ${o.numero}</button>`}${askPrenHtml()}`;
 }
 /* dopo un arrivo in parte: «Aspetta» (resta parziale) o «Chiudi» (stato chiusa). Senza risposta vale Aspetta. */
 function askPrenHtml(){const a=S.askPren;if(!a)return "";const p=S.prenMap[a.id];
   /* finché la scrittura dell'arrivo non è tornata, la prenotazione può non essere ancora «parziale» */
   if(!p||(prenArr(p)["n"+a.n]&&p.stato!=="parziale")){S.askPren=null;return ""}
-  return `<div class="row" style="margin-top:6px"><span class="sub"><b>${esc(a.nome)}</b>: ${esc(a.txt)}</span>
+  return `<div class="row u-mt6"><span class="sub"><b>${esc(a.nome)}</b>: ${esc(a.txt)}</span>
     <button class="btn small" data-pask="aspetta">Aspetta</button><button class="btn small" data-pask="chiudi">Chiudi</button></div>`}
 $("c-last").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-pask]");if(!b||!S.askPren)return;const a=S.askPren;S.askPren=null;
@@ -522,7 +522,6 @@ function renderMine(){
   if($("c-mine").dataset.h!==h){$("c-mine").innerHTML=h;$("c-mine").dataset.h=h}
   $("c-mine-sub").textContent=`Di cui offerte ${money(t.offerte)}`+(t.offerti>0?` · Pagati da altri ${money(t.offerti)} (non in cassa)`:"");
 }
-$("c-fondo-save").addEventListener("click",()=>{if(!S.me||!hasRole(S.me,"master"))return;savePost(S.me.id,$("c-fondo").value).then(()=>{$("c-fondo-save").textContent="Salvato";setTimeout(()=>{$("c-fondo-save").textContent="Salva"},1500);schedule()})});
 
 /* numero già usato: il campo prende il primo libero e l'errore resta lì sotto (non in fondo allo scontrino) */
 function numTaken(why){const m=$("c-msg");m.className="msg";m.textContent="";S.numDirty=false;$("c-num").value=nextNum();

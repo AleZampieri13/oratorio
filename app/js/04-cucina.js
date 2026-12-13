@@ -190,13 +190,6 @@ function renderKitchen(){
     return `<div class="li plain ${stale?"stale":""}"><span><b class="kwho">${esc(wn)}</b> · <b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b><div class="sub">n. ${c.o.numero} · pronta ${ago(c.t)==="adesso"?"adesso":"da "+ago(c.t)}</div></span></div>`}).join("")
     :'<div class="empty">Nessuna.</div>';
 }
-$("k-ready").addEventListener("click",async e=>{const b=e.target.closest("button[data-kunready]");if(!b||b.disabled)return;
-  if(!armed(b,"Non pronta?"))return;const [n,k]=b.dataset.kunready.split("|"),o=orderByNum(Number(n)),pp=o&&o.portate&&o.portate[k];
-  if(!pp||pp.stato!=="pronta")return;
-  const rp=pp.rep?Object.fromEntries(Object.entries(pp.rep).map(([r,v])=>{const x={...v,s:"chiamata"};delete x.t;return [r,x]})):null;
-  try{const ok=await transStato(`ordini/${n}/portate/${k}`,"pronta",{stato:"chiamata",t:pp.tc||Date.now(),annull:"pronta",rep:rp});const c=(orderCourses(o).find(x=>x.k===k)||{}).l||k;
-    toast(ok?`${c} · n. ${n}: di nuovo da preparare`:`${c} · n. ${n}: già portato, non si può annullare`,{ms:4000})}
-  catch(err){showBanner(errText(err))}});
 $("k-sum").addEventListener("click",e=>{const d=e.target.closest("[data-kf]");if(!d)return;S.kFilt=kFilt()===d.dataset.kf?"":d.dataset.kf;lsSet("kfiltro",S.kFilt);renderKitchen()});
 $("k-sum").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const d=e.target.closest("[data-kf]");if(d){e.preventDefault();d.click()}}});
 $("k-filt").addEventListener("click",e=>{if(e.target.id==="k-all"){S.kFilt="";lsSet("kfiltro","");renderKitchen()}});

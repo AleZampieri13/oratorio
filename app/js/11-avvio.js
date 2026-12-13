@@ -160,4 +160,4 @@ $("na-go").addEventListener("click",()=>{const v=$("na-code").value.trim(),m=/[#
 $("na-code").addEventListener("keydown",e=>{if(e.key==="Enter")$("na-go").click()});
 {const hd=document.querySelector("header.top");if(hd&&window.ResizeObserver)new ResizeObserver(setHh).observe(hd);setHh()}
 start();
-if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js?v="+VERSIONE).catch(()=>{})})}

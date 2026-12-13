@@ -92,7 +92,6 @@ async function pushInvia(subs,titolo,testo,tag){
 }
 /* il service worker dice se un avviso è arrivato e se è riuscito a mostrarlo */
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(!d||!d.avvisi)return;
-  console.info("avvisi: arrivato al telefono",d);
   const det=` (notifiche presenti: ${d.presenti}, modo: ${d.modo}${d.errore?", errore: "+d.errore:""})`;
   if(d.tag==="prova"){if(d.mostrato)toast("✓ La prova è arrivata e il telefono l'ha mostrata");else toast("✗ La prova è arrivata ma il telefono non l'ha mostrata"+det,{ms:9000})}
   else if(!d.mostrato)showBanner("È arrivato un avviso ma il telefono non l'ha mostrato"+det)});
@@ -151,7 +150,6 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const PUSH_ROLES=["uscita","bar","cucina"],PUSH_ATTESA=1500;
 function pushNota(n,k,from,to,q,part){
   if(!pushConf()||!PUSH_ROLES.includes(S.role)||from===to)return;
-  console.info("avvisi: annotato",n,k,from,"→",to);
   S.pushQ=S.pushQ||new Map();const key=n+"|"+k,x=S.pushQ.get(key);
   if(x){x.to=to;x.q=q;x.part=x.part||!!part}else S.pushQ.set(key,{n,k,from,to,q,part:!!part});
   clearTimeout(S.pushT);S.pushT=setTimeout(pushFlush,PUSH_ATTESA);
@@ -182,7 +180,7 @@ async function pushManda(tipo,voci){
       if(v.k){const g=gm.get(gk),b=kBase(v.k),p=g.piatti.get(b)||{q:0,part:false};p.q+=v.q||0;p.part=p.part||!!v.part;g.piatti.set(b,p)}
     }
   }
-  if(!per.size){console.info("avvisi:",tipo,"nessun cameriere da avvisare",voci.map(v=>v.n));return}
+  if(!per.size)return;
   await Promise.all([...per].map(async([id,gm])=>{
     const groups=[...gm.entries()];
     const testo=groups.map(([,g])=>{
@@ -191,11 +189,10 @@ async function pushManda(tipo,voci){
       return ps.join(", ")+" · n. "+g.nums}).join(" — ").slice(0,200);
     const subs=(await pushRef(id).once("value")).val()||{};
     const all=Object.entries(subs).filter(([,s])=>s&&s.endpoint&&s.keys&&s.kv===pushKv());
-    if(!all.length)console.info("avvisi:",tipo,"il cameriere",nameOf(id,id),"non ha attivato gli avvisi");
     for(let i=0;i<all.length;i+=20){const part=all.slice(i,i+20);
       const j=await pushInvia(part.map(([,s])=>s),PUSH_TIT[tipo],testo,"o"+groups[0][0]);
       if(j.stato){console.warn("avvisi: il Worker ha risposto",j.stato);continue}
-      console.info("avvisi:",tipo,"a",nameOf(id,id),"·",testo,"· telefoni",part.length,"· inviati",j.inviati,"· scaduti",(j.scaduti||[]).length,...((j.errori||[]).length?["· ERRORI:",j.errori.join(" | ")]:[]));
+      if((j.errori||[]).length)console.warn("avvisi: errori del Worker",j.errori.join(" | "));
       for(const ep of (j.scaduti||[])){const hit=part.find(([,s])=>s.endpoint===ep);if(hit)pushRef(id,hit[0]).remove().catch(e=>console.warn("avvisi:",e))}
     }
   }));

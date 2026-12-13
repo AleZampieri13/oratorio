@@ -6,6 +6,7 @@
 - **PIN:** dopo 5 PIN sbagliati di fila quella persona è bloccata per 10 minuti (chi è già dentro resta dentro); l'app dice quanti tentativi restano.
 - **Ordini:** importi e pagamenti li cambiano solo cassa e master; gli altri ruoli cambiano solo chiamate, pronto, portato, cameriere e tavoli uniti. Il registro delle modifiche si può solo allungare (cancellarlo solo il master).
 - Tolte dalla schermata di primo collegamento le vecchie regole aperte.
+- **Pulizia (l'aspetto non cambia):** caratteri dentro l'app (`app/fonts`, non più da Google Fonts: senza rete al primo avvio la grafica resta uguale); versione scritta in un posto solo (`VERSIONE` in `js/01-base.js`); `app.css` senza regole ripetute e corrette più sotto; stili fissi spostati dall'HTML al CSS; tolti pezzi di codice non più usati e i messaggi di prova nella console.
 
 ## 51
 - **Cassa:** al telefono totale sempre in vista in basso; biglietto e resto restano dopo Crea e Salva; errori sotto il campo; tasti di almeno 44px; asporto in un tocco; prezzi ed etichette più grandi. Nomi più chiari: «Paga un altro» e «+ Offerta in più». Tolto il menù pagato in anticipo.

@@ -2,6 +2,7 @@
 test/index.html
 test/js/
 test/css/
+test/fonts/
 test/*.png
 test/manifest.webmanifest
 # pacchetti e file di sistema

@@ -12,8 +12,9 @@ $html = $html.Replace('<script src="js/config.js"></script>', "<script src=`"moc
 $html = $html.Replace('<title>Ordini Oratorio</title>', '<title>PROVA - Ordini Oratorio</title>')
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'index.html'), $html, $utf8)
 
-foreach ($d in 'js', 'css') { New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot $d) | Out-Null }
+foreach ($d in 'js', 'css', 'fonts') { New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot $d) | Out-Null }
 Copy-Item (Join-Path $app 'css\*') (Join-Path $PSScriptRoot 'css') -Force
+Copy-Item (Join-Path $app 'fonts\*') (Join-Path $PSScriptRoot 'fonts') -Force
 Get-ChildItem (Join-Path $app 'js') -File | ForEach-Object {
   $t = [IO.File]::ReadAllText($_.FullName).Replace('localStorage', '__devStore')
   [IO.File]::WriteAllText((Join-Path $PSScriptRoot ('js\' + $_.Name)), $t, $utf8)

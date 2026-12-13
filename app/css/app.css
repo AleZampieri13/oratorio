@@ -1,5 +1,16 @@
+/* Caratteri dentro app/fonts (prima da Google Fonts: senza rete al primo avvio la grafica cambiava). Licenza OFL, vedi app/fonts/OFL-*.txt */
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/atkinson-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/atkinson-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/atkinson-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/atkinson-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-stretch:100%;font-display:swap;src:url(../fonts/bricolage-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
 html{-webkit-text-size-adjust:100%}
-body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
 
 /* Layout: accesso con nome e PIN, poi una barra con le sole schede del proprio ruolo; card grandi da toccare */
@@ -12,6 +23,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", Roboto, system-ui, sans-serif;
   --r:12px;
+  --hh:116px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0e1412; --surface:#17201c; --ink:#e7eeea; --muted:#9caaa3; --line:#2a3631;
@@ -33,7 +45,7 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 :root[data-theme="dark"] [style*="--pcl"]{--pc:var(--pcd)}
 .pt,.label.pt{color:var(--pc)}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
 .wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -45,9 +57,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 /* senza rete: striscia ambra a tutta larghezza sotto le schede, si vede da ogni ruolo */
 .offline{margin-top:8px;padding:8px 10px;border-radius:10px;border:2px solid var(--call);background:var(--call-bg);color:var(--ink);font-weight:800;font-size:1rem;line-height:1.3;text-align:center}
 .who{display:flex;align-items:center;gap:8px;font-weight:700}
-.who .btn{min-height:36px;padding:6px 12px;font-size:.9rem}
+.who .btn{min-height:44px;padding:6px 12px;font-size:.9rem}
 .tabs{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:6px;margin-top:10px}
-.tabs button{font:700 clamp(.82rem,2.6vw,1rem) var(--f-body);padding:12px 4px;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button{font:700 clamp(.875rem,3.6vw,1rem) var(--f-body);padding:12px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button{font-family:var(--f-body)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -125,20 +137,20 @@ textarea{min-height:64px;resize:vertical}
 .detail-head .who-name{font-weight:700;font-size:1.1rem}
 .ksum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:520px){.ksum{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ksum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ksum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ksum b{display:block;font:800 1.8rem var(--f-display);font-variant-numeric:tabular-nums}
 .ksum b .unit{font:700 .85rem var(--f-body);color:var(--muted);letter-spacing:0}
 .kq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .kcard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--call);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .kcard.late{border-left-color:var(--danger)}
-.kcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kcard .top{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:2px}
 .kcard .n{font:800 2.2rem/1 var(--f-display);font-variant-numeric:tabular-nums}
 .kcard .what{font:800 1.35rem var(--f-display);text-transform:uppercase;letter-spacing:.02em}
-.kcard .age{font-weight:700;color:var(--call);font-variant-numeric:tabular-nums}
-.kcard.late .age{color:var(--danger)}
+/* orario: ora e minuti su una riga, mai rosso (il ritardo lo dice il bordo) */
+.kcard .age{flex:none;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kcard ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-.kcard li{font-size:1.1rem}
-.kcard li b{font-family:var(--f-display);font-size:1.25rem;margin-right:6px;font-variant-numeric:tabular-nums}
+.kcard li{font-size:1.3rem}
+.kcard li b{font-family:var(--f-display);font-size:2rem;margin-right:6px;font-variant-numeric:tabular-nums}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -186,7 +198,6 @@ pre.rules{background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto;fo
 .port-row label{display:flex;align-items:center;gap:6px;font-size:.92rem}
 .port-row label input{width:18px;height:18px;accent-color:var(--accent)}
 .ksum .brk{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
-.tabs button{font-size:clamp(.875rem,3.6vw,1rem)!important;padding:12px 2px!important}
 .payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg.big button{padding:12px 18px;font-size:1rem;min-height:48px}
 .pill.low{background:var(--call-bg);color:var(--call)} .pill.out{background:var(--danger-bg);color:var(--danger)}
@@ -217,7 +228,6 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 #u-wnames{width:100%;min-height:96px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-sizing:border-box}
 .wpick{display:grid;gap:8px;padding:10px;border-radius:10px;background:var(--ready-bg);margin:8px 0}
 .wpick .grp button small{opacity:.7;font-weight:400}
-.ksum div{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ksum div.zero{opacity:.55}
 .ksum div.kon{border:2px solid var(--accent);background:var(--ready-bg)}
 .ksum div.dim{opacity:.4}
@@ -245,8 +255,8 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .rprow input{flex:1;min-width:0}
 .kcard .n.nm{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.1;overflow-wrap:anywhere;min-width:0}
 .kwho{font-size:1.25rem}
-.kcard .kcourse{font-size:1.6rem;line-height:1.15;margin:2px 0 6px}
-.kcard .kcourse .label{font-size:.85rem}
+.kcard .kcourse{font-size:2rem;line-height:1.1;margin:2px 0 6px}
+.kcard .kcourse .label{font-size:.9rem}
 .prow .pname{display:flex;align-items:center;gap:8px;min-width:0}
 .pcol{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;flex:0 0 auto;cursor:pointer}
 .waitrow{display:flex;gap:8px;align-items:stretch}.waitrow .wait{flex:1}
@@ -379,13 +389,11 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .mtile.main{grid-column:1/-1;border:2px solid var(--accent)}
 .mtile.main b{font-size:1.9rem}
 #c-mine-sub{margin:8px 0 0;font-variant-numeric:tabular-nums}
-.toast{display:flex;align-items:center;gap:10px;justify-content:space-between;cursor:pointer;width:min(560px,calc(100% - 32px));text-align:left}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;display:flex;align-items:center;gap:10px;justify-content:space-between;width:min(560px,calc(100% - 32px));max-width:calc(100% - 32px);background:var(--ready);color:var(--bg);font-weight:700;padding:14px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer;text-align:center}
 .toast .tbtn{background:var(--bg);color:var(--ink);border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;flex:0 0 auto}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;background:var(--ready);color:var(--bg);font-weight:700;padding:14px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 
 /* «Suono bloccato»: sovrapposto in cima, non occupa spazio: quando sparisce (al primo tocco) i tasti sotto non si spostano */
 .sndbar{position:fixed;z-index:25;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;display:block;width:auto;max-width:720px;margin:0 auto;padding:12px 14px;border-radius:var(--r);border:2px solid var(--danger);background:var(--danger-bg);color:var(--danger);font:800 1rem var(--f-body);cursor:pointer;text-align:center;box-shadow:0 6px 20px rgb(0 0 0 / .2)}
-.sndbar[hidden]{display:none}
 .pushbar{cursor:default;font-weight:600;line-height:1.4;border-color:var(--accent);background:transparent;color:var(--ink)}
 .pushbar.warn{border-color:var(--call);background:var(--call-bg);color:var(--call)}
 .pushbar .btn{margin:4px 6px}
@@ -394,9 +402,8 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .xgroup>.label{margin-top:4px}
 .xedit{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .xedit:last-child{border-bottom:0}
-.xedit .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xedit .top{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 .xedit .top b{flex:1 1 120px;min-width:0}
-.xedit .top{flex-wrap:nowrap}
 .xedit .top .pricein{width:88px;flex:0 0 auto}
 .xf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .xf label{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -407,22 +414,21 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 /* scelte del cameriere (es. naturale / frizzante) */
 .wsc{flex-basis:100%;display:grid;grid-template-columns:max-content auto;justify-content:start;align-items:center;gap:4px 14px;padding:2px 0 4px}
 .wsc .stepper{display:contents}
-.wsc .stepper{border:0;padding:2px 0;gap:8px}
 .wsc .stepper .name{font-size:.95rem}
 .wsc .stepper .ctl button{width:40px;height:40px;font-size:1.3rem}
 .wscd{flex-basis:100%}
 /* storico del cameriere */
-.whist{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;opacity:.9}
+.whist{background:var(--surface);border:1px solid transparent;border-left:4px solid var(--line);border-radius:12px;padding:8px 12px;opacity:.9}
 .whist summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}
 .whist summary::-webkit-details-marker{display:none}
-.whist summary .n{font:800 1.1rem var(--f-display);min-width:2.2em;text-align:center;color:var(--muted)}
+.whist summary .n{font:800 1.1rem var(--f-display);min-width:2.2em;text-align:center;color:var(--ink)}
 .whist .wh-main{display:flex;flex-direction:column;gap:2px;min-width:0}
 .whist ul{margin:8px 0 2px;padding-left:18px}
 .whist li{padding:2px 0}
 /* cassa: scritte più grandi, riquadri uguali al resto */
 #p-cassa{font-size:1.1rem}
 #p-cassa .stepper .name{font-size:1.2rem}
-#p-cassa .label{font-size:.86rem}
+#p-cassa .label{font-size:.94rem}
 #p-cassa input[type=text],#p-cassa input[type=search],#p-cassa input[type=number],#p-cassa textarea{font-size:1.1rem}
 #p-cassa .btn{font-size:1.08rem}
 #p-cassa .btn.small{font-size:1rem}
@@ -432,28 +438,15 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 #p-cassa .csec{font-size:1.3rem}
 #p-cassa .totline b{font-size:1.9rem}
 #p-cassa .msg{font-size:1.05rem}
-/* camerieri: nome del piatto e tasti sulla stessa riga, senza andare a capo */
-.wpiatto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.wpiatto .wpn{overflow-wrap:anywhere}
-.wpiatto .row{flex-wrap:nowrap}
-.wpiatto .wsc,.wpiatto .wscd,.wpiatto .wsplit{grid-column:1 / -1}
-/* storico: un tasto colorato al centro, le righe dello stesso colore */
-:root{--hist:#5b3fa8;--hist-bg:#ece6fb}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hist:#c3b0ff;--hist-bg:#2a2140}}
-:root[data-theme="dark"]{--hist:#c3b0ff;--hist-bg:#2a2140}
-.histbtn{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;gap:4px 10px;background:var(--hist-bg);color:var(--hist);border-color:var(--hist);border-radius:999px;padding:10px 20px;margin-top:12px;max-width:100%}
+/* storico (camerieri, cassa, cucina, bar, uscita): un tasto al centro, in colore neutro */
+.histbtn{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;gap:4px 10px;background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:999px;padding:10px 20px;margin-top:12px;max-width:100%}
 .histbtn span:first-child{font-size:1.05rem}
 .histbtn small{font-weight:600;opacity:.85}
-.whist{background:var(--hist-bg);border-color:transparent;border-left:4px solid var(--hist)}
-.whist summary .n{color:var(--hist)}
 .whist .wh-main b,.whist .wh-main .sub{overflow-wrap:anywhere}
 .wqty{display:inline-flex;align-items:center;gap:4px;margin-right:4px;vertical-align:middle}
 .wqty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.2rem;font-weight:700;cursor:pointer}
 .wqty button:disabled{opacity:.35}
 .wqty b{min-width:1.4em;text-align:center}
-.wsplit{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px;border:1px dashed var(--line);border-radius:10px}
-.wsplit .stepper{border:0;padding:0;gap:8px}
-.wsplit .stepper .ctl button{width:40px;height:40px;font-size:1.3rem}
 .ksc{font-weight:700}
 /* cambi nel menù */
 .cambi{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -463,36 +456,28 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .xf input,.xf select{width:100%;min-width:0}
 /* v36: scheda cameriere con i reparti come linguette */
 .wrep{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:8px}
-.rtabs{display:flex;flex-wrap:wrap;gap:6px}
-.rtabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+/* linguette dei reparti: grandi, con un filo a sinistra del colore del reparto; reparto finito in grigio */
+.rtabs{display:flex;flex-wrap:wrap;gap:8px}
+.rtabs button{border:1px solid var(--line);border-left-width:5px;background:var(--surface);color:var(--ink);border-radius:999px;padding:12px 18px;font-size:1.05rem;font-weight:700;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;gap:6px}
 .rtabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .rdot{width:9px;height:9px;border-radius:50%;background:var(--call);display:inline-block}
 .rtabs button[aria-pressed="true"] .rdot{background:var(--accent-ink)}
 .wrows{display:flex;flex-direction:column}
-.wpiatto{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+/* piatto del cameriere: nome a sinistra, quantità e tasti a destra (a capo se non ci stanno) */
+.wpiatto{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .wpiatto:last-child{border-bottom:0}
-.wpiatto .wpn{flex:1 1 120px;min-width:0}
+.wpiatto .wpn{flex:1 1 120px;min-width:0;font-size:1.05rem;overflow-wrap:anywhere}
 .wpiatto .wpn b{display:inline-block;min-width:1.6em}
 .wpiatto.servita .wpn{opacity:.55}
-.wpiatto .row{gap:6px;align-items:center}
-/* cucina e bar: più piatti nella stessa scheda */
-ul.kitems li{display:flex;align-items:center;gap:8px}
-ul.kitems li .kin{flex:1;font-weight:700}
+.wpiatto .row{flex-wrap:nowrap;gap:6px;align-items:center}
 .lname{flex:1 1 140px;min-width:0;font-weight:700}
 .vrow .top .tog{flex:0 0 auto}
 #l-port .xedit .top{flex-wrap:wrap}
 #l-port .xedit .top .lname{flex:1 1 150px}
 .rcolbar{width:10px;align-self:stretch;min-height:36px;border-radius:5px;flex:0 0 auto}
-/* linguette del cameriere: un filo del colore del reparto */
-.rtabs button{border-left-width:5px}
 .lrephead{font-weight:800;margin-top:12px;padding-left:8px;border-left:5px solid}
-/* camerieri: linguette e «Chiama» più grandi, reparto finito in grigio */
-.rtabs{gap:8px}
-.rtabs button{min-height:52px;padding:12px 18px;font-size:1.05rem}
 .rtabs button.rdone{background:var(--wait-bg);color:var(--muted);border:1px solid var(--line)}
 .rtabs button.rdone[aria-pressed="true"]{outline:3px solid var(--muted);outline-offset:1px}
-.wpiatto{padding:8px 2px}
-.wpiatto .wpn{font-size:1.05rem}
 .btn.wcall{min-height:52px;padding:12px 26px;font-size:1.1rem}
 /* cassa: titoli delle sezioni (Menù, Piatti da soli) e dei reparti */
 .csec{display:flex;align-items:center;gap:12px;font-size:1.15rem;font-weight:800;margin:16px 0 4px;color:var(--ink)}
@@ -506,7 +491,6 @@ ul.kitems li .kin{flex:1;font-weight:700}
 .ccard.cdone .tav{transform:scale(.8);transform-origin:left center}
 .ccard.cdone .note{display:none}
 #sndtest,#pushtest{padding-left:10px;padding-right:10px}
-/* piatto in ritardo rispetto al suo «Pronto entro» */
 /* cassa: conto diviso in parti */
 #c-parts .part{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r)}
 #c-parts .part .row{gap:8px;align-items:center;flex-wrap:wrap}
@@ -523,13 +507,10 @@ ul.kitems li .kin{flex:1;font-weight:700}
 #c-parts .plines{display:flex;flex-direction:column;gap:2px;padding-top:4px;border-top:1px dashed var(--line)}
 #c-parts .pamt{font-size:1.15rem;min-width:90px}
 #c-parts .stepper.pl .name{font-size:.95rem}
-.kcard .top .age{flex:none;white-space:nowrap}
-.kcard .top{flex-direction:column;align-items:flex-start;gap:2px}
 /* schede di cucina, bar e uscita: il tasto sempre in fondo, alla stessa altezza */
 .kcard>.btn.big:last-child{margin-top:auto}
 .osum div{cursor:default}
 /* camerieri: piatto da chiamare in parte → nome sopra, quantità e tasti sotto */
-.wpiatto.wpart{grid-template-columns:minmax(0,1fr)}
 .wpart .wpn{font-weight:700}
 .wpart .wbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .wleft b{font-weight:800}
@@ -547,17 +528,13 @@ ul.kitems li .kqty{flex:none}
 /* cucina e bar: nome del piatto come nell'uscita (grande, maiuscolo, colore del reparto) */
 ul.kitems{gap:8px}
 ul.kitems li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px}
-ul.kitems li .kin{grid-column:1 / -1;grid-row:1;font:800 1.6rem/1.15 var(--f-display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:break-word;min-width:0}
+ul.kitems li .kin{grid-column:1 / -1;grid-row:1;font:800 2rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:break-word;min-width:0}
 ul.kitems li .kbtn{grid-column:3}
 ul.kitems li+li{border-top:1px solid var(--line);padding-top:8px}
-ul.kitems li>b{font-size:1.6rem}
-/* cucina, bar e uscita: nomi dei piatti e quantità più grandi */
-ul.kitems li .kin,.kcard .kcourse{font-size:2rem;line-height:1.1}
-.kcard .kcourse .label{font-size:.9rem}
+ul.kitems li>b{font-size:2rem}
+/* cucina, bar e uscita: quantità grandi */
 .kcard .qtyf .qtyin{font-size:1.7rem;width:2.6em;padding:4px 2px}
 .kcard .qtyf .qtyof{font:800 1.7rem var(--f-display)}
-ul.kitems li>b,.kcard li b{font-size:2rem}
-.kcard li{font-size:1.3rem}
 /* maiuscolo su cucina, uscita e bar (si leggono da lontano) e altrove solo su tasti, etichette, titoli, schede e nomi dei piatti; frasi, avvisi e spiegazioni normali (non i campi dove si scrive) */
 body *{text-transform:inherit}
 #p-cucina,#p-uscita,#p-bar,button,.btn,.label,label,th,h1,h2,h3,.tabs,.csec,.conn,.chip,.pill,.kcard,.post,.tav,.ticket,.rline,.wpiatto,.wpn,.cname,.rname,.name,.cb-c,.who,.wleft b{text-transform:uppercase}
@@ -570,7 +547,6 @@ input,textarea,[contenteditable]{text-transform:none}
 /* numero di piatti davanti al nome (uscita) */
 .kcard .kcourse .kqn{color:var(--ink);font-variant-numeric:tabular-nums}
 /* totali in alto: i nomi lunghi in maiuscolo vanno a capo invece di uscire dal riquadro */
-.ksum div{min-width:0}
 .ksum .label{display:block;overflow-wrap:break-word;letter-spacing:0}
 /* scelte (Naturale / Frizzante) con lo stesso stile del piatto: stesso colore e carattere, un po' più piccole */
 .kcard .ksc{display:block;font:800 1.3rem/1.2 var(--f-display);letter-spacing:.02em;color:var(--pc,inherit);margin-top:2px}
@@ -583,15 +559,13 @@ ul.kitems li .kin .ksc{color:inherit}
 .ksc .scl{display:block}
 /* pronti in parte per scelta: un campo per ogni scelta («1 / 4 NATURALE») */
 .kscq{display:flex;flex-direction:column;gap:4px}
-.kscr{display:flex;align-items:center;gap:2px;color:var(--pc,inherit);font:800 1.3rem/1.2 var(--f-display);letter-spacing:.02em}
+.kscr{display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-width:0;color:var(--pc,inherit);font:800 1.3rem/1.2 var(--f-display);letter-spacing:.02em}
 .kscr .qtyf{margin-right:4px}
-.kscr .scn{margin-left:4px}
+.kscr .scn{margin-left:4px;min-width:0;overflow-wrap:anywhere}
 /* con le scelte il tasto «Pronto» va sotto, così non esce dalla scheda */
 ul.kitems li:has(.kscq){grid-template-columns:minmax(0,1fr) auto}
 ul.kitems li .kscq{grid-column:1 / -1;min-width:0}
 ul.kitems li:has(.kscq) .kbtn{grid-column:2}
-.kscr{min-width:0;flex-wrap:wrap}
-.kscr .scn{min-width:0;overflow-wrap:anywhere}
 .row.nowrap:has(.kscq){flex-wrap:wrap;justify-content:flex-end}
 /* tasti «Pronto» dei singoli piatti più grandi */
 .btn.small.kbtn{min-height:52px;padding:10px 18px;font-size:1.15rem;min-width:7.5em}
@@ -616,21 +590,12 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   /* cucina: senza tasto i piatti restano in alto */
   .kq>.kcard>.kbody:last-child{align-self:start}
 }
-/* orario delle schede: ora e minuti su una riga, mai rosso (il ritardo lo dice il bordo) */
-.kcard .top .age,.kcard.late .age{color:var(--muted);white-space:nowrap}
-/* storico in colore neutro (camerieri, cassa, cucina, bar, uscita) */
-:root,:root[data-theme="dark"]{--hist:var(--ink);--hist-bg:var(--surface)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hist:var(--ink);--hist-bg:var(--surface)}}
-.histbtn{border-color:var(--line)}
-.whist{border-left-color:var(--line)}
-.whist summary .n{color:var(--ink)}
 
 /* cassa a tasti grandi */
-:root{--hh:116px}
 .cgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);gap:20px;align-items:start}
 /* Modifica e Rettifica prendono il posto del nuovo ordine (#c-form nascosto) */
 #x-foot{margin-bottom:0}
-.creceipt{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px) + 4px);max-height:calc(100dvh - var(--hh) - 16px);overflow:auto}
+.creceipt{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px) + 4px);max-height:calc(100dvh - var(--hh) - 16px);overflow:auto;border:2px solid var(--accent);gap:10px}
 .cextra{display:flex;flex-direction:column;gap:10px}
 .cbelow{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start;margin-top:20px}
 /* tasti dei menù e dei piatti da soli: un tocco = +1 */
@@ -642,7 +607,6 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .ctn{max-width:100%;padding-right:24px;font-family:var(--f-display);font-weight:700;font-size:.94rem;line-height:1.1;overflow-wrap:break-word}
 .ctm{display:flex;flex-wrap:wrap;gap:0 8px;font-size:.94rem;font-weight:700;color:var(--muted);line-height:1.15}
 .ctm .no{color:var(--danger)} .ctm .few{color:var(--call)}
-#p-cassa .label{font-size:.94rem}
 /* numerino in alto a destra: il nome ha il suo spazio (padding-right), così non ci passa sotto */
 .ctq{position:absolute;top:5px;right:5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;
   background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.9rem}
@@ -656,10 +620,9 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 #c-sing .xgroup>.cgrp,#x-sing .xgroup>.cgrp{margin:0;padding-bottom:2px}
 #c-sing .ctiles,#x-sing .ctiles{margin-top:6px}
 /* scontrino: righe col «−», cambi sotto i menù, totale grande */
-.creceipt{border:2px solid var(--accent);gap:10px}
 #c-lines,#x-lines{display:flex;flex-direction:column}
 .rempty{margin:0;padding:6px 0;color:var(--muted);font-weight:700}
-.rline{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.rline{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
 .rn{font-weight:700;overflow-wrap:anywhere;line-height:1.2}
 .rn b{font-family:var(--f-display);font-weight:800}
 .ra{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -673,9 +636,8 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 #c-lines .cambi .li,#x-lines .cambi .li{grid-template-columns:minmax(0,1fr) auto;padding:4px 0 4px 12px}
 /* nello scontrino il cambio sta già sotto i menù: niente titolo; un solo tasto «Cambia o togli un piatto» per tutti i menù */
 #c-lines .cambi>.label,#x-lines .cambi>.label{display:none}
-#c-paybox{border:0;border-top:2px solid var(--line);border-radius:0;padding:10px 0 0}
 /* «Al conto» lo porta sotto la testata fissa */
-#c-paybox{scroll-margin-top:calc(var(--hh) + env(safe-area-inset-top,0px) + 8px)}
+#c-paybox{border:0;border-top:2px solid var(--line);border-radius:0;padding:10px 0 0;scroll-margin-top:calc(var(--hh) + env(safe-area-inset-top,0px) + 8px)}
 #p-cassa #c-total b,#p-cassa #x-total b{font:800 2.3rem/1.1 var(--f-display)}
 #x-total .paid{color:var(--muted);padding-bottom:2px;border-bottom:1px dashed var(--line)}
 #x-total .paid .amt{font:700 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
@@ -687,14 +649,12 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .cfoot .msg:empty{display:none}
 /* Modifica e Rettifica: tutto il pannello in blu (il verde è il nuovo ordine), con la striscia «Stai modificando…» sempre in vista sotto la testata */
 #x-panel{--accent:var(--edit);--accent-ink:var(--edit-ink)}
-.xstrip{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;
+.xstrip{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
   margin:-16px -16px 0;padding:10px 12px 10px 16px;min-height:60px;background:var(--edit);color:var(--edit-ink);border-radius:10px 10px 0 0}
-#p-cassa .xstrip h2{font-size:1.2rem;font-weight:700;line-height:1.2;color:inherit;overflow-wrap:anywhere}
+#p-cassa .xstrip h2{flex:1 1 0;min-width:0;font-size:1.2rem;font-weight:700;line-height:1.2;color:inherit;overflow-wrap:anywhere}
 .xstrip .btn{flex:none;background:transparent;color:inherit;border:2px solid currentColor}
 #x-panel .creceipt{top:calc(var(--hh) + env(safe-area-inset-top,0px) + 64px);max-height:calc(100dvh - var(--hh) - 76px)}
 /* «Chiudi» è l'unica uscita; se l'ordine è cambiato la striscia chiede, coi tasti sotto (non dove c'era «Chiudi») */
-.xstrip{flex-wrap:wrap}
-#p-cassa .xstrip h2{flex:1 1 0;min-width:0}
 .xleave{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;padding-top:4px}
 .xleave p{margin:0;font-weight:700}
 .xleave-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -753,11 +713,10 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 /* messaggio d'errore subito sotto il campo sbagliato */
 .ferr{flex-basis:100%;grid-column:1/-1;margin:4px 0 0;color:var(--danger);font-weight:700;font-size:1.05rem}
 /* cassa: tasti alti almeno 44 px (48 per i pagamenti), anche in «Dividi conto» */
-#p-cassa .btn.small,.who .btn,#p-cassa .results .pren-riapri button{min-height:44px}
+#p-cassa .btn.small,#p-cassa .results .pren-riapri button{min-height:44px}
 #p-cassa .seg button{min-height:44px}
 #c-parts .part .seg button{min-height:48px;padding-inline:12px}
 #c-parts .stepper .ctl button,#p-cassa .rminus{width:44px;height:44px}
-.rline{grid-template-columns:minmax(0,1fr) auto 44px}
 /* intestazione al telefono: una riga sola sopra le schede */
 @media (max-width:760px){
   header.top{padding-block:6px 6px;margin-bottom:10px}
@@ -767,9 +726,33 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   .brand .right{flex:1 1 auto;flex-wrap:nowrap;justify-content:space-between;gap:8px;min-width:0}
   .who{min-width:0;gap:6px}
   #who-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* dentro l'app resta il pallino del collegamento (senza rete c'è la striscia ambra): lo spazio va al nome */
+  .brand:has(#who:not([hidden])) #conn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tabs{margin-top:6px}
-  .tabs button{padding:8px 2px!important;min-height:44px}
+  .tabs button{padding:8px 2px;min-height:44px}
+  /* master (più di 4 schede): una riga sola che scorre di lato, scritte a 15 px intere; si vede che continua */
+  .tabs.many{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .tabs.many::-webkit-scrollbar{display:none}
+  .tabs.many button{flex:0 0 auto;font-size:.95rem;padding:8px 14px;overflow:visible}
+  .tabs.many button:last-child{margin-right:24px}
 }
 /* Correggi (ordine già in cucina): un piatto per riga con «Togli» / «Rimetti»; tolto = barrato */
 .fixrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fixrow.off>span{color:var(--muted)}
+/* stili che prima erano scritti nell'HTML */
+#cfg-text{min-height:160px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+#l-code{text-transform:uppercase;letter-spacing:.1em}
+#u-edit{max-width:170px}
+.wtt{padding:0 4px}
+.empty.boxed{padding:10px 12px}
+.post.tot{border-color:var(--accent)}
+.sel-sm{width:auto;padding:6px 8px}
+.u-bold{font-weight:700}
+.u-danger{color:var(--danger)}
+.u-mt4{margin-top:4px} .u-mt6{margin-top:6px} .u-mt8{margin-top:8px} .u-mt12{margin-top:12px}
+.u-gap2{gap:2px} .u-gap8{gap:8px}
+.u-start{align-self:flex-start} .u-center{align-self:center}
+.u-jcenter{justify-content:center}
+.u-grow{flex:1}
+.u-wauto{width:auto}

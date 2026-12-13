@@ -126,7 +126,7 @@ La cartella `backups` resta solo sul computer (contiene anche il codice di acces
    - aggiorna `CHANGELOG.md`.
 3. Commit, Push e pubblicazione (punto 4.1): di solito li fa Claude, tu puoi controllare in GitHub Desktop cosa è cambiato.
 
-**Ogni volta che cambia l'app va aumentata la versione**, sia in `index.html` («Versione N», due punti) sia in `sw.js` (`ordini-oratorio-vN`). Così i telefoni capiscono che devono scaricare quella nuova.
+**Ogni volta che cambia l'app va aumentata la versione**, in un punto solo: `app/js/01-base.js`, riga `const VERSIONE=N`. Da lì la prendono la scritta «Versione N» e `sw.js`. Così i telefoni capiscono che devono scaricare quella nuova.
 
 ---
 

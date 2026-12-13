@@ -12,8 +12,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Ordini">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -48,7 +46,7 @@
         <li>In <b>Impostazioni progetto</b> → «Le tue app» aggiungi un'app <b>Web</b> (icona &lt;/&gt;). Copia tutto il blocco <code>firebaseConfig</code> e incollalo qui sotto. Deve contenere <code>databaseURL</code>.</li>
       </ol>
       <label class="label" for="cfg-text">Configurazione Firebase</label>
-      <textarea id="cfg-text" style="min-height:160px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem" placeholder='const firebaseConfig = { apiKey: "...", databaseURL: "...", ... };'></textarea>
+      <textarea id="cfg-text" placeholder='const firebaseConfig = { apiKey: "...", databaseURL: "...", ... };'></textarea>
       <button class="btn primary big" id="cfg-go">Collega</button>
       <div class="msg err" id="cfg-msg"></div>
     </div>
@@ -69,7 +67,6 @@
 
   <!-- ACCESSO -->
   <section id="v-login" class="gate" hidden>
-    <div class="sub ver" style="order:99">Versione 52</div>
     <div class="stack">
       <div class="panel">
         <h2>Chi sei?</h2>
@@ -85,12 +82,13 @@
         <h2>Sei un cameriere?</h2>
         <p class="hint">Inquadra con la fotocamera il QR d'iscrizione che ti mostra il capo camerieri. Se non funziona, scrivi qui il codice sotto il QR.</p>
         <div class="row">
-          <input type="text" id="l-code" autocomplete="off" autocapitalize="characters" placeholder="Codice, es. K7RM2P" style="text-transform:uppercase;letter-spacing:.1em">
+          <input type="text" id="l-code" autocomplete="off" autocapitalize="characters" placeholder="Codice, es. K7RM2P">
           <button class="btn primary" id="l-code-go">Entra</button>
         </div>
         <div class="msg err" id="l-code-msg"></div>
       </div>
     </div>
+    <div class="sub ver"></div>
   </section>
 
   <!-- TELEFONO NON AUTORIZZATO (manca il codice del link / QR) -->
@@ -111,7 +109,7 @@
       <h2>Chi sei?</h2>
       <div class="stack" id="j-list"></div>
       <div class="msg err" id="j-msg"></div>
-      <button class="btn small" id="j-pin" style="margin-top:12px">Accesso con PIN</button>
+      <button class="btn small u-mt12" id="j-pin">Accesso con PIN</button>
     </div>
   </section>
 
@@ -225,8 +223,7 @@
               <button class="btn primary" id="d-go">Registra</button></div>
             <div class="msg" id="d-msg"></div>
           </div>
-          <div id="c-mine-panel" hidden><div class="mtiles" id="c-mine"></div><p class="sub" id="c-mine-sub"></p>
-            <span id="c-fondo-row" hidden><input type="text" id="c-fondo"><button id="c-fondo-save">Salva</button></span></div>
+          <div id="c-mine-panel" hidden><div class="mtiles" id="c-mine"></div><p class="sub" id="c-mine-sub"></p></div>
         </div>
     </div>
     <div class="stack" id="c-histbox" hidden><button type="button" class="btn histbtn" id="c-histbtn" data-hist="c" aria-expanded="false" aria-controls="c-hist"></button><div class="list" id="c-hist" hidden></div></div>
@@ -248,12 +245,12 @@
         <div class="stack" id="w-prev" hidden></div>
       </div>
       <div class="stack">
-        <div class="panel-head" style="padding:0 4px"><span class="stack" style="gap:2px"><h2 id="w-tt">I miei clienti</h2><span class="sub" id="w-tt-sub"></span></span>
+        <div class="panel-head wtt"><span class="stack u-gap2"><h2 id="w-tt">I miei clienti</h2><span class="sub" id="w-tt-sub"></span></span>
           <span class="seg" id="w-filter" hidden><button data-f="mie">Miei</button><button data-f="tutte">Tutti</button></span></div>
         <div class="note" id="w-nofila" hidden>Nessuna fila assegnata.</div>
         <div class="stack" id="w-tables"></div>
       </div>
-      <button class="btn small" id="w-sound" aria-pressed="true" style="align-self:center">Suono: acceso</button>
+      <button class="btn small u-center" id="w-sound" aria-pressed="true">Suono: acceso</button>
       <div class="stack" id="w-histbox" hidden><button type="button" class="btn histbtn" id="w-histbtn" aria-expanded="false" aria-controls="w-hist"></button>
           <div class="stack" id="w-hist" hidden></div></div>
     </div>
@@ -302,7 +299,7 @@
         <div class="panel">
           <h2>Aggiungi camerieri</h2>
           <textarea id="u-wnames" rows="4" placeholder="Un nome per riga"></textarea>
-          <div class="row"><select id="u-wfila" aria-label="Fila" style="width:auto"></select><button class="btn primary" id="u-wadd">Aggiungi</button></div>
+          <div class="row"><select id="u-wfila" class="u-wauto" aria-label="Fila"></select><button class="btn primary" id="u-wadd">Aggiungi</button></div>
           <div class="msg" id="u-wmsg"></div>
         </div>
         <div class="panel">
@@ -328,7 +325,7 @@
           <button class="btn primary big" id="u-add">Aggiungi</button>
         </div>
         <div class="msg" id="u-msg"></div>
-        <div class="sub ver">Versione 52</div>
+        <div class="sub ver"></div>
       </div>
     </div>
   </section>
@@ -378,7 +375,7 @@
             <b>Pronto entro</b>: dopo quanti minuti dalla chiamata il piatto è in ritardo e diventa rosso in cucina, al bar e per il cameriere; vuoto = 15.</p>
           <div id="l-port"></div>
           <span class="label">Aggiungi piatto</span>
-          <div class="row"><input type="text" id="l-newport" placeholder="Es. Pizzoccheri"><select id="l-newprep" aria-label="Reparto" style="width:auto"></select><input type="text" id="l-newpprice" inputmode="decimal" placeholder="€ da solo" class="pricein"><button class="btn" id="l-addport">Aggiungi</button></div>
+          <div class="row"><input type="text" id="l-newport" placeholder="Es. Pizzoccheri"><select id="l-newprep" class="u-wauto" aria-label="Reparto"></select><input type="text" id="l-newpprice" inputmode="decimal" placeholder="€ da solo" class="pricein"><button class="btn" id="l-addport">Aggiungi</button></div>
           <div class="msg" id="l-pmsg"></div>
         </div>
       </div>
@@ -423,9 +420,9 @@
         <div class="panel">
           <div class="panel-head"><h2>Prenotazioni</h2><span class="label" id="e-prencount"></span></div>
           <div class="file" id="i-drop">
-            <span style="font-weight:700">Importa l'Excel delle prenotazioni</span>
+            <span class="u-bold">Importa l'Excel delle prenotazioni</span>
             <span class="hint">File .xlsx, .xls o .csv. Puoi ricaricarlo aggiornato: le prenotazioni con lo stesso nominativo vengono aggiornate, non duplicate.</span>
-            <button class="btn small" id="i-template" type="button" style="align-self:flex-start">Scarica il modello Excel</button>
+            <button class="btn small u-start" id="i-template" type="button">Scarica il modello Excel</button>
             <input type="file" id="i-file" accept=".xlsx,.xls,.csv,.ods">
           </div>
           <div class="stack" id="i-map-wrap" hidden>
@@ -457,7 +454,7 @@
           <div class="stack"><label class="label" for="e-name">Nome della serata da archiviare</label><input type="text" id="e-name" placeholder="Es. Festa di San Giovanni"></div>
           <div class="row" id="e-reset-row"><button class="btn danger" id="e-reset">Nuovo evento: archivia questa serata</button></div>
           <div class="stack" id="e-confirm-row" hidden>
-            <span style="font-weight:700">La serata in corso va in archivio e l'app riparte da zero. Vuoi anche scaricare subito l'Excel?</span>
+            <span class="u-bold">La serata in corso va in archivio e l'app riparte da zero. Vuoi anche scaricare subito l'Excel?</span>
             <button class="btn primary big" id="e-reset-save">Scarica l'Excel e archivia</button>
             <button class="btn danger" id="e-reset-yes">Archivia senza scaricare</button>
             <button class="btn" id="e-reset-no">Annulla, lascia tutto com'è</button>
@@ -481,7 +478,7 @@
     <div class="qr" id="qr-box"></div>
     <div class="code" id="qr-code"></div>
     <div class="linkbox" id="qr-link"></div>
-    <div class="row" style="justify-content:center">
+    <div class="row u-jcenter">
       <button class="btn" id="qr-copy">Copia link</button>
       <button class="btn primary" id="qr-close">Chiudi</button>
     </div>

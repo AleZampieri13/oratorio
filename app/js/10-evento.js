@@ -6,7 +6,7 @@ function renderPrenList(){
   const q=norm($("e-psearch").value);$("e-psearch").hidden=!P.length;
   const list=P.filter(p=>!q||norm(p.nome).includes(q)).sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).slice(0,60);
   $("e-plist").innerHTML=P.length?(list.map(p=>`<div class="li plain two"><span><b>${esc(p.nome)}</b>
-      <div class="chips" style="margin-top:4px">${prenChips(p)}</div>${p.note?`<div class="sub">${esc(p.note)}</div>`:""}</span>
+      <div class="chips u-mt4">${prenChips(p)}</div>${p.note?`<div class="sub">${esc(p.note)}</div>`:""}</span>
       ${prenPill(p)||`<span class="pill wait">In attesa</span>`}</div>`).join("")||'<div class="empty">Nessun risultato.</div>')
     :'<div class="empty">Nessuna prenotazione caricata. Importa il file Excel qui sopra.</div>';
 }
@@ -109,7 +109,7 @@ function renderPreview(){
   const dups=built.filter((p,i)=>cnt[norm(p.nome)]>1&&built.findIndex(x=>norm(x.nome)===norm(p.nome))===i).map(p=>`${p.nome} (${cnt[norm(p.nome)]} volte)`);
   $("i-preview").innerHTML=`<table><thead><tr><th>Nominativo</th><th>Cosa</th><th>Note</th></tr></thead><tbody>`+
     built.slice(0,6).map(p=>`<tr><td>${esc(p.nome)}</td><td><div class="chips">${prenChips(p)||'<span class="pill call">niente</span>'}</div></td><td>${esc(p.note)}</td></tr>`).join("")+`</tbody></table>`+
-    `<p class="hint" style="margin-top:8px"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${nOff} pagati da altri`:""}</b><br>${tot} coperti${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
+    `<p class="hint u-mt8"><b>${built.length-nAsp} al tavolo, ${nAsp} d'asporto · ${[...perV.map(([n,q])=>q+" "+n),...perS.map(([n,q])=>q+" "+n+" da soli")].join(" · ")||"nessun coperto"}${nOff?` · ${nOff} pagati da altri`:""}</b><br>${tot} coperti${zero?` · ${zero} senza niente (si sistemano in cassa)`:""}.<br>
     ${pl.nuove} nuove, ${pl.aggiornate} aggiornate${pl.tolte?`, ${pl.tolte} da togliere`:""}. Chi è già arrivato resta arrivato.</p>`+
     (dups.length?`<p class="msg err">Nomi ripetuti nel file: ${esc(dups.join(", "))}. Diventano prenotazioni separate: controlla che non siano doppioni.</p>`:"");
   $("i-go").textContent=`Importa ${built.length} prenotazioni`;$("i-go").disabled=!built.length;

@@ -1,6 +1,9 @@
 /* Ordini Oratorio: fa aprire l'app anche senza rete. I dati restano su Firebase. */
-const CACHE = "ordini-oratorio-v52";
-const CORE = ["./", "index.html", "css/app.css", "js/01-base.js", "js/02-cassa.js", "js/03-camerieri.js", "js/04-cucina.js", "js/05-bar.js", "js/06-avvisi.js", "js/07-persone.js", "js/08-riepilogo.js", "js/09-listino.js", "js/10-evento.js", "js/11-avvio.js", "js/12-notifiche.js", "js/config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "badge-96.png"];
+/* la versione arriva dalla pagina (sw.js?v=N, da VERSIONE in js/01-base.js): un numero nuovo installa un service worker nuovo */
+const CACHE = "ordini-oratorio-v" + (new URL(self.location.href).searchParams.get("v") || "0");
+const CORE = ["./", "index.html", "css/app.css", "js/01-base.js", "js/02-cassa.js", "js/03-camerieri.js", "js/04-cucina.js", "js/05-bar.js", "js/06-avvisi.js", "js/07-persone.js", "js/08-riepilogo.js", "js/09-listino.js", "js/10-evento.js", "js/11-avvio.js", "js/12-notifiche.js", "js/config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "badge-96.png",
+  "fonts/atkinson-400-latin.woff2", "fonts/atkinson-400-latin-ext.woff2", "fonts/atkinson-700-latin.woff2", "fonts/atkinson-700-latin-ext.woff2",
+  "fonts/bricolage-latin.woff2", "fonts/bricolage-latin-ext.woff2", "fonts/bricolage-vietnamese.woff2"];
 const CDN = [
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
@@ -8,7 +11,7 @@ const CDN = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
 ];
-const CACHEABLE_HOSTS = ["www.gstatic.com", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+const CACHEABLE_HOSTS = ["www.gstatic.com", "cdnjs.cloudflare.com"];
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -66,7 +69,7 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Librerie e caratteri: dalla copia salvata, se non c'è dalla rete
+  // Librerie: dalla copia salvata, se non c'è dalla rete
   if (CACHEABLE_HOSTS.includes(url.hostname)) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);

@@ -1,4 +1,7 @@
 /* Stato dell'app, ruoli, accesso, funzioni comuni */
+/* la versione si cambia solo qui: la scritta in basso e la memoria del service worker (sw.js?v=…) la prendono da questo numero */
+const VERSIONE=52;
+document.querySelectorAll(".ver").forEach(e=>{e.textContent="Versione "+VERSIONE});
 const DEFAULT_VAR=[{id:"std",nome:"Standard",prezzo:0},{id:"bimbi",nome:"Bambini",prezzo:0}];
 const DEFAULT_PORT=[{id:"antipasto",nome:"Antipasto"},{id:"primo",nome:"Primo"},{id:"secondo",nome:"Secondo"},{id:"dolce",nome:"Dolce"}];
 const STATO_TXT={attesa:"Non ancora chiamata",chiamata:"Chiamata, in cucina",pronta:"Pronta da portare",servita:"Servita"};
@@ -152,7 +155,7 @@ function startSession(u,k){
   closeEdit();resetForm();S.lastNum=null;S.openNum=null;$("w-prev").hidden=true;$("w-num").value="";
   ["c-msg","w-msg","u-msg","l-vmsg","l-rmsg","l-pmsg","i-msg","k-stock-msg","b-stock-msg","d-msg"].forEach(id=>{$(id).textContent=""});
   $("c-last").innerHTML="";$("c-last-wrap").hidden=true;
-  renderGate();
+  renderGate();scrollTo(0,0);/* dopo l'accesso si parte dall'alto, non da dove stava la lista dei nomi */
   S.seenCalls=null;S.seenBar=null;S.seenMyCalls=null;checkEvents();
   privOn();
 }
@@ -191,7 +194,9 @@ function renderGate(){
   $("who").hidden=false;$("who-t").textContent=whoLbl();
   const tabs=$("tabs");tabs.hidden=allowed.length<2;/* linguette almeno 14px: al massimo 4 in fila (5 e 6 vanno su due righe da 3) */
   tabs.style.setProperty("--n",allowed.length<=4?allowed.length:allowed.length<=6?3:4);
+  tabs.classList.toggle("many",allowed.length>4);/* al telefono: una riga sola che scorre di lato */
   tabs.innerHTML=allowed.map(r=>`<button role="tab" data-role="${r}" aria-selected="${r===S.role}">${TAB_LBL[r]}</button>`).join("");
+  {const sel=tabs.querySelector('[aria-selected="true"]');if(sel&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=Math.max(0,sel.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-sel.offsetWidth)/2)}
   showOnly("p-"+S.role);
   keepAwake();
   if(S.role==="persone"){watchInvite();renderUsers();needLib("qr").catch(()=>{})}
@@ -376,13 +381,11 @@ function stOf(o,k){return (o.portate&&o.portate[k]&&o.portate[k].stato)||"attesa
 function buildRighe(qty){return S.varianti.map(v=>({id:v.id,nome:v.nome,qta:qty[v.id]||0,prezzo:v.prezzo||0})).filter(r=>r.qta>0)}
 function singlesList(){return S.portate.flatMap(p=>[p.prezzo>0?{id:p.id+"|a",pid:p.id,k:"a",nome:p.nome,prezzo:p.prezzo}:null,p.prezzoBimbi>0?{id:p.id+"|b",pid:p.id,k:"b",nome:p.nome+" bambini",prezzo:p.prezzoBimbi}:null]).filter(Boolean)}
 function buildSingoli(sq){return singlesList().map(i=>({pid:i.pid,k:i.k,nome:i.nome,qta:sq[i.id]||0,prezzo:i.prezzo})).filter(r=>r.qta>0)}
-/* chi prepara un extra: "" = bar, altrimenti l'id del reparto (se esiste ancora) */
-function buildExtra(){return []}
 /* nell'ordine: gli extra senza reparto sono del bar */
 function extras(o){const r=o&&o.extra;return (Array.isArray(r)?r:Object.values(r||{})).filter(Boolean)}
 const importo=rr=>Math.round(rr.reduce((a,r)=>a+r.qta*(r.prezzo||0),0)*100)/100;
 const r2=v=>Math.round(v*100)/100;
-function bill(qty,xq,sq,cc){const rr=buildRighe(qty),xx=buildExtra(xq),ss=buildSingoli(sq||{}),sconto=Math.min(importo(rr),scontoCambi(cc)),menu=r2(importo(rr)-sconto),ext=importo(xx),sing=importo(ss);
+function bill(qty,xq,sq,cc){const rr=buildRighe(qty),xx=[],ss=buildSingoli(sq||{}),sconto=Math.min(importo(rr),scontoCambi(cc)),menu=r2(importo(rr)-sconto),ext=importo(xx),sing=importo(ss);
   return {rr,xx,ss,cc:cc||[],sconto,menu,ext,sing,tot:r2(menu+ext+sing),due:r2(menu+ext+sing),cop:cop(rr)}}
 function singChips(ss){return (ss||[]).map(r=>`<span class="chip">${r.qta} ${esc(r.nome)}${r.k!=="b"?" (da solo)":""}</span>`).join("")}
 /* porzioni */
