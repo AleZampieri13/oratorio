@@ -111,7 +111,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 **Bar**
 - P2 – Vino: «0 da fare · 24 fatte su 28 caricate · Esaurito». I 4 mancanti sono ordinati ma non ancora chiamati e non si vedono da nessuna parte. Scrivere «4 ordinati, non ancora chiamati». — fatto il 13/12
 - P3 – Campo «2 / 2» davanti a «Pronto» senza parola: non si capisce che è «quanti sono pronti». — fatto il 13/12
-- P3 – Cucina: senza tasto «Pronto» (lo segna l'uscita, giusto), ma la pagina non lo dice. Una riga: «Il pronto lo segna l'uscita piatti».
+- P3 – Cucina: senza tasto «Pronto» (lo segna l'uscita, giusto), ma la pagina non lo dice. Una riga: «Il pronto lo segna l'uscita piatti». — fatto il 13/12
 
 **Listino** (telefono)
 - P2 – Pagina di **9.000 px**: ogni piatto occupa ~320 px (4 campi e le scelte) e il suggerimento «Solo se il cameriere deve scegliere, es. Acqua…» è ripetuto sotto ogni piatto (10 volte). Dirlo una volta sola, in alto. — fatto il 13/12
