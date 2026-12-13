@@ -7,7 +7,7 @@ function renderBReps(){
   if(fixed){box.hidden=false;box.innerHTML=`<span class="pill wait">Reparto ${fixed.map(r=>esc(repNome(r))).join(" + ")}</span>`;return}
   if(bs.length<2){box.hidden=true;box.innerHTML="";return}
   const cur=bs.includes(S.bRep)?S.bRep:"";box.hidden=false;
-  box.innerHTML=`<span class="label">Reparto</span><span class="seg">${[["","Tutti"],...bs.map(r=>[r,repNome(r)])].map(([id,n])=>`<button data-brep="${esc(id)}" aria-pressed="${cur===id}">${esc(n)}</button>`).join("")}</span>`;
+  box.innerHTML=`<span class="label">Reparto</span><span class="seg" style="${segCols(bs.length+1)}">${[["","Tutti"],...bs.map(r=>[r,repNome(r)])].map(([id,n])=>`<button data-brep="${esc(id)}" aria-pressed="${cur===id}">${esc(n)}</button>`).join("")}</span>`;
 }
 $("b-reps").addEventListener("click",e=>{const b=e.target.closest("button[data-brep]");if(!b)return;S.bRep=b.dataset.brep;lsSet("brep",S.bRep);S.seenBar=null;renderBar();checkEvents()});
 function renderBar(){

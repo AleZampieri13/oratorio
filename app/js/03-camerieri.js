@@ -211,7 +211,7 @@ function cardAction(G){
   const left=cs.filter(isTodo).length;
   if(!cs.length)return out.join("")||`<div class="wait big ok">Finito</div>`;
   if(cs.every(c=>c.p.stato==="servita")&&!out.length)out.push(`<div class="wait big ok">Finito</div>`);
-  if(left)out.push(`<div class="sub wleft">Da chiamare: ${[...new Map(cs.filter(isTodo).map(c=>[kBase(c.k),c])).values()].map(c=>`<b style="color:${portColor(c.k)}">${esc(c.l)}</b>`).join(", ")}</div>`);
+  if(left)out.push(`<div class="sub wleft">Da chiamare: ${[...new Map(cs.filter(isTodo).map(c=>[kBase(c.k),c])).values()].map(c=>`<b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b>`).join(", ")}</div>`);
   const rOf=r=>repOfC(r.its[0].o,r.its[0].c),reps=[];rws.forEach(r=>{const x=rOf(r);if(!reps.includes(x))reps.push(x)});
   let cur=S.wTab[gk];if(!reps.includes(cur))cur=reps.find(x=>rws.some(r=>rOf(r)===x&&r.st==="attesa"))||reps[0];
   const tabs=reps.length>1?`<div class="rtabs" role="tablist">${reps.map(r=>{const rc=rws.filter(x=>rOf(x)===r),todo=rc.some(x=>x.st==="attesa"),ok=rc.every(x=>x.st==="servita");
@@ -373,7 +373,7 @@ function renderWHist(recent){
   const open=S.wHistOpen||(S.wHistOpen=new Set());
   const html=H.map(o=>{const who=seesAll()?nameOf(ownerId(o),o.cameriere):"";
     return `<details class="whist" data-h="${o.numero}" ${open.has(o.numero)?"open":""}><summary><span class="n">${o.numero}</span><span class="wh-main"><b>${esc(o.nome||"Senza nome")}</b><span class="sub">${copOf(o)} coperti${who?" · "+esc(who):""} · finito alle ${fmtTime(recent(o))}</span></span></summary>
-      <ul>${orderCourses(o).map(c=>`<li><b>${cop(righeFor(o,c.k))}</b> <span style="color:${portColor(c.k)}">${esc(c.l)}</span>${scTxt(c.p)?` <small>(${esc(scTxt(c.p))})</small>`:""}<span class="sub"> · portato alle ${fmtTime(c.p.t)}</span></li>`).join("")}</ul>
+      <ul>${orderCourses(o).map(c=>`<li><b>${cop(righeFor(o,c.k))}</b> <span class="pt" style="${pcv(c.k)}">${esc(c.l)}</span>${scTxt(c.p)?` <small>(${esc(scTxt(c.p))})</small>`:""}<span class="sub"> · portato alle ${fmtTime(c.p.t)}</span></li>`).join("")}</ul>
       ${o.note?`<div class="note">${esc(o.note)}</div>`:""}</details>`}).join("");
   if($("w-hist").dataset.h!==html){$("w-hist").innerHTML=html;$("w-hist").dataset.h=html}
 }

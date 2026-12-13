@@ -27,6 +27,11 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
   --wait-bg:#212b27; --done:#6c7873; --danger:#ff8f86; --danger-bg:#3a1513; color-scheme:dark;
   --edit:#8fb2ff; --edit-ink:#0a1b3d;
 }
+/* colori dei reparti: col chiaro quello del Listino, al buio la versione schiarita (calcolata in pcVars, contrasto 4,5) */
+[style*="--pcl"]{--pc:var(--pcl)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [style*="--pcl"]{--pc:var(--pcd)}}
+:root[data-theme="dark"] [style*="--pcl"]{--pc:var(--pcd)}
+.pt,.label.pt{color:var(--pc)}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
 .wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
@@ -120,6 +125,7 @@ textarea{min-height:64px;resize:vertical}
 @media (max-width:520px){.ksum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ksum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .ksum b{display:block;font:800 1.8rem var(--f-display);font-variant-numeric:tabular-nums}
+.ksum b .unit{font:700 .85rem var(--f-body);color:var(--muted);letter-spacing:0}
 .kq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .kcard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--call);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .kcard.late{border-left-color:var(--danger)}
@@ -215,7 +221,10 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .ksum div.dim{opacity:.4}
 .kfilt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-weight:700}
 .kreps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
-.kreps .seg{flex-wrap:wrap}
+/* linguette dei reparti: al telefono su due righe pari (3+2, non 4+1), così nessuna resta sola a capo; su schermo largo una riga */
+.kreps .seg{display:flex;flex-wrap:wrap;flex:1 1 100%;min-width:0}
+.kreps .seg button{flex:1 1 calc(100% / var(--h,1));white-space:nowrap;min-height:44px}
+@media (min-width:600px){.kreps .seg{flex:0 1 auto}.kreps .seg button{flex-basis:auto}}
 .kparts{font-size:.95rem;font-weight:700;color:var(--muted)}
 .recact{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:nowrap}
 .recact .btn{min-width:7.5em}

@@ -389,7 +389,21 @@ const PORT_COLORS=["#0f766e","#b45309","#7c3aed","#be123c","#1d4ed8","#4d7c0f","
 /* colori per reparto: ogni piatto prende il colore del suo reparto (cucina, uscita, bar, cameriere) */
 function repColor(rid){const i=repList().findIndex(r=>r.id===rid);const r=repList()[i];return (r&&r.colore)||PORT_COLORS[(i<0?0:i)%PORT_COLORS.length]}
 /* scheda colorata come la portata (se i piatti hanno tutti lo stesso colore); altrimenti ogni riga ha il suo */
-function tintCls(ks){const u=[...new Set(ks.map(portColor))];return u.length===1?{c:" tint",s:` style="--pc:${u[0]}"`}:{c:" mixed",s:""}}
+function tintCls(ks){const u=[...new Set(ks.map(portColor))];return u.length===1?{c:" tint",s:` style="${pcVars(u[0])}"`}:{c:" mixed",s:""}}
+/* tema scuro: il colore scelto nel Listino resta quello, ma al buio si schiarisce verso il bianco finché il testo
+   arriva a contrasto 4,5 su tutti i fondi scuri dove compare (anche la riga tinta col 16% del colore stesso) */
+const DARK_BGS=["#17201c","#0e1412","#212b27","#3a2a0d","#13301d","#3a1513"];
+function hexRgb(h){h=String(h||"").trim().replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h,16);return isNaN(n)||h.length!==6?null:[n>>16&255,n>>8&255,n&255]}
+function relLum(c){const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}
+function contrastRgb(a,b){const x=relLum(a),y=relLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const mixRgb=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
+const _darkInk={};
+function darkInk(hex){if(_darkInk[hex])return _darkInk[hex];const c=hexRgb(hex);if(!c)return hex;const W=[255,255,255],sf=hexRgb(DARK_BGS[0]);let d=c;
+  for(let t=0;t<=1.0001;t+=.05){d=mixRgb(c,W,t);const bgs=[...DARK_BGS.map(hexRgb),mixRgb(sf,d,.16)];if(bgs.every(b=>contrastRgb(d,b)>=4.6))break}
+  return _darkInk[hex]="#"+d.map(v=>v.toString(16).padStart(2,"0")).join("")}
+/* variabili del colore: --pcl col tema chiaro, --pcd col tema scuro; il CSS sceglie quale diventa --pc */
+function pcVars(hex){return `--pcl:${hex};--pcd:${darkInk(hex)}`}
+function pcv(pid){return pcVars(portColor(pid))}
 function portColor(pid){const b=kBase(pid),i=S.portate.findIndex(p=>p.id===b);const p=S.portate[i];if(p&&p.rep)return repColor(p.rep);return (p&&p.colore)||PORT_COLORS[(i<0?0:i)%PORT_COLORS.length]}
 function usedFor(pid){return ordersArr().reduce((a,o)=>a+(Object.keys(o.portate||{}).some(k=>kBase(k)===pid)?cop(righeAll(o,pid)):0),0)}
 function stockLeft(pid){const lim=S.scorte[pid];return (lim==null||lim==="")?null:lim-usedFor(pid)}
