@@ -289,7 +289,7 @@ function custCard(G){
   const notes=G.filter(x=>x.note).map(x=>`<div class="note">${multi?`<b>n. ${x.numero}:</b> `:""}${esc(x.note)}</div>`).join("");
   return `<div class="ccard${G.every(orderDone)?" cdone":""}${multi?" cunito":""}" data-card="${o.numero}" data-cards=" ${G.map(x=>x.numero).join(" ")} "><div class="chead"><span class="tav${multi?" tg":""}"><small>n.</small>${G.map(x=>x.numero).join("<i>+</i>")}</span>
     <span class="tmid"><b class="cname">${esc((multi?gNome(G):o.nome)||"Senza nome")}</b><span class="sub">${multi?"uniti · ":""}${G.reduce((a,x)=>a+copOf(x),0)} coperti${who?" · "+esc(who):""}</span></span>
-    ${more?`<span class="cmore">${more}</span>`:""}</div>
+    ${more?`<span class="wmore">${more}</span>`:""}</div>
     ${pick}
     ${notes}
     <div class="cact">${cardAction(G)}</div></div>`;

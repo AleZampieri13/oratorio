@@ -98,7 +98,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - La finestra del QR è grande e leggibile, con il codice scritto sotto e «Copia link».
 
 **Cameriere**
-- **P1 – I nomi dei clienti sono coperti dai tasti** «Unisci / Condividi» (con la cornice tratteggiata): 7 schede su 10 di Giulia, in tutti e due i temi («SIG. COS…», «FAMIGLIA BRU…», «GRUPPO VITA…»). Il cameriere riconosce il tavolo dal nome. Correzione: tasti in una riga sotto il nome.
+- **P1 – I nomi dei clienti sono coperti dai tasti** «Unisci / Condividi» (con la cornice tratteggiata): 7 schede su 10 di Giulia, in tutti e due i temi («SIG. COS…», «FAMIGLIA BRU…», «GRUPPO VITA…»). Il cameriere riconosce il tavolo dal nome. Correzione: tasti in una riga sotto il nome. — fatto il 13/12
 - P2 – L'avviso fisso «Suono bloccato dal telefono: tocca qui» copre tutta l'intestazione: stato della connessione, nome, «Esci»; al master copre anche le schede. Lo stesso fanno per qualche secondo i messaggi verdi («Suono di prova…», «Pronto: …»). Metterli sotto l'intestazione.
 - P2 – Un cliente finito resta 3 minuti in mezzo agli altri, a tutta altezza (linguette, «Portato ✓», «Non portato»), ed è già contato nello Storico. Luca, a metà serata, aveva solo 3 schede «Finito» a schermo pieno. Mostrarle piccole, o in fondo.
 - P2 – **Ingresso dal QR con tutti i nomi «in uso»**: solo tasti grigi, nessuna frase. Scrivere «Il tuo nome è in uso? Chiedi al capo camerieri di toccare Libera».

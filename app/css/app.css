@@ -220,7 +220,8 @@ pre.rules{background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto;fo
 .xrow .sub{flex:1 1 110px;color:var(--muted);font-size:.92rem}
 .xrow .sub.low{color:var(--call);font-weight:700} .xrow .sub.out{color:var(--danger);font-weight:700}
 .xrow input{width:100px}
-.chead .cmore{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-self:flex-start}
+/* tasti Unisci / Separa / Condividi / Sposta: riga a sé sotto il nome, così il nome resta intero */
+.chead .wmore{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
 .pill.ok{background:var(--ready-bg);color:var(--ready)} .pill.no{background:var(--line);color:var(--muted)}
 input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 #p-persone .ver,#v-login .ver{text-align:center;margin-top:12px;font-size:.8rem}
@@ -344,7 +345,7 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .frow:last-child{border-bottom:0}
 .frow .sub{grid-column:1/-1}
 .ccard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.chead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.chead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
 .grp{display:flex;flex-wrap:wrap;gap:8px}
 .grp button{font:700 1rem var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
 .grp button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
