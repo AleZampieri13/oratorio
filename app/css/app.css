@@ -769,3 +769,10 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .u-jcenter{justify-content:center}
 .u-grow{flex:1}
 .u-wauto{width:auto}
+/* camerieri: le schede in più colonne quando c'è spazio, come il bar (.kq): 3 al computer, 2 al tablet, 1 al telefono */
+#p-camerieri .wcol{max-width:none}
+#p-camerieri .wcol>.panel{width:100%;max-width:640px}
+#w-tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
+#w-tables>.empty{grid-column:1/-1}
+/* i clienti finiti (righe compatte) cominciano su una riga nuova, tutti insieme in fondo */
+#w-tables>.ccard:not(.cmini)+.cmini{grid-column-start:1}

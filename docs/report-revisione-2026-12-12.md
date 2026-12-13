@@ -136,7 +136,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - Nota: nella serata simulata i tempi sono tutti «meno di 1 min» (finti), quindi la tabella dei tempi non si può giudicare qui.
 
 **Vista da computer e tablet**
-- P2 – Camerieri (master, capo camerieri) al computer: una colonna sola di 640 px al centro; 20 schede = 8.800 px. Il bar usa già 3 colonne: farlo anche qui.
+- P2 – Camerieri (master, capo camerieri) al computer: una colonna sola di 640 px al centro; 20 schede = 8.800 px. Il bar usa già 3 colonne: farlo anche qui. — fatto il 13/12
 - P3 – Al tablet l'intestazione con le schede è alta 173 px.
 
 **Notifiche push: non provate**
