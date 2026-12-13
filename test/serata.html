@@ -494,7 +494,7 @@ async function specialAfterCreate(o,S){
   else if(k>=8&&!S.lock&&o.waiter&&!o.asp&&!o.split&&!o.offer){S.lock=true;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);await sleep(STEP*2);await waiterAdd(o.waiter,o.n);await sleep(STEP*2);
     const btn=q(o.cassa,`#c-recent button[data-open="${o.n}"]`);
-    check(btn&&btn.textContent==="Rettifica",`Appena ${o.waiter.slice(2)} prende il n. ${o.n}, in cassa «Modifica» diventa «Rettifica»`,btn&&btn.textContent);
+    check(btn&&btn.textContent==="Correggi",`Appena ${o.waiter.slice(2)} prende il n. ${o.n}, in cassa «Modifica» diventa «Correggi»`,btn&&btn.textContent);
     // rettifica: nessuna portata ancora chiamata → si può togliere un coperto
     if(o.menu&&o.menu.Standard>1||o.pren){await type(o.cassa,"#c-opennum",String(o.n));await click(o.cassa,"#c-open");
       check(/l'ha preso/.test(txt(o.cassa,"#x-lockmsg"))&&!q(o.cassa,"#x-fix").hidden&&q(o.cassa,"#x-body").hidden,"La cassa vede chi l'ha preso e il pannello di rettifica (non la modifica)");

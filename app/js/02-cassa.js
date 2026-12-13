@@ -82,7 +82,7 @@ function partRow(p,k){const byI=S.smode==="piatti",L=byI?splitLines():[];
       ${k===0&&parsePrice($("c-off").value)>0?`<div class="sub">+ offerta in più ${money(parsePrice($("c-off").value))}</div>`:""}</div>`:"";
   return `<div class="part" data-pi="${k}"><div class="row"><span class="label">Parte ${k+1}</span>
     ${byI?`<b class="pamt">${money(p.i)}</b>`:`<input type="text" inputmode="decimal" class="pricein" data-pf="i" value="${eurIn(p.i)}" placeholder="0,00 €" aria-label="Importo della parte ${k+1}">`}
-    <span class="seg">${["contanti","pos","offerto"].map(m=>`<button type="button" data-pm="${m}" aria-pressed="${p.m===m}">${m==="pos"?"POS":m==="offerto"?"Paga un altro":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</span>
+    <span class="seg">${["contanti","pos","offerto"].map(m=>`<button type="button" data-pm="${m}" aria-pressed="${p.m===m}">${m==="pos"?"POS":m==="offerto"?"Pagato da altri":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</span>
     ${S.parts.length>1?`<button class="btn small" type="button" data-prm="${k}" aria-label="Togli la parte ${k+1}">✕</button>`:""}</div>
     ${p.m==="contanti"?`<div class="row"><span class="label">Ricevuto</span><input type="text" inputmode="decimal" class="pricein" data-pf="r" value="${eurIn(p.r)}" placeholder="0,00 €" aria-label="Ricevuto parte ${k+1}"><span class="resto" data-presto="${k}"></span></div>`:""}
     ${items}
@@ -138,13 +138,13 @@ function paintTotal(prefix,b,pay){
   S.barTot={v:toPay,txt:[nm?`${nm} menù`:"",ns?`${ns} ${ns===1?"piatto":"piatti"}`:""].filter(Boolean).join(" + ")};paintBar();
   /* a carrello vuoto «Crea ordine» resta secondario: verde solo quando c'è qualcosa da creare */
   $("c-create").classList.toggle("primary",!!(b.rr.length||b.ss.length||b.xx.length));
-  if(!S.aspConfirm)$("c-create").textContent=toPay<=0?"Crea ordine":offAll?"Crea ordine (paga un altro)":S.split?"Crea ordine (conto diviso)":`Incassa ${money(toPay)} e crea`;
+  if(!S.aspConfirm)$("c-create").textContent=toPay<=0?"Crea ordine":offAll?"Crea ordine (pagato da altri)":S.split?"Crea ordine (conto diviso)":`Incassa ${money(toPay)} e crea`;
 }
 /* Modifica: già pagato e differenza, con gli stessi conti di «Salva» (moved in x-save) */
 function editMoved(o,b,off){const nOff=r2(Math.min(o.offerto||0,b.due));return r2(b.due-nOff+off-(o.incassato||0)-(o.offerta||0))}
 function paintEditDiff(b,off,pay){
   const o=orderByNum(S.editOrder)||{},paid=r2((o.incassato||0)+(o.offerta||0)),diff=editMoved(o,b,off),el=$("x-total");
-  /* restituendo non c'è «Paga un altro»: si torna ai contanti */
+  /* restituendo non c'è «Pagato da altri»: si torna ai contanti */
   if(diff<0&&pay==="offerto")pay=S.xpay="contanti";
   const offd=diff>0&&pay==="offerto";
   const main=offd?`<div class="totline"><span class="label">Pagato da altri</span><b>${money(diff)}</b></div>`
@@ -158,7 +158,7 @@ function paintEditDiff(b,off,pay){
   $("x-pay").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pay===pay)));
   $("x-offby-row").hidden=!offd;paintCash("x",diff,pay);
   S.xBar=offd?{l:"Pagato da altri",v:diff,k:"in"}:diff>0?{l:paid>0?"Da incassare ancora":"Da incassare",v:diff,k:"in"}:diff<0?{l:"Da restituire",v:-diff,k:"give"}:{l:"Nessuna differenza"};paintBar();
-  $("x-save").textContent=offd?`Salva (paga un altro: ${money(diff)})`:diff>0?`Salva e incassa ${money(diff)}`:diff<0?`Salva e restituisci ${money(-diff)}`:"Salva modifiche";
+  $("x-save").textContent=offd?`Salva (pagato da altri: ${money(diff)})`:diff>0?`Salva e incassa ${money(diff)}`:diff<0?`Salva e restituisci ${money(-diff)}`:"Salva modifiche";
 }
 /* «Ricevuto» e resto, nel nuovo ordine (c) e nella differenza della Modifica (x) */
 function paintCash(p,toPay,pay){
@@ -179,8 +179,11 @@ function paintCash(p,toPay,pay){
 S.more={note:false,asp:false,off:false};
 function moreVal(k){return k==="note"?!!$("c-note").value.trim():k==="asp"?$("c-asp").checked:k==="off"?!!$("c-off").value.trim():false}
 function moreOpen(k){return k==="split"?!!S.split:!!S.more[k]||moreVal(k)}
+/* acceso = «✓ …» col bordo pieno; «+ Dividi conto» sparisce col conto diviso: si toglie solo con «Annulla divisione» (un comando solo) */
+function markOn(b,on){if(!b.dataset.lbl)b.dataset.lbl=b.textContent.replace(/^[+✓]\s*/,"");const t=(on?"✓ ":"+ ")+b.dataset.lbl;if(b.textContent!==t)b.textContent=t;
+  if(on)b.setAttribute("data-on","1");else b.removeAttribute("data-on")}
 function paintMore(){document.querySelectorAll("#c-form [data-more]").forEach(b=>{const k=b.dataset.more;b.setAttribute(k==="asp"?"aria-pressed":"aria-expanded",String(k==="asp"?moreVal(k):moreOpen(k)));
-    if(moreVal(k)||(k==="split"&&S.split))b.setAttribute("data-on","1");else b.removeAttribute("data-on")});
+    markOn(b,moreVal(k));if(k==="split")b.hidden=!!S.split});
   $("c-note").hidden=!moreOpen("note");$("c-asp-lbl").hidden=true}
 const MORE_FIELD={note:"c-note",asp:"c-asp",off:"c-off"};
 $("c-form").addEventListener("click",e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
@@ -209,7 +212,7 @@ const editBar=()=>S.editOrder!=null&&!S.editLocked&&!$("x-panel").hidden;
 function paintBar(){
   const bar=$("c-bar"),ed=editBar(),w=$("c-last-wrap"),d=!ed&&!w.hidden&&S.lastNum!=null&&S.barDone,t=S.barTot,x=S.xBar;let h="";
   if(ed){if(x)h=`<span class="cb-n"><small>Ordine</small>${esc(String(S.editOrder))}</span>`+(x.v!=null?`<span class="cb-v ${x.k}"><small>${esc(x.l)}</small>${money(x.v)}</span>`:`<span class="cb-t">${esc(x.l)}</span>`)+`<span class="cb-go">Salva</span>`}
-  else if(d)h=d.txt?`<span class="cb-t">${esc(d.txt)}</span>`:`<span class="cb-n"><small>Biglietto</small>${d.n}</span>`+(d.v!=null?`<span class="cb-v ${d.k}"><small>${esc(d.l)}</small>${money(d.v)}</span>`:d.l?`<span class="cb-t">${esc(d.l)}</span>`:"");
+  else if(d)h=d.txt?`<span class="cb-t">${esc(d.txt)}</span>`:`<span class="cb-n"><small>Ordine</small>${d.n}</span>`+(d.v!=null?`<span class="cb-v ${d.k}"><small>${esc(d.l)}</small>${money(d.v)}</span>`:d.l?`<span class="cb-t">${esc(d.l)}</span>`:"");
   else if(t&&t.txt)h=`<span class="cb-c">${esc(t.txt)}</span><span class="cb-tot">${money(t.v)}</span><span class="cb-go">Paga</span>`;
   bar.dataset.done=d?"1":"";bar.dataset.edit=ed?"1":"";
   if(bar.dataset.h!==h){bar.innerHTML=h;bar.dataset.h=h}
@@ -354,7 +357,7 @@ function renderSearch(){
   $("c-nome-lbl").textContent=P.length?"Nome del cliente o prenotazione *":"Nome del cliente *";
   $("c-nome").placeholder=P.length?"Scrivi per cercare la prenotazione":"";
   const par=P.filter(p=>p.stato==="parziale").length;
-  $("c-prencount").textContent=P.length?`${prenGestite(P)} gestite su ${P.length}${par?` · ${par} in parte`:""}`:"";
+  $("c-prencount").textContent=prenCountTxt(P,par);
   if(!q){box.hidden=true;return}
   const hits=P.filter(p=>norm(p.nome).includes(q)).slice(0,8);
   box.hidden=false;
@@ -405,7 +408,7 @@ function renderTicket0(){
   if(X&&X.n===o.numero){
     const M=X.main;S.barDone=M?{n:o.numero,...M}:{n:o.numero,l:"Modifiche salvate"};
     $("c-last").innerHTML=`<div class="stack" style="gap:8px"><div class="done-h"><b>Ordine ${o.numero}: modifiche salvate</b>${ok}</div>
-      <div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
+      <div class="done-top"><span class="done-n"><small>Ordine</small>${o.numero}</span>
       ${M?`<span class="done-resto ${M.k}"><small>${esc(M.l)}</small>${money(M.v)}</span>`:""}</div>
       ${X.txt?`<span class="sub">${esc(X.txt)}</span>`:""}
       <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta in più ${money(o.offerta)})`:""}</span></div>`;
@@ -437,7 +440,7 @@ $("c-last").addEventListener("click",async e=>{
 });
 $("c-last").addEventListener("click",async e=>{
   const b=e.target.closest("#c-undo");if(!b)return;const n=S.lastNum,o=orderByNum(n);
-  if(!canUndo(o)){$("c-msg").className="msg err";$("c-msg").textContent=`L'ordine ${n} è già partito: non si può più annullare.`;renderTicket();return}
+  if(!canUndo(o)){$("c-msg").className="msg err";$("c-msg").textContent=`L'ordine ${n} è già in cucina: non si può più annullare.`;renderTicket();return}
   if(!armed(b,"Sicuro? Tocca di nuovo"))return;
   if(!canUndo(orderByNum(n))){renderTicket();return}
   const back=r2((o.incassato||0)+(o.offerta||0));
@@ -447,11 +450,13 @@ $("c-last").addEventListener("click",async e=>{
 });
 /* stato delle portate a parole, raggruppate per stato (il pallino colorato resta solo come aiuto) */
 const ST_CORTO=[["pronta","Da portare"],["chiamata","In cucina"],["attesa","Da chiamare"],["servita","In tavola"]];
+/* l'asporto non va in tavola: si consegna al banco */
+const ST_ASP={pronta:"Pronto da consegnare",servita:"Consegnato"};
 function dots(o){const cc=orderCourses(o);if(!cc.length)return "";
-  const g=ST_CORTO.map(([st,l])=>[st,l,cc.filter(c=>(c.p.stato||"attesa")===st).map(c=>c.l)]).filter(x=>x[2].length);
+  const g=ST_CORTO.map(([st,l])=>[st,o.asporto&&ST_ASP[st]||l]).map(([st,l])=>[st,l,cc.filter(c=>(c.p.stato||"attesa")===st).map(c=>c.l)]).filter(x=>x[2].length);
   return `<div class="cstati">${g.map(([st,l,ns])=>`<span class="cst"><span class="dot ${st}" aria-hidden="true"></span><span><b>${l}:</b> ${ns.map(esc).join(", ")}</span></span>`).join("")}</div>`}
 function payTxt(o){const d=payDesc(o);return d?esc(d)+(o.offerta>0?` (offerta in più ${money(o.offerta)})`:""):""}
-function recentBtn(o){return isLocked(o)?`<button class="btn small" data-open="${o.numero}">Rettifica</button>`:`<button class="btn small" data-open="${o.numero}">Modifica</button>`}
+function recentBtn(o){return isLocked(o)?`<button class="btn small" data-open="${o.numero}">Correggi</button>`:`<button class="btn small" data-open="${o.numero}">Modifica</button>`}
 function recentRow(o,when){return `<div class="li plain rec"><span class="n">${o.numero}</span>
     <span class="rname">${o.nome?`<b>${esc(o.nome)}</b>`:""}</span><span class="recact">${recentBtn(o)}</span>
     <div class="rbody"><div class="chips">${o.asporto?'<span class="pill asp">Asporto</span>':""}${righeChips(righe(o))}${singChips(singoli(o))}${cambiChips(cambi(o))}</div>${dots(o)}${payTxt(o)?`<div class="sub">${payTxt(o)}</div>`:""}${when&&o.creato?`<div class="sub">alle ${fmtTime(o.creato)}${o.creatoDa?" · "+esc(o.creatoDa):""}</div>`:""}</div></div>`}
@@ -506,15 +511,15 @@ async function createOrder(){
   if(!b.rr.length&&!b.ss.length&&!b.xx.length){msg.textContent="Aggiungi almeno un menù o un piatto.";return}
   if(!$("c-nome").value.trim()){msg.textContent="";fieldErr($("c-nome"),"Scrivi il nome del cliente.");return}
   let n=parseInt($("c-num").value,10);
-  if(!(n>0)){msg.textContent="";fieldErr($("c-num"),"Scrivi un numero di biglietto valido.");return}
+  if(!(n>0)){msg.textContent="";fieldErr($("c-num"),"Scrivi un numero d'ordine valido.");return}
   const off=!S.split&&S.pay==="offerto"?0:parsePrice($("c-off").value),toPay=r2(b.due+off),plan=payPlan(b,off),ric=plan.ricevuto||0;
   if(plan.err){const f=plan.sel&&document.querySelector(plan.sel);if(f){msg.textContent="";fieldErr(f,plan.err)}else msg.textContent=plan.err;return}
   const cc=clampCambi(S.cambi,S.qty),probs=stockProblems(b.rr,b.ss,b.xx,cc),key=JSON.stringify([S.qty,S.sqty,cc,probs.map(x=>x.p.id)]);
   if(probs.length){
     if(!isBoss()){msg.textContent=stockBlockMsg(probs);return}
-    if(S.stockWarn!==key){S.stockWarn=key;S.askT=Date.now();msg.textContent=stockTxt(probs)+". Sei master: premi di nuovo «Crea ordine» per venderle lo stesso.";return}}
+    if(S.stockWarn!==key){S.stockWarn=key;S.askT=Date.now();msg.className="msg warn";msg.textContent=stockTxt(probs)+". Sei master: premi di nuovo «Crea ordine» per venderle lo stesso.";return}}
   const direct=$("c-asp").checked&&S.aspMode==="subito",ckey=JSON.stringify([S.qty,S.sqty,cc,n]);
-  if(direct&&S.aspConfirm!==ckey){S.aspConfirm=ckey;S.askT=Date.now();msg.className="msg err";
+  if(direct&&S.aspConfirm!==ckey){S.aspConfirm=ckey;S.askT=Date.now();msg.className="msg warn";
     const what=[...b.rr.map(r=>`${r.qta} ${r.nome}`),...b.ss.map(s=>`${s.qta} ${s.nome}`)].join(", ")+(cc.length?` (cambi: ${cambiTxt(cc)})`:"");
     msg.textContent=`Asporto diretto: ${what} vanno subito in cucina e al bar e l'ordine non si potrà più cambiare. Controlla e premi «Conferma e manda in cucina».`;
     $("c-create").textContent="Conferma e manda in cucina";return}
@@ -579,10 +584,10 @@ function openEdit(n){
   if(locked)$("x-panel").append($("x-msg"));else $("x-foot").prepend($("x-msg"));$("x-panel").append($("x-del-row"),$("x-confirm-row"));
   m.textContent="";S.editLocked=locked;$("x-body").hidden=locked;$("x-lockmsg").hidden=!locked;$("x-fix").hidden=!locked;
   if(locked){const w=o.cameriereId?nameOf(o.cameriereId,o.cameriere):"";
-    $("x-lockmsg").textContent=`Ordine già partito${w?` (l'ha preso ${w})`:""}: non si modifica più, ma puoi togliere quello che non è ancora stato chiamato e restituire i soldi.${boss?" Sei master: puoi anche eliminarlo del tutto (cucina e cameriere vedranno sparire le schede).":""}`;
+    $("x-lockmsg").textContent=`${w?`Il cameriere ${w} ha già preso l'ordine`:"L'ordine è già in cucina o al bar"}: non si può più cambiare, ma puoi togliere i piatti che la cucina non ha ancora avuto e restituire i soldi.${boss?" Sei master: puoi anche eliminarlo del tutto (cucina e cameriere vedranno sparire le schede).":""}`;
     S.fix={rm:{},q:{},sq:{},xq:{},amt:null,sig:""}}
   S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo==="pos"?"pos":"contanti";$("x-ric").value="";$("x-offby").value=o.offertoDa||"";
-  $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";S.xOffOpen=!!o.offerta;paintXOff();$("x-title").textContent=(locked?"Stai rettificando l'ordine ":"Stai modificando l'ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
+  $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";S.xOffOpen=!!o.offerta;paintXOff();$("x-title").textContent=(locked?"Stai correggendo l'ordine ":"Stai modificando l'ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
   $("x-msg").textContent="";$("x-del-row").hidden=locked&&!boss;$("x-confirm-row").hidden=true;$("c-form").hidden=true;$("x-panel").hidden=false;$("c-last-wrap").hidden=true;
   S.xBar=null;askLeave(false);renderEditSteppers();if(locked)renderFix(true);S.xSig0=editSig();paintBar();
   /* aperto dalla lista sotto: il pannello finisce sopra lo schermo; si scorre solo se il titolo non si vede (sotto la testata fissa) */
@@ -625,9 +630,9 @@ function renderFix(force){
   const c=fixCalc(o),pend=orderCourses(o).filter(x=>(x.p.stato||"attesa")==="attesa"),copCh=S.xCop!==copOf(o);
   if(F.amt==null)$("x-fix").dataset.sugg=c.refund;
   const amt=F.amt!=null?F.amt:c.refund;
-  box.innerHTML=`<span class="label">Piatti non ancora chiamati</span>
-    ${pend.length?`<div class="chips">${pend.map(x=>`<button class="tog" data-fixrm="${esc(x.k)}" aria-pressed="${!F.rm[x.k]}">${esc(x.l)}</button>`).join("")}</div><p class="hint">Tocca un piatto per toglierlo dall'ordine (es. dolce finito, non lo vogliono).</p>`:'<div class="sub">Tutti i piatti sono già stati chiamati.</div>'}
-    ${c.noneCalled&&(righe(o).length||singoli(o).length)?`<span class="label">Menù e piatti da soli (nessun piatto ancora chiamato)</span>${fixStep(righe(o),F.q,"data-fq",r=>r.id)}${fixStep(singoli(o).map(s=>({...s,nome:s.nome+" singolo"})),F.sq,"data-fsq",s=>s.pid+"|"+s.k)}`:""}
+  box.innerHTML=`<span class="label">Piatti che la cucina non ha ancora</span>
+    ${pend.length?`<div class="list">${pend.map(x=>{const off=!!F.rm[x.k];return `<div class="li plain fixrow${off?" off":""}"><span>${off?`<s>${esc(x.l)}</s> <span class="label">tolto</span>`:esc(x.l)}</span><button type="button" class="btn small" data-fixrm="${esc(x.k)}" aria-label="${off?"Rimetti":"Togli"} ${esc(x.l)}">${off?"Rimetti":"Togli"}</button></div>`}).join("")}</div><p class="hint">«Togli» un piatto che non vogliono più o che è finito.</p>`:'<div class="sub">La cucina ha già tutti i piatti.</div>'}
+    ${c.noneCalled&&(righe(o).length||singoli(o).length)?`<span class="label">Menù e piatti da soli (la cucina non ha ancora niente)</span>${fixStep(righe(o),F.q,"data-fq",r=>r.id)}${fixStep(singoli(o).map(s=>({...s,nome:s.nome+" singolo"})),F.sq,"data-fsq",s=>s.pid+"|"+s.k)}`:""}
     ${extras(o).length?`<span class="label">Bevande ed extra</span>${fixStep(extras(o),F.xq,"data-fxq",x=>x.id)}`:""}
     ${fixCopRow()}
     <div class="sub">${c.desc.length?esc(c.desc.join(" · ")):copCh?esc(`Coperti ${copOf(o)} → ${S.xCop}`):"Scegli cosa togliere."}</div>
@@ -653,9 +658,9 @@ $("x-fix").addEventListener("change",e=>{if(e.target.id==="x-fixamt"&&S.fix)rend
 async function saveFix(){
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg"),F=S.fix;if(!o||!F)return;m.className="msg err";
   const c=fixCalc(o),late=orderCourses(o).filter(x=>F.rm[x.k]&&(x.p.stato||"attesa")!=="attesa");
-  if(late.length){m.textContent=`${late.map(x=>x.l).join(", ")}: è appena stato chiamato, non si può più togliere.`;F.rm={};renderFix(true);return}
+  if(late.length){m.textContent=`${late.map(x=>x.l).join(", ")}: è appena stato chiesto alla cucina, non si può più togliere.`;F.rm={};renderFix(true);return}
   const reduced=Object.keys(F.q).some(k=>F.q[k]<(righe(o).find(r=>r.id===k)||{}).qta)||Object.keys(F.sq).length&&singoli(o).some(s=>F.sq[s.pid+"|"+s.k]!=null&&F.sq[s.pid+"|"+s.k]<s.qta);
-  if(reduced&&!c.noneCalled){m.textContent="Nel frattempo è stato chiamato un piatto: i coperti non si possono più togliere.";F.q={};F.sq={};renderFix(true);return}
+  if(reduced&&!c.noneCalled){m.textContent="Nel frattempo un piatto è stato chiesto alla cucina: i menù non si possono più togliere.";F.q={};F.sq={};renderFix(true);return}
   if(!c.rr.length&&!c.ss.length&&!c.xx.length){m.textContent="Così non resta niente: per togliere tutto serve «Elimina ordine» (solo il master).";return}
   const cop0=copOf(o),copTxt=S.xCop!==cop0?`Coperti ${cop0} → ${S.xCop}`:"";
   /* cambiano solo i coperti: niente storno, si salva solo il numero */
@@ -676,7 +681,7 @@ async function saveFix(){
   if(o.pagamenti&&amt>0)upd["pagamenti/"+sid]={i:-amt,m:rm,t:Date.now()};
   /* se si tolgono piatti a un pasto offerto, cala anche la parte offerta */
   if(o.offerto>0){const nOff=r2(Math.min(o.offerto,Math.max(0,upd.importo-((o.incassato||0)-amt))));if(nOff<o.offerto){upd.offerto=nOff;upd["pagamenti/"+sid+"o"]={i:r2(nOff-o.offerto),m:"offerto",t:Date.now()}}}
-  try{await R("ordini/"+n).update(upd);m.className="msg ok";m.textContent="Rettifica salvata."+(amt>0?` Restituisci ${money(amt)} (${PAY_LBL[rm]}).`:"");
+  try{await R("ordini/"+n).update(upd);m.className="msg ok";m.textContent="Correzione salvata."+(amt>0?` Restituisci ${money(amt)} (${PAY_LBL[rm]}).`:"");
     logChange(`Ordine ${n}${o.nome?" ("+o.nome+")":""} rettificato: ${c.desc.join(", ")}${copTxt?" · "+copTxt:""}${amt>0?` · restituiti ${money(amt)}`:""}`);
     S.fix={rm:{},q:{},sq:{},xq:{},amt:null,sig:"",m:F.m};renderFix(true)}
   catch(e){m.textContent=errText(e)}
@@ -710,7 +715,7 @@ $("x-lines").addEventListener("click",e=>{const b=e.target.closest("button[data-
 $("x-pay").addEventListener("click",e=>{const b=e.target.closest("button[data-pay]");if(!b)return;S.xpay=b.dataset.pay;renderEditSteppers()});
 $("x-off").addEventListener("input",()=>{S.xOffOpen=true;paintXOff();renderEditSteppers()});
 /* «+ Offerta» come nel nuovo ordine: apre il campo; col campo pieno non si chiude, si va sul campo */
-function paintXOff(){const v=!!$("x-off").value.trim(),open=!!S.xOffOpen||v,b=$("x-off-more");$("x-off-row").hidden=!open;b.setAttribute("aria-expanded",String(open));if(v)b.setAttribute("data-on","1");else b.removeAttribute("data-on")}
+function paintXOff(){const v=!!$("x-off").value.trim(),open=!!S.xOffOpen||v,b=$("x-off-more");$("x-off-row").hidden=!open;b.setAttribute("aria-expanded",String(open));markOn(b,v)}
 $("x-off-more").addEventListener("click",()=>{if($("x-off").value.trim())return;S.xOffOpen=!S.xOffOpen;paintXOff()});
 $("x-ric").addEventListener("input",()=>{$("x-ric").classList.remove("bad");if(/ti ha dato|hai ricevuto/.test($("x-msg").textContent))$("x-msg").textContent="";renderEditSteppers()});
 $("x-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("x-save").click()}});

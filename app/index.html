@@ -122,7 +122,7 @@
     <div class="donebox" id="c-last-wrap" hidden><div id="c-last" role="status"></div></div>
     <div class="cgrid" id="c-form">
       <div class="panel" id="c-left">
-        <div class="cbig"><label class="label" for="c-num">Biglietto</label><input type="number" id="c-num" inputmode="numeric" min="1" class="ticketnum"><span class="label" id="c-prencount"></span></div>
+        <div class="cbig"><label class="label" for="c-num">Numero ordine</label><input type="number" id="c-num" inputmode="numeric" min="1" class="ticketnum"><span class="sub" id="c-prencount"></span></div>
         <div class="sel" id="c-sel" hidden><span id="c-sel-t"></span><button class="btn small" id="c-sel-x">Togli</button></div>
         <label class="label" for="c-nome" id="c-nome-lbl">Nome del cliente *</label>
         <input type="text" id="c-nome" autocomplete="off" required>
@@ -147,7 +147,7 @@
         <div class="paybox" id="c-paybox" hidden>
           <div class="totline" id="c-total"></div>
           <div class="stack" id="c-one">
-          <div class="payrow" id="c-pay-row"><span class="seg big" id="c-pay"><button data-pay="contanti">Contanti</button><button data-pay="pos">POS</button><button data-pay="offerto">Paga un altro</button></span></div>
+          <div class="payrow" id="c-pay-row"><span class="seg big" id="c-pay"><button data-pay="contanti">Contanti</button><button data-pay="pos">POS</button><button data-pay="offerto">Pagato da altri</button></span></div>
           <div class="payrow" id="c-offby-row" hidden><label class="label" for="c-offby">Chi paga</label><input type="text" id="c-offby" placeholder="Es. Parrocchia – don Paolo"></div>
           <div class="payrow cash" id="c-cash"><label class="label" for="c-ric">Ricevuto</label>
             <input type="text" id="c-ric" inputmode="decimal" class="pricein" placeholder="0,00 €">
@@ -181,13 +181,13 @@
               <div id="x-steppers"></div>
               <div class="stack" id="x-sing-box" hidden><div class="csec">Piatti da soli</div><div id="x-sing"></div></div>
               <div class="cmrow"><div class="stepper coprow" id="x-coprow"><label class="name" for="x-cop">Coperti</label><span class="ctl"><button type="button" data-xcop="-1" aria-label="Un coperto in meno">−</button><input type="text" id="x-cop" class="copin" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button type="button" data-xcop="1" aria-label="Un coperto in più">+</button></span></div></div>
-              <div class="stack"><label class="label" for="x-nome">Nominativo</label><input type="text" id="x-nome"></div>
+              <div class="stack"><label class="label" for="x-nome">Nome del cliente</label><input type="text" id="x-nome"></div>
               <div class="stack"><label class="label" for="x-note">Note per la cucina</label><textarea id="x-note"></textarea></div>
             </div>
             <div class="panel creceipt" id="x-right">
               <div id="x-lines"></div>
               <div class="totline" id="x-total" hidden></div>
-              <div class="payrow" id="x-pay-row" hidden><span class="label">Pagamento</span><span class="seg big" id="x-pay"><button data-pay="contanti">Contanti</button><button data-pay="pos">POS</button><button data-pay="offerto">Paga un altro</button></span></div>
+              <div class="payrow" id="x-pay-row" hidden><span class="label">Pagamento</span><span class="seg big" id="x-pay"><button data-pay="contanti">Contanti</button><button data-pay="pos">POS</button><button data-pay="offerto">Pagato da altri</button></span></div>
               <div class="payrow" id="x-offby-row" hidden><label class="label" for="x-offby">Chi paga</label><input type="text" id="x-offby" placeholder="Es. Parrocchia – don Paolo"></div>
               <div class="payrow cash" id="x-cash" hidden><label class="label" for="x-ric">Ricevuto</label>
                 <input type="text" id="x-ric" inputmode="decimal" class="pricein" placeholder="0,00 €">

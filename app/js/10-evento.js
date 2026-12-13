@@ -2,7 +2,7 @@
 /* ---------- EVENTO: prenotazioni e import ---------- */
 function renderPrenList(){
   const P=prensArr(),par=P.filter(p=>p.stato==="parziale").length;
-  $("e-prencount").textContent=P.length?`${prenGestite(P)} gestite su ${P.length}${par?` · ${par} in parte`:""}`:"";
+  $("e-prencount").textContent=prenCountTxt(P,par);
   const q=norm($("e-psearch").value);$("e-psearch").hidden=!P.length;
   const list=P.filter(p=>!q||norm(p.nome).includes(q)).sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).slice(0,60);
   $("e-plist").innerHTML=P.length?(list.map(p=>`<div class="li plain two"><span><b>${esc(p.nome)}</b>
@@ -68,6 +68,8 @@ function prenMancaTxt(p){const c=cop(prenLeft(p).rr);return c?(c===1?"manca 1 co
 function prenQuanti(p){const tot=cop(righe(p));return {arr:tot-cop(prenLeft(p).rr),tot}}
 /* gestite = arrivate + chiuse */
 function prenGestite(P){return P.filter(p=>p.stato==="arrivata"||p.stato==="chiusa").length}
+/* «Prenotazioni: 11 arrivate su 16, 5 solo in parte» (chiuse contano come arrivate) */
+function prenCountTxt(P,par){return P.length?`Prenotazioni: ${prenGestite(P)} arrivate su ${P.length}${par?`, ${par} solo in parte`:""}`:""}
 function prenPill(p){if(p.stato==="chiusa"){const q=prenQuanti(p);return `<span class="pill ready">Chiusa · n. ${esc(prenNums(p).join(", ")||p.ordine)} · ${q.arr} su ${q.tot}</span>`}
   if(p.stato==="arrivata")return `<span class="pill ready">Arrivati · n. ${esc(prenNums(p).join(", ")||p.ordine)}</span>`;
   if(p.stato==="parziale")return `<span class="pill call">Arrivati in parte · n. ${esc(prenNums(p).join(", "))} · ${prenRestTxt(p)}</span>`;return ""}

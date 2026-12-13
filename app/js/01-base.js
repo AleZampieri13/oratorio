@@ -410,7 +410,7 @@ function stockLeft(pid){const lim=S.scorte[pid];return (lim==null||lim==="")?nul
 function leftTxt(l){return l<=0?"esaurito":l===1?"resta 1":"restano "+l}
 function isLocked(o){return !!o&&(!!o.cameriereId||orderCourses(o).some(c=>(c.p.stato||"attesa")!=="attesa"))}
 const LOCK_MSG=n=>{const o=orderByNum(n),w=o&&o.cameriereId?nameOf(o.cameriereId,o.cameriere):"";
-  return `L'ordine ${n} è già partito${w?` (l'ha preso ${w})`:" (è già in cucina o al bar)"}: non si può più modificare. Per aggiungere qualcosa crea un nuovo ordine. Solo il master può annullarlo.`};
+  return `L'ordine ${n} ${w?`l'ha già preso il cameriere ${w}`:"è già in cucina o al bar"}: non si può più modificare. Per aggiungere qualcosa crea un nuovo ordine. Solo il master può annullarlo.`};
 function orderDesc(rr,ss,xx,cc){return ([...(rr||[]).map(r=>`${r.qta} ${r.nome}`),...(ss||[]).map(s=>`${s.qta} ${s.nome}`),...(xx||[]).map(x=>`${x.qta} ${x.nome}`)].join(", ")||"vuoto")+((cc||[]).length?` (cambi: ${cambiTxt(cc)})`:"")}
 async function burnOrder(n,o,back,how){
   await R("annullati/"+n).set({n,t:Date.now(),da:myName(),daId:S.me?S.me.id:"",nome:o.nome||"",restituiti:back,partito:isLocked(o)});
