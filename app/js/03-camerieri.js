@@ -261,13 +261,17 @@ function unibili(o){const ns=unitiOf(o).map(x=>x.numero);
 async function joinOrders(n,m){const a=orderByNum(n),b=orderByNum(m);if(!a||!b)return;
   const A=unitiOf(a),B=unitiOf(b),gid=A.length>1?a.unito:B.length>1?b.unito:Math.min(n,m),all=[...A,...B].sort((x,y)=>x.numero-y.numero);
   const prev=new Map(all.map(o=>[o.numero,o.unito||null]));
-  try{await Promise.all(all.map(o=>R("ordini/"+o.numero).update({unito:gid,...claimUpd(o)})));S.pick=null;
-    toast(`Uniti: n. ${gNums(all)} · una scheda sola`,{ms:6000,action:{label:"Annulla",fn:()=>prev.forEach((u,x)=>{if(orderByNum(x))R("ordini/"+x).update({unito:u}).catch(()=>{})})}});
+  /* una scrittura sola per tutti gli ordini: o si uniscono tutti o nessuno */
+  const upd={};all.forEach(o=>Object.entries({unito:gid,...claimUpd(o)}).forEach(([k,v])=>{upd[o.numero+"/"+k]=v}));
+  try{await R("ordini").update(upd);S.pick=null;
+    toast(`Uniti: n. ${gNums(all)} · una scheda sola`,{ms:6000,action:{label:"Annulla",fn:()=>{const u={};prev.forEach((g,x)=>{if(orderByNum(x))u[x+"/unito"]=g});if(Object.keys(u).length)R("ordini").update(u).catch(()=>{})}}});
     setTimeout(()=>flashCard(n),100)}
   catch(e){$("w-msg").textContent=errText(e)}renderWaiterLists()}
 async function splitOrders(n){const o=orderByNum(n),G=unitiOf(o);if(G.length<2)return;const gid=o.unito;
-  try{await Promise.all(G.map(x=>R("ordini/"+x.numero).update({unito:null})));
-    toast(`Separati: n. ${gNums(G)}`,{ms:6000,action:{label:"Annulla",fn:()=>G.forEach(x=>{if(orderByNum(x.numero))R("ordini/"+x.numero).update({unito:gid}).catch(()=>{})})}})}
+  /* una scrittura sola: o si separano tutti o nessuno */
+  const ups=g=>{const u={};G.forEach(x=>{if(orderByNum(x.numero))u[x.numero+"/unito"]=g});return u};
+  try{await R("ordini").update(ups(null));
+    toast(`Separati: n. ${gNums(G)}`,{ms:6000,action:{label:"Annulla",fn:()=>{const u=ups(gid);if(Object.keys(u).length)R("ordini").update(u).catch(()=>{})}}})}
   catch(e){$("w-msg").textContent=errText(e)}}
 function custCard(G){
   const o=G[0],multi=G.length>1,own=ownerId(o),sh=sharedIds(o);

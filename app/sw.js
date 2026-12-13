@@ -40,7 +40,8 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => {
       try {
         const r = await Promise.race([fetch(req), timeout(4000)]);
-        const c = await caches.open(CACHE); c.put("index.html", r.clone());
+        /* si salva solo una pagina buona: una pagina di errore (404, 500…) non deve prendere il posto di quella salvata */
+        if (r.ok && r.type === "basic") { const c = await caches.open(CACHE); c.put("index.html", r.clone()); }
         return r;
       } catch (err) {
         return (await caches.match("index.html")) || (await caches.match("./")) || Response.error();

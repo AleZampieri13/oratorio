@@ -172,6 +172,11 @@ check("cassa: cambia l'importo", cassa.patch("ev/ordini/1", {"importo": 12, "inc
 check("cassa: importo non numerico rifiutato", cassa.put("ev/ordini/1/importo", "dodici"), "no")
 check("cassa: crea un ordine", cassa.put("ev/ordini/2", {"numero": 2, "importo": 5, "incassato": 5}), "ok")
 check("master: cambia i pagamenti", master.put("ev/ordini/2/pagamenti", [{"i": 5, "m": "pos"}]), "ok")
+check("cameriere: unisce due ordini in una scrittura", w.patch("ev/ordini", {"1/unito": "g1", "2/unito": "g1"}), "ok")
+check("cameriere: una scrittura con dentro un importo è rifiutata tutta", w.patch("ev/ordini", {"1/unito": "g2", "2/importo": 0}), "no")
+check("...e l'unione di prima resta com'era", req("GET", "ev/ordini/1/unito", admin=True)[1], "g1")
+check("cassa: riscrive l'ordine intero (Salva in Modifica)", cassa.put("ev/ordini/2", {"numero": 2, "importo": 7, "incassato": 7, "unito": "g1"}), "ok")
+check("cameriere: NON riscrive l'ordine intero", w.put("ev/ordini/2", {"numero": 2, "importo": 7, "incassato": 7, "unito": None}), "no")
 check("registro: il cameriere aggiunge una riga", w.put("ev/log/l2", {"id": "l2", "t": 2, "chi": "w1", "cosa": "x"}), "ok")
 check("registro: il cameriere NON cambia una riga", w.put("ev/log/l1/cosa", "cambiata"), "no")
 check("registro: il cameriere NON cancella una riga", w.rm("ev/log/l1"), "no")
@@ -180,6 +185,12 @@ check("registro: il master lo svuota", master.rm("ev/log"), "ok")
 
 print("S7 · «Nuovo evento» azzera i codici dei camerieri")
 check("capo: NON cancella tutti i gettoni", capo.rm("gettoni"), "no")
+NUOVO_EVENTO = {"gettoni": None, "ev/ordini": None, "ev/annullati": None, "ev/prenotazioni": None, "ev/offerte": None, "ev/log": None,
+                  "ev/config/scorte": None, "ev/config/scorteBar": None, "ev/config/utenti/w1/entrato": None, "ev/config/utenti/w1/token": None,
+                  "ev/config/cassa/postazioni/c1/contato": None}
+check("capo: NON fa «Nuovo evento»", capo.patch("", NUOVO_EVENTO), "no")
+check("...e non cancella niente", req("GET", "ev/ordini/1", admin=True)[1] is not None, True)
+check("master: «Nuovo evento» in una scrittura sola", master.patch("", NUOVO_EVENTO), "ok")
 check("master: cancella tutti i gettoni", master.rm("gettoni"), "ok")
 check("master: toglie «entrato» a tutti", master.patch("ev/config/utenti", {"w1/entrato": None}), "ok")
 check("il cameriere della serata prima non entra più", w.get("ev/ordini"), "no")

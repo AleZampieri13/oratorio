@@ -613,13 +613,13 @@ function openEdit(n){
   S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo==="pos"?"pos":"contanti";$("x-ric").value="";$("x-offby").value=o.offertoDa||"";
   $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";S.xOffOpen=!!o.offerta;paintXOff();$("x-title").textContent=(locked?"Stai correggendo l'ordine ":"Stai modificando l'ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
   $("x-msg").textContent="";$("x-del-row").hidden=locked&&!boss;$("x-confirm-row").hidden=true;$("c-form").hidden=true;$("x-panel").hidden=false;$("c-last-wrap").hidden=true;
-  S.xBar=null;askLeave(false);renderEditSteppers();if(locked)renderFix(true);S.xSig0=editSig();paintBar();
+  S.xBar=null;askLeave(false);renderEditSteppers();if(locked)renderFix(true);S.xSig0=editSig();S.xBase=orderSig(o);paintBar();
   /* aperto dalla lista sotto: il pannello finisce sopra lo schermo; si scorre solo se il titolo non si vede (sotto la testata fissa) */
   const hd=document.querySelector("header.top"),hb=hd?hd.getBoundingClientRect().bottom:0,r=$("x-title").getBoundingClientRect();
   if(r.top<hb||r.bottom>innerHeight)scrollBy({top:$("x-panel").getBoundingClientRect().top-hb-8,behavior:"smooth"});
 }
 /* la modifica prende il posto del nuovo ordine, che torna com'era: quantità, campi e pagamento non si toccano */
-function closeEdit(){askLeave(false);S.xSig0=null;S.editOrder=null;S.fix=null;S.cf=null;S.xBar=null;$("x-panel").hidden=true;$("c-form").hidden=false;
+function closeEdit(){askLeave(false);S.xSig0=null;S.xBase=null;S.editOrder=null;S.fix=null;S.cf=null;S.xBar=null;$("x-panel").hidden=true;$("c-form").hidden=false;
   $("c-lines").innerHTML=receiptHtml("c",S.qty,S.sqty,S.cambi);paintBar()}
 
 /* ---------- rettifica di un ordine già partito ---------- */
@@ -744,6 +744,14 @@ function askLeave(on){$("x-leave").hidden=!on;$("x-close").hidden=on;if(on)$("x-
 $("x-close").addEventListener("click",()=>{if(S.xSig0!=null&&editSig()!==S.xSig0)askLeave(true);else closeEdit()});
 $("x-leave-no").addEventListener("click",()=>askLeave(false));
 $("x-leave-yes").addEventListener("click",closeEdit);
+/* firma dell'ordine per confrontarlo con quello nel database (chiavi in ordine, senza «id» che aggiunge l'app) */
+function orderSig(o){const{id,...x}=o||{};return JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,y)=>(a[y]=v[y],a),{}):v)}
+/* applica a una copia dell'ordine le stesse scritture di update(): «a/b» scende nei figli, null toglie */
+function applyUpd(cur,upd){const o=JSON.parse(JSON.stringify(cur));
+  Object.entries(upd).forEach(([p,v])=>{const ks=p.split("/"),last=ks.pop();let d=o;
+    for(const k of ks){if(d[k]==null||typeof d[k]!=="object")d[k]={};d=d[k]}
+    if(v==null)delete d[last];else d[last]=JSON.parse(JSON.stringify(v))});
+  return o}
 $("x-save").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg");clearFieldErr();if(!o){closeEdit();return}
   if(isLocked(o)){m.className="msg err";m.textContent=LOCK_MSG(n);return}
@@ -782,7 +790,16 @@ $("x-save").addEventListener("click",async()=>{
     const sp=stockProblemsDelta(fresh,b.rr,b.ss,b.xx,cc),skey=JSON.stringify([S.eqty,S.esqty,cc]);
     if(sp.length){m.className="msg err";if(!isBoss()){m.textContent=stockBlockMsg(sp);return}
       if(S.editStockWarn!==skey){S.editStockWarn=skey;m.textContent=stockTxt(sp)+". Sei master: premi di nuovo «Salva» per farlo lo stesso.";return}}
-    await R("ordini/"+n).update(upd);
+    /* transazione: l'ordine si salva solo se nel database è ancora com'era quando hai aperto la Modifica.
+       Se nel frattempo un cameriere l'ha preso o ha chiamato un piatto (o un'altra cassa l'ha cambiato) non si salva niente */
+    let why="";
+    const tr=await R("ordini/"+n).transaction(cur=>{
+      if(cur==null){why="gone";return}
+      if(isLocked(cur)){why=(cur.cameriereId&&nameOf(cur.cameriereId,cur.cameriere))||"lock";return}
+      if(orderSig(cur)!==(S.xBase||orderSig(o))){why="changed";return}
+      return applyUpd(cur,upd)});
+    if(!tr.committed){m.className="msg err";
+      m.textContent=why==="gone"?"L'ordine non esiste più.":why==="lock"?LOCK_MSG(n):why!=="changed"?`L'ordine ${n} l'ha appena preso il cameriere ${why}: non ho salvato niente. Per aggiungere qualcosa crea un nuovo ordine.`:"L'ordine è stato appena cambiato da un altro telefono: non ho salvato niente. Chiudi, riapri l'ordine e rifai la modifica.";return}
     const money2=addOff?`Altri ${money(diff)} offerti da ${chi}.`:diff>0?`Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?`Restituisci ${money(-diff)}.`:"Nessuna differenza da incassare.";
     /* in grande solo quello che c'è da fare adesso: il resto (verde), l'incasso o quanto restituire (rosso); il resto va sotto, piccolo */
     const rest=diff>0&&ric>diff,main=addOff?null:rest?{l:"Dai resto",v:r2(ric-diff),k:"give"}:diff>0?{l:`Incassa (${PAY_LBL[xp]})`,v:diff,k:"in"}:diff<0?{l:"Restituisci",v:-diff,k:"give"}:null;
