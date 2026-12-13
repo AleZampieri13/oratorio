@@ -1,7 +1,7 @@
 # Worker «avvisi» (notifiche ai camerieri con l'app chiusa)
 
 Piccolo programma che gira gratis su Cloudflare (account dell'oratorio, sottodominio `oratoriopare.workers.dev`).
-Il telefono che segna «Pronto» (o annulla) gli manda le iscrizioni dei camerieri e il testo; lui controlla che sia un telefono dell'app e spedisce le notifiche. **Non tocca il database.**
+Il telefono che segna «Pronto» (o annulla) gli manda le iscrizioni dei camerieri e il testo; lui controlla che sia un telefono dell'app **con una sessione aperta** (chi ha messo il PIN o il gettone: `sessioni/<id>` nel database) e spedisce le notifiche **solo ai servizi push veri** (Google `fcm.googleapis.com`, Mozilla `*.push.services.mozilla.com`, Apple `web.push.apple.com`, Microsoft `*.notify.windows.com`); gli altri indirizzi li scarta. **Del database legge solo quella sessione, non scrive niente.** L'indirizzo del database è `DATABASE` in `wrangler.toml`.
 
 Indirizzo dopo la pubblicazione: `https://avvisi.oratoriopare.workers.dev` (va in `app/js/config.js`, `PUSH_WORKER`).
 
