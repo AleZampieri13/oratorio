@@ -564,6 +564,13 @@ async function emuRuleChecks(){
     ["La cassa non scrive un PIN",await tryWrite(c,"pin/"+U("Don Paolo").id,"abc"),"no"],
     ["Un telefono non si finge master con un PIN sbagliato",await tryWrite(w,"sessioni/"+W(w).firebase.auth().currentUser.uid,{u:U("Don Paolo").id,h:"sbagliato"}),"no"],
     ["Il capo camerieri non diventa master",await tryWrite("capo","ev/config/utenti/"+U("Capo camerieri").id+"/ruolo","master"),"no"],
+    ["Un cameriere non cambia l'importo di un ordine",await tryWrite(w,"ev/ordini/1/importo",0),"no"],
+    ["Un cameriere non segna un ordine come pagato",await tryWrite(w,"ev/ordini/1/incassato",0),"no"],
+    ["La cucina non cambia i pagamenti",await tryWrite("primo","ev/ordini/1/pagamenti",null,"remove"),"no"],
+    ["Un cameriere non legge il codice d'iscrizione",await tryRead(w,"ev/config/iscrizione"),"no"],
+    ["Nessuno legge i codici dei camerieri (nemmeno il master)",await tryRead("master","gettoni"),"no"],
+    ["Un cameriere non si prende il codice di un collega",await tryWrite(w,"gettoni/"+U(CAM[1].nome).id,"ABCDEFGHJKLMNPQR"),"no"],
+    ["Il capo legge il codice d'iscrizione (per il QR)",await tryRead("capo","ev/config/iscrizione"),"ok"],
     ["La cassa aggiunge porzioni (consentito)",await tryWrite(c,"ev/config/scorte/p-primo",500),"ok"],
   ];
   await tryWrite("master","ev/config/scorte/p-primo",null);
@@ -662,6 +669,10 @@ async function closing(){
   await waitFor(()=>{const z=db();return !z.ordini&&!z.annullati&&!z.prenotazioni&&!z.log&&!(z.config&&z.config.scorte)&&vals(z.archivioIndice).length},8000,"archiviazione").catch(()=>null);
   const Z=db(),idx=vals(Z.archivioIndice)[0];
   check(!Z.ordini&&!Z.annullati&&!Z.prenotazioni&&!(Z.config.scorte)&&vals(Z.config.utenti).length>=PEOPLE.length+CAM.length&&Z.config.listino,"Nuovo evento: serata in corso svuotata, porzioni da reimpostare, persone e listino restano");
+  await waitFor(()=>!rawDb().gettoni&&!vals(db().config.utenti).some(u=>u.entrato||u.token),3000,"codici dei camerieri azzerati").catch(()=>null);
+  {const raw=rawDb(),cams=vals(db().config.utenti).filter(u=>u.ruolo==="cameriere");
+   check(!raw.gettoni&&cams.every(u=>!u.entrato&&!u.token),"Nuovo evento: i codici dei camerieri sono azzerati (rientrano dal QR)",JSON.stringify({gettoni:Object.keys(raw.gettoni||{}).length,entrati:cams.filter(u=>u.entrato).length}))}
+  await sleep(STEP*3);check(CAM.slice(0,3).every(c=>!q(c.dev,"#v-login").hidden||!q(c.dev,"#v-join").hidden),"Nuovo evento: i camerieri della serata escono dall'app",CAM.slice(0,3).map(c=>c.dev).join());
   check(idx&&idx.nome==="Serata simulata "+ORDERS&&idx.ordini===nOrd&&Math.abs(idx.contanti-totC)<.01&&Math.abs(idx.pos-totP)<.01,`Archivio: «${idx&&idx.nome}» con ${idx&&idx.ordini} ordini e gli stessi incassi`);
   await click("master","#e-arch-load");await waitFor(()=>q("master","#e-arch [data-archxl]"),3000).catch(()=>null);
   await click("master","#e-arch [data-archxl]");await waitFor(()=>R.excel,3000).catch(()=>null);

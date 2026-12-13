@@ -1,5 +1,12 @@
 # Versioni
 
+## 52
+- **Sicurezza:** senza accesso (PIN o QR d'iscrizione) non si leggono più ordini, listino, codice d'iscrizione né i codici dei camerieri: si vedono solo i nomi per scegliere chi si è. I codici dei camerieri stanno in un posto che nessuno legge.
+- **Camerieri:** il database accetta l'ingresso solo col codice d'iscrizione giusto e a ingressi aperti (prima lo controllava solo il telefono). «Nuovo evento» azzera i codici: alla serata dopo si rientra dal QR. Dopo l'aggiornamento i camerieri già dentro devono rientrare dal QR una volta.
+- **PIN:** dopo 5 PIN sbagliati di fila quella persona è bloccata per 10 minuti (chi è già dentro resta dentro); l'app dice quanti tentativi restano.
+- **Ordini:** importi e pagamenti li cambiano solo cassa e master; gli altri ruoli cambiano solo chiamate, pronto, portato, cameriere e tavoli uniti. Il registro delle modifiche si può solo allungare (cancellarlo solo il master).
+- Tolte dalla schermata di primo collegamento le vecchie regole aperte.
+
 ## 51
 - **Cassa:** al telefono totale sempre in vista in basso; biglietto e resto restano dopo Crea e Salva; errori sotto il campo; tasti di almeno 44px; asporto in un tocco; prezzi ed etichette più grandi. Nomi più chiari: «Paga un altro» e «+ Offerta in più». Tolto il menù pagato in anticipo.
 - **Modifica ordine:** striscia blu «Stai modificando», «Già pagato» e differenza da incassare o restituire, «Elimina ordine» in fondo e «Chiudi senza salvare».

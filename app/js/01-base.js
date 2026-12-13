@@ -39,7 +39,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S={root:null,online:true,ordMap:{},prenMap:{},ordLoaded:false,varianti:DEFAULT_VAR,portate:DEFAULT_PORT,users:[],usersLoaded:false,me:null,role:null,
   qty:{},eqty:{},editOrder:null,numDirty:false,openNum:null,lastNum:null,selPren:null,loginPick:null,pending:new Set(),
-  kFilt:lsGet("kfiltro")||"",seenCalls:null,seenReady:null,sound:false,audio:null,wFilter:"mie",imp:null,editUser:null,cfg:null,invite:null,inviteLoaded:false,joinCode:null,
+  kFilt:lsGet("kfiltro")||"",seenCalls:null,seenReady:null,sound:false,audio:null,wFilter:"mie",imp:null,editUser:null,cfg:null,invite:null,joinCode:null,priv:false,srvOff:0,
   extra:[],pay:"contanti",xpay:"contanti",dpay:"contanti",scorte:{},fondo:0,contato:null,offMap:{},stockWarn:null,sqty:{},esqty:{},aspMode:"subito",newPorts:null,logMap:{},aspConfirm:null,seenBar:null,post:{},closeKey:"",file:null,joinFila:"",
   reparti:[],L:null,wTab:{},wSc:{},wNow:{},kNow:{},cambi:[],ecambi:[],cf:null,split:false,parts:[],smode:"piatti",kRep:lsGet("krep")||"",bRep:lsGet("brep")||"",oRep:lsGet("orep")||"",seenOut:null,removedQ:[],annMap:{},editLocked:false};
 
@@ -106,21 +106,47 @@ const credOf=(u,k)=>u.ruolo==="cameriere"?{t:k}:{h:k};
 async function openSess(uid,cred){const a=authUid();if(!a)return null;
   try{await Promise.race([fdb("sessioni/"+a).set({u:uid,...cred}),sleep(8000).then(()=>{throw {code:"timeout"}})]);return true}
   catch(e){return isDenied(e)?false:null}}
-function sessionValid(u,k){return !!u&&!!k&&(u.ruolo==="cameriere"?u.token===k:true)}
+/* il cameriere è «entrato» finché il suo gettone c'è (il gettone sta in gettoni/, che nessuno legge) */
+function sessionValid(u,k){return !!u&&!!k&&(u.ruolo==="cameriere"?!!u.entrato:true)}
+const sigOf=u=>u.id+"|"+(u.salt||"")+"|"+(u.entrato||"");
+/* PIN: ogni prova passa dal contatore tentativi/<persona> (le regole del database la accettano solo così).
+   Dopo PIN_MAX prove sbagliate di fila la persona è bloccata per PIN_LOCK. Risponde "ok", "lento",
+   {resta:n} (PIN sbagliato, n prove rimaste) oppure {min:n} (bloccato, riprova tra n minuti). */
+const PIN_MAX=5,PIN_LOCK=10*60000;
+const lockMin=t=>Math.max(1,Math.ceil((t+PIN_LOCK-(Date.now()+(S.srvOff||0)))/60000));
+async function pinSess(uid,h){const a=authUid();if(!a)return "lento";
+  const tr=fdb("tentativi/"+uid),wait=p=>Promise.race([p,sleep(8000).then(()=>{throw {code:"timeout"}})]);
+  let c;try{c=(await wait(tr.once("value"))).val()||{n:0,t:0}}catch(e){return "lento"}
+  if(c.n>=PIN_MAX&&Date.now()+(S.srvOff||0)<c.t+PIN_LOCK)return {min:lockMin(c.t)};
+  const n=c.n>=PIN_MAX?1:(c.n||0)+1,TS=firebase.database.ServerValue.TIMESTAMP;
+  try{await wait(firebase.database().ref().update({["tentativi/"+uid]:{n,t:TS},["prove/"+uid]:{h,a}}))}
+  catch(e){return isDenied(e)?{min:lockMin(c.t)}:"lento"}
+  const ok=await openSess(uid,{h});
+  if(ok===null)return "lento";
+  if(ok===false)return n>=PIN_MAX?{min:Math.ceil(PIN_LOCK/60000)}:{resta:PIN_MAX-n};
+  tr.set({n:0,t:TS}).catch(()=>{});return "ok";
+}
+const pinMsg=r=>r.min?`Troppi PIN sbagliati: riprova tra ${r.min} minut${r.min===1?"o":"i"}.`:r.resta?`PIN sbagliato. Ancora ${r.resta} tentativ${r.resta===1?"o":"i"}, poi si blocca per 10 minuti.`:"Rete lenta: non riesco a controllare il PIN. Riprova.";
 function restoreSession(){
   let s=null;try{s=JSON.parse(lsGet("sess")||"null")}catch(e){}
   const u=s&&S.users.find(x=>x.id===s.uid);
   S.me=sessionValid(u,s&&s.k)?u:null;
   if(S.me&&!S._wf){S.wFilter=hasRole(S.me,"master")?"tutte":"mie";S._wf=true}
   if(!S.me&&s)lsSet("sess",null);
+  if(!S.me&&S.priv)privOff();
   /* il database ricontrolla la sessione all'avvio e quando cambia il PIN (cambia il «sale») */
-  if(S.me){const sig=S.me.id+"|"+(S.me.salt||"")+"|"+(S.me.token||"");
-    if(S.sessSig!==sig){S.sessSig=sig;const me=S.me;
-      openSess(me.id,credOf(me,s.k)).then(ok=>{if(ok===false&&S.me&&S.me.id===me.id){lsSet("sess",null);S.me=null;S.sessSig=null;S.role=null;
-        showBanner("La tua sessione è scaduta: accedi di nuovo.");renderGate()}})}}
+  if(S.me){const sig=sigOf(S.me);
+    if(S.sessSig!==sig){S.sessSig=sig;const me=S.me,k=s.k;
+      /* riaprire la stessa sessione non costa tentativi; su un telefono che ha perso l'accesso anonimo serve una prova di PIN */
+      const viaPin=()=>pinSess(me.id,k).then(r=>r==="ok"?true:r==="lento"?null:false);
+      (me.ruolo==="cameriere"?openSess(me.id,credOf(me,k)):fdb("sessioni/"+authUid()).once("value").then(x=>{const v=x.val();return v&&v.u===me.id&&v.h===k?openSess(me.id,{h:k}):viaPin()},()=>null)).then(ok=>{
+        if(!S.me||S.me.id!==me.id)return;
+        if(ok===false){lsSet("sess",null);S.me=null;S.sessSig=null;S.role=null;privOff();
+          showBanner("La tua sessione è scaduta: accedi di nuovo.");renderGate()}
+        else privOn()})}}
 }
 function startSession(u,k){
-  S.me=u;S.sessSig=u.id+"|"+(u.salt||"")+"|"+(u.token||"");lsSet("sess",JSON.stringify({uid:u.id,k}));
+  S.me=u;S.sessSig=sigOf(u);lsSet("sess",JSON.stringify({uid:u.id,k}));
   S.role=null;S.wFilter=hasRole(u,"master")?"tutte":"mie";S.seenReady=null;$("toast").hidden=true;
   if(/sessione è scaduta|QR d'iscrizione non è più valido/.test($("banner").textContent))showBanner("");
   closeEdit();resetForm();S.lastNum=null;S.openNum=null;$("w-prev").hidden=true;$("w-num").value="";
@@ -128,6 +154,7 @@ function startSession(u,k){
   $("c-last").innerHTML="";$("c-last-wrap").hidden=true;
   renderGate();
   S.seenCalls=null;S.seenBar=null;S.seenMyCalls=null;checkEvents();
+  privOn();
 }
 let wakeLock=null;
 async function keepAwake(){
@@ -157,10 +184,7 @@ function renderGate(){
   if(!S.root){showOnly(S.cfg?null:"v-config");$("tabs").hidden=true;$("who").hidden=true;return}
   if(!S.usersLoaded){showOnly(null);$("tabs").hidden=true;$("who").hidden=true;return}
   if(!S.users.length){showOnly("v-setup");$("tabs").hidden=true;$("who").hidden=true;return}
-  if(!S.me&&S.joinCode&&S.inviteLoaded){
-    if(S.joinCode!==S.invite){S.joinCode=null;showBanner("Questo QR d'iscrizione non è più valido. Chiedi al capo camerieri quello nuovo.")}
-    else{showOnly("v-join");$("tabs").hidden=true;$("who").hidden=true;renderJoin();return}
-  }
+  if(!S.me&&S.joinCode){showOnly("v-join");$("tabs").hidden=true;$("who").hidden=true;renderJoin();return}
   if(!S.me){showOnly("v-login");$("tabs").hidden=true;$("who").hidden=true;renderLogin();return}
   const allowed=allowedFor(S.me);
   if(!allowed.includes(S.role)){const r=lsGet("ruolo");S.role=allowed.includes(r)?r:allowed[0]}
@@ -169,7 +193,7 @@ function renderGate(){
   tabs.innerHTML=allowed.map(r=>`<button role="tab" data-role="${r}" aria-selected="${r===S.role}">${TAB_LBL[r]}</button>`).join("");
   showOnly("p-"+S.role);
   keepAwake();
-  if(S.role==="persone"){renderUsers();needLib("qr").catch(()=>{})}
+  if(S.role==="persone"){watchInvite();renderUsers();needLib("qr").catch(()=>{})}
   if(S.role==="evento")needLib("xlsx").catch(()=>{});
   if(S.role==="listino")renderListino();
   if(S.role==="cucina")renderStockEditor();
@@ -178,11 +202,11 @@ function renderGate(){
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-role]");if(!b)return;S.role=b.dataset.role;lsSet("ruolo",S.role);renderGate()});
 $("logout").addEventListener("click",()=>{if(!armed($("logout"),"Esci davvero?"))return;$("toast").hidden=true;
-  if(S.me&&S.me.ruolo==="cameriere"){lsSet("joinmode","1");S.joinCode=S.invite||null}
+  if(S.me&&S.me.ruolo==="cameriere"){lsSet("joinmode","1");S.joinCode=lsGet("joincode")||null}
   /* prima gli avvisi ad app chiusa (senza sessione le regole non lascerebbero più cancellarli), poi la sessione */
   const a=authUid(),meId=S.me&&S.me.id;
   if(a)(typeof pushTogli==="function"&&meId?pushTogli(meId,a):Promise.resolve()).finally(()=>fdb("sessioni/"+a).remove().catch(()=>{}));
-  S.me=null;lsSet("sess",null);S.loginPick=null;$("l-pin").value="";S.role=null;keepAwake();renderGate()});
+  S.me=null;S.sessSig=null;lsSet("sess",null);privOff();S.loginPick=null;$("l-pin").value="";S.role=null;keepAwake();renderGate()});
 
 /* ---------- primo avvio, accesso, iscrizione ---------- */
 $("s-go").addEventListener("click",async()=>{
@@ -194,7 +218,7 @@ $("s-go").addEventListener("click",async()=>{
   try{await fdb("pin/"+id).set(h);
     const r=await R("config/utenti").transaction(cur=>cur?undefined:{[id]:u});
     if(!r.committed){m.textContent="Un master esiste già: accedi dalla schermata di accesso.";return}
-    await openSess(id,{h});
+    const ps=await pinSess(id,h);if(ps!=="ok"){m.textContent=pinMsg(ps);return}
     if(!S.users.some(x=>x.id===id))S.users=[...S.users,u];startSession(u,h);}
   catch(e){m.textContent=errText(e)}
 });
@@ -208,44 +232,59 @@ async function doLogin(){
   const u=S.users.find(x=>x.id===S.loginPick);if(!u)return;
   const pp=typeof pushChiedi==="function"?pushChiedi(u):null;   /* subito, dentro il tocco */
   const h=await hashPin(u.salt,$("l-pin").value),b=$("l-go");b.disabled=true;$("l-msg").textContent="";
-  const ok=await openSess(u.id,{h});b.disabled=false;
-  if(ok===false){$("l-msg").textContent="PIN sbagliato. Riprova.";$("l-pin").value="";return}
-  if(ok===null){$("l-msg").textContent="Rete lenta: non riesco a controllare il PIN. Riprova.";return}
+  const r=await pinSess(u.id,h);b.disabled=false;
+  if(r!=="ok"){$("l-msg").textContent=pinMsg(r);if(r!=="lento")$("l-pin").value="";return}
   $("l-pin").value="";S.loginPick=null;startSession(u,h);
   if(typeof pushAuto==="function")pushAuto(u,pp);
 }
 $("l-go").addEventListener("click",doLogin);
 $("l-pin").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
-function loginCode(code){
-  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(!code||code!==S.invite){$("l-code-msg").textContent="Codice non valido. Chiedi al capo camerieri il QR d'iscrizione.";return}
-  $("l-code").value="";$("l-code-msg").textContent="";S.joinCode=code;renderGate();
+/* il codice d'iscrizione non si legge: il telefono lo scrive in iscritti/<suo id> e il database lo accetta solo se è giusto.
+   true = giusto, false = sbagliato o cambiato, null = rete lenta */
+async function checkJoin(code){const a=authUid();if(!a||!code)return code?null:false;
+  try{await Promise.race([fdb("iscritti/"+a).set(code),sleep(8000).then(()=>{throw {code:"timeout"}})]);return true}
+  catch(e){return isDenied(e)?false:null}}
+async function loginCode(code){
+  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const m=$("l-code-msg");
+  const ok=code?await checkJoin(code):false;
+  if(ok===null){m.textContent="Rete lenta: non riesco a controllare il codice. Riprova.";return}
+  if(!ok){m.textContent="Codice non valido. Chiedi al capo camerieri il QR d'iscrizione.";return}
+  $("l-code").value="";m.textContent="";S.joinCode=code;lsSet("joincode",code);renderGate();
 }
 $("l-code-go").addEventListener("click",()=>loginCode($("l-code").value));
 $("l-code").addEventListener("keydown",e=>{if(e.key==="Enter")loginCode($("l-code").value)});
-function myTok(u){return !!u&&!!u.token&&lsGet("wtok:"+u.id)===u.token}
+/* il gettone del cameriere resta sul suo telefono: se c'è e lui risulta entrato, è (probabilmente) questo telefono */
+function myTok(u){return !!u&&!!u.entrato&&!!lsGet("wtok:"+u.id)}
 function renderJoin(){
   const box=$("j-list");
   if(S.ingressiChiusi){box.innerHTML='<div class="empty">Ingressi chiusi. Chiedi al capo camerieri.</div>';return}
   const ws=S.users.filter(u=>u.ruolo==="cameriere");
   if(!ws.length){box.innerHTML='<div class="empty">Nessun cameriere in elenco. Chiedi al capo camerieri.</div>';return}
   const groups=[...fileList().map(f=>({nome:f.nome,us:ws.filter(u=>u.fila===f.id)})),{nome:"Senza fila",us:ws.filter(u=>!fileList().some(f=>f.id===u.fila))}].filter(g=>g.us.length);
-  box.innerHTML=groups.map(g=>`<div class="stack"><span class="label">${esc(g.nome)}</span><div class="grp">${g.us.sort((a,b)=>a.nome.localeCompare(b.nome)).map(u=>{const busy=!!u.token&&!myTok(u);
+  box.innerHTML=groups.map(g=>`<div class="stack"><span class="label">${esc(g.nome)}</span><div class="grp">${g.us.sort((a,b)=>a.nome.localeCompare(b.nome)).map(u=>{const busy=!!u.entrato&&!myTok(u);
     return `<button data-juid="${esc(u.id)}" ${busy?"disabled":""}>${esc(u.nome)}${busy?" · in uso":""}</button>`}).join("")}</div></div>`).join("");
 }
-$("j-pin").addEventListener("click",()=>{lsSet("joinmode",null);S.joinCode=null;renderGate()});
+$("j-pin").addEventListener("click",()=>{lsSet("joinmode",null);lsSet("joincode",null);S.joinCode=null;renderGate()});
 $("j-list").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-juid]");if(!b||b.disabled)return;const m=$("j-msg");m.textContent="";
-  if(S.ingressiChiusi||S.joinCode!==S.invite){renderGate();return}
+  if(S.ingressiChiusi){renderGate();return}
   const u=S.users.find(x=>x.id===b.dataset.juid);if(!u)return;
   const pp=typeof pushChiedi==="function"?pushChiedi(u):null;   /* subito, dentro il tocco */
   const auto=()=>{if(typeof pushAuto==="function")pushAuto(u,pp)};
-  if(myTok(u)){await openSess(u.id,{t:u.token});S.joinCode=null;startSession(u,u.token);auto();return}
-  const tok=newCode();b.disabled=true;
-  try{const r=await R("config/utenti/"+u.id+"/token").transaction(cur=>cur?undefined:tok);
-    if(!r.committed){m.textContent=`${u.nome} è già in uso su un altro telefono. Chiedi al capo camerieri.`;renderJoin();return}
-    lsSet("wtok:"+u.id,tok);await openSess(u.id,{t:tok});S.joinCode=null;const me={...u,token:tok};S.users=S.users.map(x=>x.id===u.id?me:x);startSession(me,tok);auto()}
-  catch(err){m.textContent=errText(err);b.disabled=false}
+  b.disabled=true;
+  if(myTok(u)){const k=lsGet("wtok:"+u.id),ok=await openSess(u.id,{t:k});
+    if(ok!==false){S.joinCode=null;startSession(u,k);auto();return}
+    lsSet("wtok:"+u.id,null);m.textContent=`${u.nome} è già in uso su un altro telefono. Chiedi al capo camerieri.`;renderJoin();return}
+  /* gettone e «entrato» insieme: le regole li accettano solo col codice d'iscrizione giusto, a ingressi aperti, se nessuno è già entrato */
+  const tok=newCode()+newCode()+newCode(),st=rid("e");
+  try{await firebase.database().ref().update({["gettoni/"+u.id]:tok,["ev/config/utenti/"+u.id+"/entrato"]:st})}
+  catch(err){if(!isDenied(err)){m.textContent=errText(err);b.disabled=false;return}
+    const ent=await R("config/utenti/"+u.id+"/entrato").once("value").then(s=>s.val(),()=>null);
+    if(ent)m.textContent=`${u.nome} è già in uso su un altro telefono. Chiedi al capo camerieri.`;
+    else if(S.ingressiChiusi)m.textContent="Ingressi chiusi. Chiedi al capo camerieri.";
+    else{S.joinCode=null;lsSet("joincode",null);showBanner("Questo QR d'iscrizione non è più valido. Chiedi al capo camerieri quello nuovo.");renderGate();return}
+    renderJoin();return}
+  lsSet("wtok:"+u.id,tok);await openSess(u.id,{t:tok});S.joinCode=null;const me={...u,entrato:st};S.users=S.users.map(x=>x.id===u.id?me:x);startSession(me,tok);auto()
 });
 
 /* ---------- helpers ---------- */

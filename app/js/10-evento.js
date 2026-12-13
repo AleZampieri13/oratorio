@@ -216,8 +216,11 @@ async function doReset(){
   try{const nome=eventName(),A=archiveData(nome);
     await R("archivio/"+A.sum.id).set(A.data);await R("archivioIndice/"+A.sum.id).set(A.sum);
     m.textContent="Archiviata. Cancello la serata in corso…";
-    S.resetting=true;await R("config/scorte").remove();await R("config/scorteBar").remove();await R("ordini").remove();await R("annullati").remove();await R("prenotazioni").remove();await R("offerte").remove();await R("log").remove();await Promise.all(Object.keys(S.post).map(id=>R("config/cassa/postazioni/"+id+"/contato").remove()));
-    m.className="msg ok";m.textContent=`Fatto: «${nome}» è tra le Serate passate. Si riparte dal numero 1. Le porzioni vanno reimpostate; i fondi cassa restano: aggiornali se cambiano.`;$("e-name").value="";if(S.archShown)loadArchive();S.lastNum=null;S.openNum=null;S.numDirty=false;closeEdit();resetForm();
+    S.resetting=true;await R("config/scorte").remove();await R("config/scorteBar").remove();await R("ordini").remove();await R("annullati").remove();await R("prenotazioni").remove();await R("offerte").remove();await R("log").remove();
+    /* i codici dei camerieri valgono una serata: alla prossima rientrano dal QR */
+    {const up={gettoni:null};S.users.forEach(u=>{if(u.entrato||u.token){up["ev/config/utenti/"+u.id+"/entrato"]=null;up["ev/config/utenti/"+u.id+"/token"]=null}});await firebase.database().ref().update(up)}
+    await Promise.all(Object.keys(S.post).map(id=>R("config/cassa/postazioni/"+id+"/contato").remove()));
+    m.className="msg ok";m.textContent=`Fatto: «${nome}» è tra le Serate passate. Si riparte dal numero 1. I camerieri rientrano dal QR. Le porzioni vanno reimpostate; i fondi cassa restano: aggiornali se cambiano.`;$("e-name").value="";if(S.archShown)loadArchive();S.lastNum=null;S.openNum=null;S.numDirty=false;closeEdit();resetForm();
     $("c-last").innerHTML="";$("c-last-wrap").hidden=true;}
   catch(e){m.className="msg err";m.textContent=errText(e)}
   finally{$("e-reset-row").hidden=false;setTimeout(()=>{S.resetting=false;S.removedQ=[]},1500)}

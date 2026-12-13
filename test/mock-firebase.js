@@ -8,6 +8,7 @@
   function normalize(v) {
     if (v === null || v === undefined) return null;
     if (Array.isArray(v)) { const o = {}; v.forEach((x, i) => { o[i] = x; }); v = o; }
+    if (typeof v === "object" && v[".sv"] === "timestamp") return Date.now();
     if (typeof v === "object") {
       const o = {};
       for (const k of Object.keys(v)) { const n = normalize(v[k]); if (n !== null) o[k] = n; }
@@ -105,6 +106,7 @@
     auth() { return authObj; },
     database() { return { ref: p => new Ref(split(p)) }; }
   };
+  window.firebase.database.ServerValue = { TIMESTAMP: { ".sv": "timestamp" } };
   /* Memoria del singolo "telefono": con ?dev=nome ogni riquadro della serata simulata ha la sua,
      senza ?dev ogni scheda del browser ha la sua (sessionStorage) */
   const DEV = new URLSearchParams(location.search).get("dev");

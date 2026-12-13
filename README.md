@@ -55,8 +55,8 @@ Dopo una modifica, dal terminale nella cartella del progetto:
 npx.cmd -y firebase-tools@15.35.0 deploy --only hosting --project giovanichef-65d46 --account oratoriopare@gmail.com
 ```
 
-**Accesso:** il sito si apre solo con il link o il QR (contengono il codice di accesso, `#k=…`). Le regole del database (anche per ruolo) si generano con `py tools
-egole.py` in `database.rules.json` e si pubblicano con `--only hosting,database`. Prima di pubblicarle: serata simulata sull'emulatore (`firebase emulators:start --only database,auth`, `py test\genera-emu.py`, poi `serata.html?emu=1`). Il codice si cambia da Evento → «Cambia codice di accesso».
+**Accesso:** il sito si apre solo con il link o il QR (contengono il codice di accesso, `#k=…`). Senza aver fatto l'accesso (PIN o QR d'iscrizione) si vedono solo nomi, ruoli e file delle persone; ordini, listino e il resto si leggono solo con una sessione. I PIN (`pin/`) e i codici dei camerieri (`gettoni/`) non li legge nessuno; il codice d'iscrizione lo leggono solo master e capo camerieri. Ogni prova di PIN conta: dopo 5 sbagliate di fila quella persona è bloccata per 10 minuti. Importi e pagamenti li cambiano solo cassa e master. «Nuovo evento» azzera i codici dei camerieri.
+Le regole del database (anche per ruolo) si generano con `py tools\regole.py` in `database.rules.json` e si pubblicano con `--only hosting,database`. Prima di pubblicarle: con l'emulatore acceso (`firebase emulators:start --only database,auth`) `py test\prova-regole.py` (prova caso per caso) e la serata simulata (`py test\genera-emu.py`, poi `serata.html?emu=1`). Il codice si cambia da Evento → «Cambia codice di accesso».
 
 ## Avvisi ad app chiusa (camerieri)
 

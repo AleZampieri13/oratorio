@@ -60,11 +60,51 @@ setInterval(()=>{if(S.role==="cucina"||S.role==="camerieri"||S.role==="bar"||S.r
 /* ---------- avvio ---------- */
 function listenMap(path,map,onReady){
   const ref=R(path);
-  ref.on("child_added",s=>{map[s.key]={...s.val(),id:s.key};schedule()});
-  ref.on("child_changed",s=>{map[s.key]={...s.val(),id:s.key};schedule()});
-  ref.on("child_removed",s=>{delete map[s.key];schedule()});
-  ref.once("value",()=>{onReady&&onReady();schedule()});
+  ref.on("child_added",s=>{map[s.key]={...s.val(),id:s.key};schedule()},privCancel);
+  ref.on("child_changed",s=>{map[s.key]={...s.val(),id:s.key};schedule()},privCancel);
+  ref.on("child_removed",s=>{delete map[s.key];schedule()},privCancel);
+  ref.once("value",()=>{onReady&&onReady();schedule()},privCancel);
 }
+/* Dati della serata: le regole li fanno leggere solo con una sessione aperta, quindi si collegano dopo l'accesso
+   (startSession, o sessione ritrovata all'avvio) e si staccano all'uscita. Senza sessione si vedono solo
+   le persone, le file e lo stato degli ingressi (servono alle schermate di accesso e d'iscrizione). */
+const PRIV=["config/menu","config/listino","config/scorte","config/cassa/postazioni","offerte","log","ordini","annullati","prenotazioni"];
+function privOn(){
+  if(S.priv||!S.me||!S.root)return;S.priv=true;
+  /* listino v36 in config/listino; la prima volta nasce da quello della v35 (config/menu, che non si tocca) */
+  let v35=undefined,lst=undefined;
+  const onListino=()=>{if(v35===undefined||lst===undefined)return;
+    if(lst==null){S.listinoConv=convertV35(v35);applyListino(S.listinoConv);tryConvert()}else{S.listinoConv=null;applyListino(lst)}
+    $("who-t").textContent=whoLbl();
+    renderSteppers();if(S.imp)renderImport();if(S.role==="listino")renderListino();if(S.role==="cucina"||S.role==="bar")renderStockEditor();schedule()};
+  R("config/menu").on("value",s=>{v35=s.val()||{};onListino()},privCancel);
+  R("config/listino").on("value",s=>{lst=s.val();onListino()},privCancel);
+  R("config/scorte").on("value",s=>{S.scorte=s.val()||{};renderSteppers();schedule()},privCancel);
+  R("config/cassa/postazioni").on("value",s=>{S.post=s.val()||{};schedule()},privCancel);
+  listenMap("offerte",S.offMap);
+  listenMap("log",S.logMap);
+  listenMap("ordini",S.ordMap,()=>{S.ordLoaded=true;S.seenCalls=null;S.seenReady=null;checkEvents()});
+  R("ordini").on("child_removed",s=>{if(!S.resetting&&S.ordLoaded)S.removedQ.push({...s.val(),id:s.key});schedule()},privCancel);
+  listenMap("annullati",S.annMap);
+  listenMap("prenotazioni",S.prenMap);
+  watchInvite();
+  /* i codici dei camerieri non stanno più nell'elenco delle persone (versioni fino alla 51): il master toglie quelli rimasti */
+  if(hasRole(S.me,"master")){const up={};S.users.forEach(u=>{if(u.token)up[u.id+"/token"]=null});if(Object.keys(up).length)R("config/utenti").update(up).catch(()=>{})}
+}
+/* il codice d'iscrizione lo leggono solo master e capo camerieri (serve per mostrare il QR) */
+function watchInvite(){if(S.inviteOn||!S.me||!S.root||!(hasRole(S.me,"master")||hasRole(S.me,"capo")))return;S.inviteOn=true;
+  R("config/iscrizione").on("value",s=>{S.invite=s.val()||null},()=>{S.inviteOn=false;S.invite=null})}
+function privOff(){
+  if(!S.root)return;
+  [...PRIV,"config/iscrizione"].forEach(p=>R(p).off());
+  S.priv=false;S.inviteOn=false;S.invite=null;S.ordLoaded=false;S.removedQ=[];S.scorte={};S.post={};
+  [S.ordMap,S.offMap,S.logMap,S.annMap,S.prenMap].forEach(m=>Object.keys(m).forEach(k=>delete m[k]));schedule();
+}
+/* lettura rifiutata (sessione non più valida): si staccano i dati e si ricontrolla la sessione */
+let privFails=0;
+function privCancel(){if(!S.priv)return;privOff();
+  /* di solito è il capo che ha liberato il cameriere o «Nuovo evento»: l'elenco persone arriva subito dopo e chiude la sessione da solo */
+  setTimeout(()=>{if(S.me&&!S.priv&&++privFails<=3){S.sessSig=null;restoreSession()}},2000)}
 async function start(){
   const sv=lsGet("suono");S.sound=sv==null?true:sv==="1";setSoundBtns();
   /* l'audio si sblocca solo con un tocco «vero»: fine del tocco, clic o tasto (non l'inizio del tocco) */
@@ -91,7 +131,11 @@ async function start(){
    const key=accKey(),me=firebase.auth().currentUser;
    if(key&&me){try{await Promise.race([firebase.database().ref("accessi/"+me.uid).set(key),sleep(5000)])}
      catch(e){if(isDenied(e)){lsSet("acc",null);S.noAccess=true;setConn("err","Non autorizzato");renderGate();return}}}}
-  const j=hashParams.get("j");if(j)S.joinCode=j.toUpperCase();
+  firebase.database().ref(".info/serverTimeOffset").on("value",s=>{S.srvOff=s.val()||0});
+  /* QR d'iscrizione (#j=…) o rientro di un cameriere uscito: il codice vale solo se il database lo accetta */
+  const j=hashParams.get("j"),jc=j?j.toUpperCase():lsGet("joinmode")==="1"?lsGet("joincode"):null;
+  if(jc)checkJoin(jc).then(ok=>{if(ok===false){lsSet("joincode",null);if(j)showBanner("Questo QR d'iscrizione non è più valido. Chiedi al capo camerieri quello nuovo.");return}
+    if(!S.me){S.joinCode=jc;lsSet("joincode",jc);if(S.usersLoaded)renderGate()}});
   if(j||hashParams.get("cfg")||hashParams.get("c")||hashParams.get("k"))history.replaceState(null,"",baseUrl());
   firebase.database().ref(".info/connected").on("value",s=>{S.online=!!s.val();setConn(S.online?"ok":"err",S.online?"Collegato":"Senza rete",S.online?"":"⚠ Senza rete: si salva quando torna. Non chiudere la pagina.");
     if(!S.usersLoaded)showBanner(S.online?"":"In attesa di rete: l'app si carica appena torna il segnale.");else if(S.online&&$("banner").textContent.startsWith("In attesa di rete"))showBanner("")});
@@ -107,24 +151,7 @@ async function start(){
     else{$("who-t").textContent=whoLbl();if(S.role==="persone"&&!S.editUser)renderUsers();schedule()}
   },e=>{if(isDenied(e)){S.noAccess=true;setConn("err","Non autorizzato");renderGate();return}showBanner(errText(e))});
   R("config/file").on("value",s=>{const v=s.val();S.file=(Array.isArray(v)?v:Object.values(v||{})).filter(Boolean);if(S.role==="persone")renderUsers();if(!S.me&&S.joinCode)renderJoin();schedule()});
-  R("config/iscrizione").on("value",s=>{S.invite=s.val()||null;S.inviteLoaded=true;if(!S.me&&!S.joinCode&&lsGet("joinmode")==="1"&&S.invite)S.joinCode=S.invite;if(S.usersLoaded&&!S.me)renderGate()});
   R("config/ingressiChiusi").on("value",s=>{S.ingressiChiusi=!!s.val();if(!S.me&&S.joinCode)renderJoin();if(S.role==="persone")renderJoinState()});
-  /* listino v36 in config/listino; la prima volta nasce da quello della v35 (config/menu, che non si tocca) */
-  let v35=undefined,lst=undefined;
-  const onListino=()=>{if(v35===undefined||lst===undefined)return;
-    if(lst==null){S.listinoConv=convertV35(v35);applyListino(S.listinoConv);tryConvert()}else{S.listinoConv=null;applyListino(lst)}
-    $("who-t").textContent=whoLbl();
-    renderSteppers();if(S.imp)renderImport();if(S.role==="listino")renderListino();if(S.role==="cucina"||S.role==="bar")renderStockEditor();schedule()};
-  R("config/menu").on("value",s=>{v35=s.val()||{};onListino()});
-  R("config/listino").on("value",s=>{lst=s.val();onListino()});
-  R("config/scorte").on("value",s=>{S.scorte=s.val()||{};renderSteppers();schedule()});
-  R("config/cassa/postazioni").on("value",s=>{S.post=s.val()||{};schedule()});
-  listenMap("offerte",S.offMap);
-  listenMap("log",S.logMap);
-  listenMap("ordini",S.ordMap,()=>{S.ordLoaded=true;S.seenCalls=null;S.seenReady=null;checkEvents()});
-  R("ordini").on("child_removed",s=>{if(!S.resetting&&S.ordLoaded)S.removedQ.push({...s.val(),id:s.key});schedule()});
-  listenMap("annullati",S.annMap);
-  listenMap("prenotazioni",S.prenMap);
 }
 /* sblocco a mano: link incollato o codice scritto */
 $("na-go").addEventListener("click",()=>{const v=$("na-code").value.trim(),m=/[#&?]k=([A-Za-z0-9]+)/.exec(v),k=(m?m[1]:v).toUpperCase().replace(/[^A-Z0-9]/g,"");

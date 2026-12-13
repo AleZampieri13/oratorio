@@ -16,7 +16,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".rpick button[da
 const isCapo=()=>!!S.me&&hasRole(S.me,"capo")&&!hasRole(S.me,"master");
 const canManage=u=>S.me&&u&&(hasRole(S.me,"master")||(isCapo()&&u.ruolo==="cameriere"));
 function renderJoinState(){
-  const c=!!S.ingressiChiusi,ws=S.users.filter(u=>u.ruolo==="cameriere"),inn=ws.filter(u=>u.token).length;
+  const c=!!S.ingressiChiusi,ws=S.users.filter(u=>u.ruolo==="cameriere"),inn=ws.filter(u=>u.entrato).length;
   $("u-joinstate").textContent=`${c?"Ingressi chiusi":"Ingressi aperti"} · entrati ${inn} su ${ws.length}`;
   $("u-close").textContent=c?"Riapri ingressi":"Chiudi ingressi";$("u-joinqr").disabled=c;
   ["u-wfila","u-pfila"].forEach(id=>{const sel=$(id),v=sel.value;sel.innerHTML=fileList().map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("")+'<option value="">Nessuna fila</option>';if(fileList().some(f=>f.id===v)||v==="")sel.value=v||(sel.options.length?sel.options[0].value:"")});
@@ -38,9 +38,9 @@ function renderUsers(){
       <span class="row"><button class="btn small primary" data-save="${esc(u.id)}">Salva</button><button class="btn small" data-cancel="1">Annulla</button></span></div>`;
     const fsel=(u.ruolo==="cameriere"||hasRole(u,"capo"))?`<select data-ufila="${esc(u.id)}" aria-label="Fila di ${esc(u.nome)}" style="width:auto;padding:6px 8px"><option value="">${u.ruolo!=="cameriere"?"Tutte le file":"Nessuna fila"}</option>${fileList().map(f=>`<option value="${esc(f.id)}" ${u.fila===f.id?"selected":""}>${esc(f.nome)}</option>`).join("")}</select>`:"";
     const cam=u.ruolo==="cameriere";
-    const acts=fsel+(cam?(u.token?`<button class="btn small" data-free="${esc(u.id)}">Libera</button>`:""):`<button class="btn small" data-editpin="${esc(u.id)}">Cambia PIN</button>${hasRole(S.me,"master")?`<button class="btn small" data-roles="${esc(u.id)}">Ruoli</button>`:""}${hasRole(S.me,"master")&&hasRepRole(u)&&repList().length?`<button class="btn small" data-reps="${esc(u.id)}">Reparto</button>`:""}`);
+    const acts=fsel+(cam?(u.entrato?`<button class="btn small" data-free="${esc(u.id)}">Libera</button>`:""):`<button class="btn small" data-editpin="${esc(u.id)}">Cambia PIN</button>${hasRole(S.me,"master")?`<button class="btn small" data-roles="${esc(u.id)}">Ruoli</button>`:""}${hasRole(S.me,"master")&&hasRepRole(u)&&repList().length?`<button class="btn small" data-reps="${esc(u.id)}">Reparto</button>`:""}`);
     const ur=hasRepRole(u)?userReps(u):[];
-    const st=cam?(u.token?'<span class="pill ok">entrato</span>':'<span class="pill no">non entrato</span>'):`<span class="pill wait">${esc(rolesLbl(u))}${ur.length?" · "+esc(ur.map(repNome).join(", ")):hasRepRole(u)&&repList().length?" · tutti i reparti":""}</span>`;
+    const st=cam?(u.entrato?'<span class="pill ok">entrato</span>':'<span class="pill no">non entrato</span>'):`<span class="pill wait">${esc(rolesLbl(u))}${ur.length?" · "+esc(ur.map(repNome).join(", ")):hasRepRole(u)&&repList().length?" · tutti i reparti":""}</span>`;
     return `<div class="li plain two"><span><b>${esc(u.nome)}</b> ${st}${self?' <span class="label">(tu)</span>':""}</span>
       <span class="row">${acts}<button class="btn small" data-rename="${esc(u.id)}">Rinomina</button>
       <button class="btn small danger" data-deluser="${esc(u.id)}" ${self?"disabled":""}>Rimuovi</button></span></div>`}).join("");
@@ -108,7 +108,7 @@ $("u-list").addEventListener("click",async e=>{
   const id=t.dataset.editpin||t.dataset.rename||t.dataset.deluser||t.dataset.save||t.dataset.free||t.dataset.roles||t.dataset.reps;
   const u=S.users.find(x=>x.id===id);if(!canManage(u))return;
   try{
-    if(t.dataset.free){if(!armed(t,"Libera?"))return;await pushTogli(id);await R("config/utenti/"+id+"/token").set(null);umsg(`${u.nome} liberato: può rientrare dal QR.`,true);return}
+    if(t.dataset.free){if(!armed(t,"Libera?"))return;await pushTogli(id);await firebase.database().ref().update({["gettoni/"+id]:null,["ev/config/utenti/"+id+"/entrato"]:null});umsg(`${u.nome} liberato: può rientrare dal QR.`,true);return}
     if(t.dataset.roles){if(!hasRole(S.me,"master"))return;S.editUser={id,mode:"ruoli"};renderUsers();return}
     if(t.dataset.reps){if(!hasRole(S.me,"master"))return;S.editUser={id,mode:"reparti"};renderUsers();return}
     if(t.dataset.editpin){S.editUser={id,mode:"pin"};renderUsers();$("u-edit").focus();return}
@@ -123,14 +123,14 @@ $("u-list").addEventListener("click",async e=>{
       if(S.editUser.mode==="pin"){if(!validPin(v)){umsg("Il PIN deve avere da 4 a 6 cifre.");return}
         const salt=newCode()+newCode(),h=await hashPin(salt,v),self=S.me&&S.me.id===id;
         await R("config/utenti/"+id).update({salt,hash:null});await fdb("pin/"+id).set(h);
-        if(self){S.sessSig=id+"|"+salt+"|";lsSet("sess",JSON.stringify({uid:id,k:h}));await openSess(id,{h})}
+        if(self){S.sessSig=id+"|"+salt+"|";lsSet("sess",JSON.stringify({uid:id,k:h}));const ps=await pinSess(id,h);if(ps!=="ok"){umsg("PIN cambiato: se l'app ti fa uscire, rientra con il PIN nuovo.");S.editUser=null;renderUsers();return}}
         umsg("PIN cambiato.",true)}
       else{if(!v){umsg("Scrivi il nome.");return}if(S.users.some(x=>x.id!==id&&norm(x.nome)===norm(v))){umsg("C'è già una persona con questo nome.");return}
         await R("config/utenti/"+id+"/nome").set(v);umsg("Nome cambiato.",true)}
       S.editUser=null;renderUsers();return}
     if(t.dataset.deluser){if(!armed(t))return;
       if(hasRole(u,"master")&&S.users.filter(x=>hasRole(x,"master")).length<2){umsg("Serve almeno un master.");return}
-      await R("config/utenti/"+id).remove();fdb("pin/"+id).remove().catch(()=>{});umsg(`${u.nome} rimosso.`,true)}
+      await R("config/utenti/"+id).remove();fdb("pin/"+id).remove().catch(()=>{});if(u.ruolo==="cameriere")fdb("gettoni/"+id).remove().catch(()=>{});umsg(`${u.nome} rimosso.`,true)}
   }catch(err){umsg(errText(err))}
 });
 
