@@ -272,6 +272,10 @@ async function splitOrders(n){const o=orderByNum(n),G=unitiOf(o);if(G.length<2)r
   catch(e){$("w-msg").textContent=errText(e)}}
 function custCard(G){
   const o=G[0],multi=G.length>1,own=ownerId(o),sh=sharedIds(o);
+  /* cliente finito: una riga sola (già nello Storico); toccandola si riapre, per un «Non portato» */
+  const done=G.every(orderDone),gk=gKey(o),wo=S.wDoneOpen||(S.wDoneOpen=new Set());if(!done)wo.delete(gk);
+  if(done&&!wo.has(gk))return `<div class="ccard cdone cmini" data-card="${o.numero}" data-cards=" ${G.map(x=>x.numero).join(" ")} "><button type="button" class="cmini-b" data-wdone="${gk}" aria-expanded="false" aria-label="Cliente n. ${G.map(x=>x.numero).join(" + ")} finito: apri">
+    <span class="n">${G.map(x=>x.numero).join("+")}</span><b class="cname">${esc((multi?gNome(G):o.nome)||"Senza nome")}</b><span class="pill ready">Finito</span><span class="chev" aria-hidden="true">▾</span></button></div>`;
   const names=[own?nameOf(own,o.cameriere):"",...sh.filter(id=>id!==own).map(id=>nameOf(id))].filter(Boolean);
   const who=seesAll()?[names.join(" + "),o.fila?filaNome(o.fila):""].filter(Boolean).join(" · "):sh.length?names.filter(n=>n!==myName()).map(n=>"con "+n).join(", "):"";
   const canShare=own&&(mineOrder(o)||capoLike()),canMove=own&&seesAll(),canJoin=G.every(canAct)&&!G.every(orderDone)&&unibili(o).length>0;
@@ -285,7 +289,8 @@ function custCard(G){
     pick=`<div class="wpick"><span class="label">${pk==="share"?"Condividi con":"Sposta a"}</span><div class="grp">${ws.map(u=>`<button data-pk="${esc(u.id)}" aria-pressed="${pk==="share"&&sh.includes(u.id)}">${esc(u.nome)}${u.fila&&u.fila!==mf?` <small>${esc(filaNome(u.fila))}</small>`:""}</button>`).join("")||'<span class="sub">Nessun altro cameriere.</span>'}</div>
       <button class="btn small" data-pkclose="1">Chiudi</button></div>`}
   const more=[canJoin?`<button class="btn small" data-wjoin="${o.numero}">Unisci</button>`:"",multi&&G.every(canAct)?`<button class="btn small" data-wsep="${o.numero}">Separa</button>`:"",
-    canShare?`<button class="btn small" data-share="${o.numero}">Condividi</button>`:"",canMove?`<button class="btn small" data-move="${o.numero}">Sposta</button>`:""].join("");
+    canShare?`<button class="btn small" data-share="${o.numero}">Condividi</button>`:"",canMove?`<button class="btn small" data-move="${o.numero}">Sposta</button>`:"",
+    done?`<button class="btn small" data-wdone="${gk}" aria-expanded="true">Riduci ▴</button>`:""].join("");
   const notes=G.filter(x=>x.note).map(x=>`<div class="note">${multi?`<b>n. ${x.numero}:</b> `:""}${esc(x.note)}</div>`).join("");
   return `<div class="ccard${G.every(orderDone)?" cdone":""}${multi?" cunito":""}" data-card="${o.numero}" data-cards=" ${G.map(x=>x.numero).join(" ")} "><div class="chead"><span class="tav${multi?" tg":""}"><small>n.</small>${G.map(x=>x.numero).join("<i>+</i>")}</span>
     <span class="tmid"><b class="cname">${esc((multi?gNome(G):o.nome)||"Senza nome")}</b><span class="sub">${multi?"uniti · ":""}${G.reduce((a,x)=>a+copOf(x),0)} coperti${who?" · "+esc(who):""}</span></span>
@@ -296,6 +301,7 @@ function custCard(G){
 }
 $("w-tables").addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.wdone){const s=S.wDoneOpen||(S.wDoneOpen=new Set()),g=t.dataset.wdone;if(s.has(g))s.delete(g);else s.add(g);renderWaiterLists();return}
   if(t.dataset.wtab){const [n,r]=t.dataset.wtab.split("|");S.wTab[n]=r;renderWaiterLists();return}
   if(t.dataset.callall){const [ns,r]=t.dataset.callall.split("|"),G=ns.split(",").map(Number).map(orderByNum).filter(Boolean);if(!G.length||!G.every(canAct))return;t.disabled=true;
     const done=[],gk=gKey(G[0]),rows=gRows(G).filter(x=>x.st==="attesa"&&kRound(x.k)===1&&repOfC(x.its[0].o,x.its[0].c)===r);
@@ -353,10 +359,10 @@ function renderWaiterLists(){
   /* una scheda per cliente; gli ordini uniti sono una scheda sola */
   const seen=new Set(),groups=[];ordersArr().filter(wVisible).forEach(o=>{const k=gKey(o);if(seen.has(k))return;seen.add(k);groups.push(unitiOf(o))});
   const gDone=G=>G.every(orderDone),gRecent=G=>Math.max(...G.map(recent));
-  /* ordine fisso: prima chi è stato preso prima; le schede non saltano quando un piatto diventa pronto o viene servito */
+  /* ordine fisso: prima chi è stato preso prima (i finiti in fondo); le schede non saltano quando un piatto diventa pronto o viene servito */
   const gPreso=G=>Math.min(...G.map(presoT));
   const list=groups.filter(G=>!gDone(G)||Date.now()-gRecent(G)<3*60000)
-    .sort((a,b)=>(gPreso(a)-gPreso(b))||a[0].numero-b[0].numero);
+    .sort((a,b)=>(gDone(a)-gDone(b))||(gPreso(a)-gPreso(b))||a[0].numero-b[0].numero);
   $("w-tables").innerHTML=list.length?list.map(custCard).join("")
     :`<div class="empty">${seesAll()?"Nessun cliente servito per ora.":"Nessun cliente."}</div>`;
   renderWHist(recent);

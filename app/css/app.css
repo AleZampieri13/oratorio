@@ -492,6 +492,11 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .ccard.cdone{opacity:.6;padding-top:8px;padding-bottom:8px}
 .ccard.cdone .tav{transform:scale(.8);transform-origin:left center}
 .ccard.cdone .note{display:none}
+.ccard.cmini{opacity:1;padding:0;gap:0}
+.cmini-b{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:0;background:none;color:var(--muted);font:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.cmini-b .n{font:800 1.05rem var(--f-display);font-variant-numeric:tabular-nums;min-width:2.2em}
+.cmini-b .cname{flex:1;min-width:0;font-size:1rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmini-b .chev{font-size:.9rem}
 #sndtest,#pushtest{padding-left:10px;padding-right:10px}
 /* cassa: conto diviso in parti */
 #c-parts .part{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r)}
