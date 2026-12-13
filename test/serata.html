@@ -104,6 +104,8 @@ const modEsito=n=>{const w=q(n,"#c-last-wrap"),x=q(n,"#x-panel");return ((x&&!x.
 /* quanto incassare (+) o restituire (−): in grande «Incassa (contanti) 2,00 €» o «Restituisci 3,00 €»; con il resto, «Incassati 2,00 €» sotto */
 const modDelta=m=>{const a=m.match(/Incassa \([^)]*\) (\d[\d.]*,\d\d)/)||m.match(/Incassati (\d[\d.]*,\d\d)/);if(a)return num(a[1]);const r=m.match(/Restituisci (\d[\d.]*,\d\d)/);return r?-num(r[1]):0};
 const editOpen=n=>!q(n,"#x-panel").hidden;
+/* dal 01/12 la differenza in contanti si paga come nel nuovo ordine: senza «Ricevuto» Salva non va avanti (l'avviso è sotto il campo, non in #x-msg) */
+async function editRic(n,v){const c=q(n,"#x-cash");if(c&&!c.hidden&&!q(n,"#x-ric").value)await type(n,"#x-ric",v)}
 async function openMore(n,k){const b=q(n,`#c-form .cmore[data-more="${k}"]`);if(b&&b.getAttribute("aria-expanded")==="false")await click(n,b)}
 
 /* ---------------- chi lavora stasera ---------------- */
@@ -477,14 +479,14 @@ async function specialAfterCreate(o,S){
       await selR("m");await selR("da");const a=await selR("a");const qn=Math.floor(rnd()*3);for(let i=0;i<qn;i++){const b=q(n,'#x-lines button[data-cfq="1"]:not([disabled])');if(b)await click(n,b)}
       if(/^Niente/.test(a)&&rnd()<.5){const sc=q(n,'#x-lines button[data-cfp="1"]');if(sc){await click(n,sc);STAT.scalati++}}
       const ok=q(n,'#x-lines button[data-cfok]:not([disabled])');if(ok){await click(n,ok);added++}else{const no=q(n,'#x-lines button[data-cfno]');if(no)await click(n,no)}}
-    if(added){await click(n,"#x-save");const m=await waitFor(()=>/Modifiche salvate|esaurit|ne restano|non|rifiut/i.test(modEsito(n))&&modEsito(n),3000,"esito modifica").catch(()=>modEsito(n));
+    if(added){await editRic(n,"50");await click(n,"#x-save");const m=await waitFor(()=>/Modifiche salvate|esaurit|ne restano|non|rifiut/i.test(modEsito(n))&&modEsito(n),3000,"esito modifica").catch(()=>modEsito(n));
       if(/Modifiche salvate/i.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
       if(/Modifiche salvate/i.test(m))STAT.cz.cambiModifica=(STAT.cz.cambiModifica||0)+added;else if(/esaurito|ne restano solo/.test(m))STAT.cz.cambiBloccati=(STAT.cz.cambiBloccati||0)+1;else STAT.czKo.push(`cambi con Modifica sul n. ${o.n}: «${m}»`)}
     if(editOpen(n))await click(n,"#x-close");queueFor[o.waiter].push(o.n)}
   if(S.checkNext){S.checkNext=false;check(o.n===S.burned+1,`Dopo l'annullo il numero ${S.burned} non viene riusato (nuovo: ${o.n})`)}
   if(k>=3&&!S.edited&&!o.asp&&o.waiter&&!o.split&&!o.offer){S.edited=true;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);
-    await click(o.cassa,await openRec(o.cassa,o.n));await addTile(o.cassa,"#x-sing","Bibita");await click(o.cassa,"#x-save");
+    await click(o.cassa,await openRec(o.cassa,o.n));await addTile(o.cassa,"#x-sing","Bibita");await editRic(o.cassa,"2");await click(o.cassa,"#x-save");
     const m=await waitFor(()=>/Modifiche salvate|non|Operazione/i.test(modEsito(o.cassa))&&modEsito(o.cassa),3000,"esito modifica").catch(()=>modEsito(o.cassa));
     check(/Modifiche salvate/i.test(m)&&modDelta(m)===2&&/Incassa \(/.test(m)&&!editOpen(o.cassa),`Modifica prima che il cameriere lo prenda: +1 Bibita sul n. ${o.n} → nel riquadro dell'ultimo ordine «Incassa 2,00 €»`,m);
     if(/Modifiche salvate/i.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
