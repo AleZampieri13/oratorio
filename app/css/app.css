@@ -490,6 +490,13 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .wpiatto .row{flex-wrap:nowrap;gap:6px;align-items:center}
 .lname{flex:1 1 140px;min-width:0;font-weight:700}
 .vrow .top .tog{flex:0 0 auto}
+/* Listino, menù: nome e prezzo con l'etichetta sopra; «Rimuovi» in basso, allineato ai campi */
+.lmtop{align-items:flex-end}
+.lmf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lmf.lmname{flex:1 1 140px}
+.lmf .lname{flex:0 0 auto;width:100%}
+/* «Pronto entro» vuoto: la regola sta sotto il campo, non dentro (sembrava un valore già scritto) */
+.lpmh{font-size:.82rem;color:var(--muted);text-transform:none}
 /* reparti: ↑ ↓ Rimuovi restano insieme su una riga anche al telefono, tasti da 44 px */
 .ract{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
 .ract .btn.small{min-height:44px;min-width:44px}

@@ -69,8 +69,8 @@ function renderListinoInner(){
   const L=S.L;
   if(!S.newMenu)S.newMenu=new Set();
   /* menù */
-  $("l-var").innerHTML=L.menu.length?L.menu.map(m=>`<div class="vrow"><div class="top"><input type="text" class="lname" id="lmn-${esc(m.id)}" value="${esc(m.nome)}" aria-label="Nome del menù">
-      <input type="text" inputmode="decimal" class="pricein" id="lmv-${esc(m.id)}" value="${euro(m.prezzo)}" placeholder="0,00" aria-label="Prezzo ${esc(m.nome)}">
+  $("l-var").innerHTML=L.menu.length?L.menu.map(m=>`<div class="vrow"><div class="top lmtop"><label class="lmf lmname"><span class="label">Nome del menù</span><input type="text" class="lname" id="lmn-${esc(m.id)}" value="${esc(m.nome)}"></label>
+      <label class="lmf"><span class="label">Prezzo (€)</span><input type="text" inputmode="decimal" class="pricein" id="lmv-${esc(m.id)}" value="${euro(m.prezzo)}" placeholder="0,00" aria-label="Prezzo ${esc(m.nome)} in euro"></label>
       <button class="btn danger small" data-delmenu="${esc(m.id)}">Rimuovi</button></div>
     <div class="chips">${L.piatti.map(p=>`<button class="tog" data-mp="${esc(m.id)}|${esc(p.id)}" aria-pressed="${m.piatti.includes(p.id)}">${esc(p.nome)}</button>`).join("")}</div>
     <div class="sub">${plur(m.piatti.length,"piatto","piatti")} per coperto</div></div>`).join("")
@@ -84,7 +84,7 @@ function renderListinoInner(){
       <div class="xf"><label><span class="label">Reparto</span><select id="lpr-${esc(p.id)}">${repOpts(p.rep)}</select></label>
         <label><span class="label">Prezzo da solo</span><input type="text" inputmode="decimal" id="lps-${esc(p.id)}" value="${euro(p.prezzo)}" placeholder="non si vende"></label>
         <label><span class="label">Da solo bambini</span><input type="text" inputmode="decimal" id="lpb-${esc(p.id)}" value="${euro(p.prezzoBimbi)}" placeholder="—"></label>
-        <label><span class="label">Pronto entro (min)</span><input type="number" inputmode="numeric" min="1" max="180" id="lpm-${esc(p.id)}" value="${p.min||""}" placeholder="${MIN_DEF}"></label>
+        <label><span class="label">Pronto entro (min)</span><input type="number" inputmode="numeric" min="1" max="180" id="lpm-${esc(p.id)}" value="${p.min||""}" aria-describedby="lpmh-${esc(p.id)}"><span class="lpmh" id="lpmh-${esc(p.id)}">vuoto = ${MIN_DEF} min</span></label>
         ${sceltaList(p)}</div></div>`).join("")
     :'<div class="empty">Nessun piatto. Aggiungine uno qui sotto.</div>';
   $("l-newprep").innerHTML=repOpts($("l-newprep").value||(L.reparti.find(r=>!r.bar)||L.reparti[0]||{}).id);

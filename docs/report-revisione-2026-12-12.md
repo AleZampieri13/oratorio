@@ -118,7 +118,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P2 – Il testo dice «i prezzi si salvano appena esci dal campo», ma sotto c'è anche «Salva prezzi menù»: non si capisce se va premuto. — fatto il 13/12
 - P2 – Reparti al telefono: «↑» in prima riga e «↓» in seconda, accanto a «Rimuovi» (al computer è tutto su una riga). — fatto il 13/12
 - P3 – «Bar (bar)» nell'elenco dei reparti; tasto «BAR» barrato sugli altri reparti: poco chiaro. — fatto il 13/12
-- P3 – Nome e prezzo del menù senza etichetta né «€»; «Pronto entro» vuoto mostra «15» in grigio, sembra già scritto.
+- P3 – Nome e prezzo del menù senza etichetta né «€»; «Pronto entro» vuoto mostra «15» in grigio, sembra già scritto. — fatto il 13/12
 
 **Persone e finestra del QR**
 - P2 – Master al telefono: le 8 schede stanno in una fila che scorre; Bar, Listino, Persone ed Evento sono fuori schermo e si vede solo «USC…» tagliato. Due righe come al computer, o un segno che si scorre. — fatto il 13/12
