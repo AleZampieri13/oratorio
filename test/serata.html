@@ -60,11 +60,13 @@ function addDev(name,label){return new Promise(res=>{const w=document.createElem
 const D=n=>F[n].contentDocument,W=n=>F[n].contentWindow;
 async function waitFor(fn,ms,what){const t0=performance.now();ms=ms||4000;while(performance.now()-t0<ms){try{const v=fn();if(v)return v}catch(e){}await sleep(25)}throw new Error("Tempo scaduto: "+(what||String(fn).slice(0,90)))}
 const q=(n,s)=>D(n).querySelector(s),qa=(n,s)=>[...D(n).querySelectorAll(s)];
-async function click(n,s){const e=typeof s==="string"?await waitFor(()=>q(n,s),3000,`[${n}] ${s}`):s;e.click();await sleep(STEP)}
+/* «tocca di nuovo» e le conferme di «Crea» valgono solo dopo CONFIRM_GAP ms dal primo tocco (come un dito vero): se un tasto è stato appena armato, aspetta */
+async function gapWait(n){try{const w=W(n),g=w.eval("typeof CONFIRM_GAP==='number'?CONFIRM_GAP:0");if(!g)return;const t=w.eval("Math.max(S.arm?S.arm.at:0,S.askT||0)"),left=t+g+30-Date.now();if(left>0)await sleep(left)}catch(_){}}
+async function click(n,s){const e=typeof s==="string"?await waitFor(()=>q(n,s),3000,`[${n}] ${s}`):s;await gapWait(n);e.click();await sleep(STEP)}
 /* in cassa al telefono l'elenco mostra solo gli ultimi ordini: gli altri stanno sotto «Tutti gli ordini», che si apre se serve */
 const recBtn=(n,num)=>q(n,`#c-recent button[data-open="${num}"]`)||q(n,`#c-hist button[data-open="${num}"]`);
 async function openRec(n,num){if(!recBtn(n,num)){const h=q(n,"#c-histbtn");if(h&&h.getAttribute("aria-expanded")!=="true"){h.click();await sleep(STEP)}}return waitFor(()=>recBtn(n,num),3000,`[${n}] ordine ${num} nell'elenco`)}
-async function clickText(n,s,t,starts){const e=await waitFor(()=>qa(n,s).find(b=>starts?b.textContent.trim().startsWith(t):b.textContent.trim()===t),3000,`[${n}] ${s} «${t}»`);e.click();await sleep(STEP)}
+async function clickText(n,s,t,starts){const e=await waitFor(()=>qa(n,s).find(b=>starts?b.textContent.trim().startsWith(t):b.textContent.trim()===t),3000,`[${n}] ${s} «${t}»`);await gapWait(n);e.click();await sleep(STEP)}
 async function type(n,s,v){const e=typeof s==="string"?await waitFor(()=>q(n,s),3000,`[${n}] ${s}`):s;e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));await sleep(STEP)}
 const txt=(n,s)=>{const e=q(n,s);return e?e.innerText.replace(/\s+/g," ").trim():""};
 /* ?emu=1: l'app vera collegata all'emulatore di Firebase, con le regole vere del database */
@@ -500,7 +502,7 @@ async function specialAfterCreate(o,S){
     check(btn&&btn.textContent==="Correggi",`Appena ${o.waiter.slice(2)} prende il n. ${o.n}, in cassa «Modifica» diventa «Correggi»`,btn&&btn.textContent);
     // rettifica: nessuna portata ancora chiamata → si può togliere un coperto
     if(o.menu&&o.menu.Standard>1||o.pren){await type(o.cassa,"#c-opennum",String(o.n));await click(o.cassa,"#c-open");
-      check(/l'ha (già )?preso/.test(txt(o.cassa,"#x-lockmsg"))&&!q(o.cassa,"#x-fix").hidden&&q(o.cassa,"#x-body").hidden,"La cassa vede chi l'ha preso e il pannello di rettifica (non la modifica)");
+      check(/già preso|già in cucina/.test(txt(o.cassa,"#x-lockmsg"))&&!q(o.cassa,"#x-fix").hidden&&q(o.cassa,"#x-body").hidden,"La cassa vede chi l'ha preso e il pannello di rettifica (non la modifica)");
       const minus=q(o.cassa,'#x-fix button[data-fq][data-d="-1"]');
       if(minus){const m0=db().ordini[o.n];await click(o.cassa,minus);const sugg=eur(q(o.cassa,"#x-fixamt").value.replace(".",","));
         await click(o.cassa,"#x-fixsave");const m1=db().ordini[o.n];const amt=r2((m0.incassato||0)-(m1.incassato||0));
