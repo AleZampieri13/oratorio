@@ -268,7 +268,9 @@ function renderJoin(){
   if(!ws.length){box.innerHTML='<div class="empty">Nessun cameriere in elenco. Chiedi al capo camerieri.</div>';return}
   const groups=[...fileList().map(f=>({nome:f.nome,us:ws.filter(u=>u.fila===f.id)})),{nome:"Senza fila",us:ws.filter(u=>!fileList().some(f=>f.id===u.fila))}].filter(g=>g.us.length);
   box.innerHTML=groups.map(g=>`<div class="stack"><span class="label">${esc(g.nome)}</span><div class="grp">${g.us.sort((a,b)=>a.nome.localeCompare(b.nome)).map(u=>{const busy=!!u.entrato&&!myTok(u);
-    return `<button data-juid="${esc(u.id)}" ${busy?"disabled":""}>${esc(u.nome)}${busy?" · in uso":""}</button>`}).join("")}</div></div>`).join("");
+    return `<button data-juid="${esc(u.id)}" ${busy?"disabled":""}>${esc(u.nome)}${busy?" · in uso":""}</button>`}).join("")}</div></div>`).join("")
+    /* basta un nome «in uso» per dire come sbloccarlo: «Libera» è nella scheda Camerieri del capo (e Persone del master) */
+    +(ws.some(u=>!!u.entrato&&!myTok(u))?'<p class="hint">Il tuo nome è «in uso»? Chiedi al capo camerieri di toccare «Libera» accanto al tuo nome.</p>':"");
 }
 $("j-pin").addEventListener("click",()=>{lsSet("joinmode",null);lsSet("joincode",null);S.joinCode=null;renderGate()});
 $("j-list").addEventListener("click",async e=>{
