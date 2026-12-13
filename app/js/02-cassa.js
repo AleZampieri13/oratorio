@@ -213,14 +213,17 @@ function paintBar(){
   const bar=$("c-bar"),ed=editBar(),w=$("c-last-wrap"),d=!ed&&!w.hidden&&S.lastNum!=null&&S.barDone,t=S.barTot,x=S.xBar;let h="";
   if(ed){if(x)h=`<span class="cb-n"><small>Ordine</small>${esc(String(S.editOrder))}</span>`+(x.v!=null?`<span class="cb-v ${x.k}"><small>${esc(x.l)}</small>${money(x.v)}</span>`:`<span class="cb-t">${esc(x.l)}</span>`)+`<span class="cb-go">Salva</span>`}
   else if(d)h=d.txt?`<span class="cb-t">${esc(d.txt)}</span>`:`<span class="cb-n"><small>Ordine</small>${d.n}</span>`+(d.v!=null?`<span class="cb-v ${d.k}"><small>${esc(d.l)}</small>${money(d.v)}</span>`:d.l?`<span class="cb-t">${esc(d.l)}</span>`:"");
-  else if(t&&t.txt)h=`<span class="cb-c">${esc(t.txt)}</span><span class="cb-tot">${money(t.v)}</span><span class="cb-go">Paga</span>`;
+  else if(t&&t.txt)h=`<span class="cb-c">${esc(t.txt)}</span><span class="cb-tot">${money(t.v)}</span><span class="cb-go">Al conto ↓</span>`;
   bar.dataset.done=d?"1":"";bar.dataset.edit=ed?"1":"";
   if(bar.dataset.h!==h){bar.innerHTML=h;bar.dataset.h=h}
   bar.hidden=!h||!PHONE.matches||(!ed&&$("c-form").hidden)||$("p-cassa").hidden||onScreen(barTarget(!!d));
 }
 $("c-bar").addEventListener("click",()=>{const d=$("c-bar").dataset.done==="1";
   if($("c-bar").dataset.edit==="1"){$("x-right").scrollIntoView({behavior:scrollHow(),block:"end"});return}
-  (d?$("c-last-wrap"):$("c-right")).scrollIntoView({behavior:scrollHow(),block:d?"center":"end"})});
+  if(d){$("c-last-wrap").scrollIntoView({behavior:scrollHow(),block:"center"});return}
+  /* «Al conto»: il conto (totale, Contanti/POS, Ricevuto) in cima allo schermo, «Crea» sotto; il fuoco sul pagamento scelto, senza aprire la tastiera */
+  const pb=$("c-paybox");if(pb.hidden){$("c-right").scrollIntoView({behavior:scrollHow(),block:"end"});return}
+  pb.scrollIntoView({behavior:scrollHow(),block:"start"});const sel=$("c-pay").querySelector('[aria-pressed="true"]');if(sel&&!$("c-one").hidden)sel.focus({preventScroll:true})});
 {let raf=0;const q=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintBar()})};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);PHONE.addEventListener("change",q)}
 const toTop=()=>scrollTo({top:0,behavior:scrollHow()});
 $("c-ric").addEventListener("input",()=>{$("c-ric").classList.remove("bad");if($("c-msg").textContent==="Scrivi quanto ti ha dato il cliente.")$("c-msg").textContent=""});
@@ -278,17 +281,16 @@ function cambiHtml(pre,qty,cc){
       <div class="stepper"><span class="name">Per quante persone</span><span class="ctl"><button type="button" data-cfq="-1" ${F.q>1?"":"disabled"} aria-label="Una persona in meno">−</button><output>${F.q}</output><button type="button" data-cfq="1" ${F.q<free?"":"disabled"} aria-label="Una persona in più">+</button></span></div>
       <div class="row"><button type="button" class="btn primary" data-cfok="1">Aggiungi il cambio</button><button type="button" class="btn" data-cfno="1">Chiudi</button></div></div>`}
   return `<div class="cambi">${cc.length?`<span class="label">Cambi nel menù (il prezzo resta quello del menù)</span>${list}`:""}
-    ${form||(can?`<button type="button" class="btn small" data-cadd="1" style="align-self:flex-start">+ Cambia o togli un piatto del menù</button>`:"")}</div>`;
+    ${form||(can?`<button type="button" class="btn small rcambia" data-cadd="1">Cambia o togli un piatto</button>`:"")}</div>`;
 }
 function cambiState(pre){return pre==="c"?{qty:S.qty,get:()=>S.cambi,set:v=>{S.cambi=v},render:renderSteppers}:{qty:S.eqty,get:()=>S.ecambi,set:v=>{S.ecambi=v},render:renderEditSteppers}}
-/* scontrino: una riga per ogni menù e piatto da solo, col «−»; sotto i menù «Cambia piatto» e i cambi fatti */
+/* scontrino: una riga per ogni menù e piatto da solo, col «−»; sotto i menù i cambi fatti e un solo «Cambia o togli un piatto» */
 function receiptHtml(pre,qty,sqty,cc){
-  const rr=buildRighe(qty),ss=buildSingoli(sqty||{}),open=S.cf&&S.cf.pre===pre;
+  const rr=buildRighe(qty),ss=buildSingoli(sqty||{});
   if(!rr.length&&!ss.length)return pre==="c"&&S.clearSnap?`<div class="rclear"><span class="sub">Ordine svuotato.</span><button type="button" class="btn small" data-unclear="1">Rimetti tutto</button></div>`
     :`<p class="rempty">Tocca un piatto per aggiungerlo</p>`;
   const line=(k,q,nome,amt)=>`<div class="rline"><span class="rn"><b>${q} ×</b> ${esc(nome)}</span><span class="ra">${amt}</span><button type="button" class="rminus" data-rm="${esc(k)}" aria-label="Togli ${esc(nome)}">−</button></div>`;
-  const can=m=>menuPiatti(m).some(p=>cambiFree(qty,cc,m,p.id)>0);
-  return rr.map(r=>line("m:"+r.id,r.qta,r.nome,money(r2(r.qta*(r.prezzo||0))))+(!open&&can(r.id)?`<button type="button" class="btn small rcambia" data-cadd="1" data-m="${esc(r.id)}">Cambia piatto</button>`:"")).join("")
+  return rr.map(r=>line("m:"+r.id,r.qta,r.nome,money(r2(r.qta*(r.prezzo||0))))).join("")
     +(rr.length?cambiHtml(pre,qty,cc):"")
     +ss.map(x=>line("s:"+x.pid+"|"+x.k,x.qta,x.nome,money(r2(x.qta*(x.prezzo||0))))).join("")
     +(pre==="c"?`<div class="rclear"><button type="button" class="btn small rclear-b" data-clear="1">Svuota</button></div>`:"");
@@ -334,7 +336,9 @@ function renderSteppers(){
 /* Coperti del nuovo ordine: seguono i menù finché il cassiere non li cambia a mano (− / + o scrivendo) */
 function copMenu(){return S.varianti.reduce((a,v)=>a+(S.qty[v.id]||0),0)}
 function copNow(){return S.copHand?S.cop:copMenu()}
-function paintCop(){const n=copNow(),i=$("c-cop");if(document.activeElement!==i)i.value=n;$("c-coprow").querySelector('button[data-cop="-1"]').disabled=!(n>0)}
+function paintCop(){const n=copNow(),m=copMenu(),i=$("c-cop");if(document.activeElement!==i)i.value=n;$("c-coprow").querySelector('button[data-cop="-1"]').disabled=!(n>0);
+  /* la nota compare solo quando i coperti non sono più quelli contati dai menù */
+  const hint=$("c-cop-hint");hint.hidden=n===m;if(n!==m)hint.textContent=`Coperti cambiati a mano: dai menù sarebbero ${m}.`}
 $("c-coprow").addEventListener("click",e=>{const b=e.target.closest("button[data-cop]");if(!b)return;
   S.cop=Math.max(0,copNow()+Number(b.dataset.cop));S.copHand=true;hideDone();$("c-cop").value=S.cop;paintCop()});
 $("c-cop").addEventListener("input",e=>{const v=copParse(e.target.value);if(v==null)S.copHand=false;else{S.cop=v;S.copHand=true}hideDone()});
@@ -461,11 +465,13 @@ function recentRow(o,when){return `<div class="li plain rec"><span class="n">${o
     <span class="rname">${o.nome?`<b>${esc(o.nome)}</b>`:""}</span><span class="recact">${recentBtn(o)}</span>
     <div class="rbody"><div class="chips">${o.asporto?'<span class="pill asp">Asporto</span>':""}${righeChips(righe(o))}${singChips(singoli(o))}${cambiChips(cambi(o))}</div>${dots(o)}${payTxt(o)?`<div class="sub">${payTxt(o)}</div>`:""}${when&&o.creato?`<div class="sub">alle ${fmtTime(o.creato)}${o.creatoDa?" · "+esc(o.creatoDa):""}</div>`:""}</div></div>`}
 function renderRecent(){
-  const all=ordersArr().sort((a,b)=>b.numero-a.numero),list=all.slice(0,15),old=all.slice(15);
-  $("c-recent").innerHTML=list.length?list.map(o=>recentRow(o)).join(""):'<div class="empty">Nessun ordine.</div>';
-  /* storico: gli ordini più vecchi, sotto i 15 recenti */
-  histBox("c",old.length,`${old.length} ${old.length===1?"ordine":"ordini"} più vecchi`,()=>old.map(o=>recentRow(o,true)).join(""));
+  /* al telefono solo gli ultimi 5 (la pagina resta corta); gli altri sotto «Tutti gli ordini» */
+  const k=PHONE.matches?5:15,all=ordersArr().sort((a,b)=>b.numero-a.numero),list=all.slice(0,k),old=all.slice(k);
+  const h=list.length?list.map(o=>recentRow(o)).join(""):'<div class="empty">Nessun ordine.</div>';
+  if($("c-recent").dataset.h!==h){$("c-recent").innerHTML=h;$("c-recent").dataset.h=h}
+  histBox("c",old.length,`altri ${old.length} ${old.length===1?"ordine":"ordini"}`,()=>old.map(o=>recentRow(o,true)).join(""),"Tutti gli ordini");
 }
+PHONE.addEventListener("change",()=>{if(S.role==="cassa")renderRecent()});
 $("c-recent").addEventListener("click",e=>{const b=e.target.closest("button[data-open]");if(b)openEdit(Number(b.dataset.open))});
 $("c-hist").addEventListener("click",e=>{const b=e.target.closest("button[data-open]");if(b)openEdit(Number(b.dataset.open))});
 function openTyped(){const n=parseInt($("c-opennum").value,10);if(!(n>0)){$("c-opennum").focus();return}$("c-opennum").value="";openEdit(n)}
@@ -499,7 +505,11 @@ function renderMine(){
   paintDPay();
   const show=S.me&&(hasRole(S.me,"cassa")||hasRole(S.me,"master"));$("c-mine-panel").hidden=!show;if(!show)return;
   const t=payTotals(o=>o.creatoDaId===S.me.id,d=>d.daId===S.me.id),c=postCalc(S.me.id);
-  $("c-mine").innerHTML=`Contanti <b>${money(t.contanti)}</b> · POS <b>${money(t.pos)}</b> · Offerte <b>${money(t.offerte)}</b>${t.offerti>0?` · Pagati da altri <b>${money(t.offerti)}</b>`:""} · Nel cassetto <b>${money(c.attesi)}</b>`;
+  /* tre riquadri: quanto deve esserci nel cassetto (il più grande), contanti e POS incassati; sotto, in piccolo, offerte e pagati da altri */
+  const tile=(l,v,k)=>`<div class="mtile${k?" "+k:""}"><small>${l}</small><b>${money(v)}</b></div>`;
+  const h=tile("Nel cassetto",c.attesi,"main")+tile("Contanti",t.contanti)+tile("POS",t.pos);
+  if($("c-mine").dataset.h!==h){$("c-mine").innerHTML=h;$("c-mine").dataset.h=h}
+  $("c-mine-sub").textContent=`Di cui offerte ${money(t.offerte)}`+(t.offerti>0?` · Pagati da altri ${money(t.offerti)} (non in cassa)`:"");
 }
 $("c-fondo-save").addEventListener("click",()=>{if(!S.me||!hasRole(S.me,"master"))return;savePost(S.me.id,$("c-fondo").value).then(()=>{$("c-fondo-save").textContent="Salvato";setTimeout(()=>{$("c-fondo-save").textContent="Salva"},1500);schedule()})});
 

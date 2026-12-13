@@ -136,7 +136,7 @@
           <button type="button" class="cmore" data-more="asp" aria-pressed="false" aria-controls="c-asp-row">+ Asporto</button>
           <div class="stepper coprow" id="c-coprow"><label class="name" for="c-cop">Coperti</label><span class="ctl"><button type="button" data-cop="-1" aria-label="Un coperto in meno">−</button><input type="text" id="c-cop" class="copin" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button type="button" data-cop="1" aria-label="Un coperto in più">+</button></span></div>
         </div>
-        <p class="hint" id="c-cop-hint">Persone a tavola, contate dai menù: cambia il numero se serve.</p>
+        <p class="hint" id="c-cop-hint" aria-live="polite" hidden></p>
         <textarea id="c-note" placeholder="Note per la cucina (allergie, intolleranze…)" aria-label="Note per la cucina" hidden></textarea>
         <label class="check" id="c-asp-lbl" hidden><input type="checkbox" id="c-asp"> Da asporto</label>
         <div class="payrow" id="c-asp-row" hidden><span class="label">In cucina</span><span class="seg big" id="c-aspmode"><button data-m="subito">Subito</button><button data-m="cameriere">Lo chiama un cameriere</button></span></div>
@@ -212,17 +212,21 @@
           <div class="list" id="c-asplist"></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Ordini</h2><button class="btn small" id="d-toggle">+ Offerta senza ordine</button></div>
+          <h2>Ordini</h2>
+          <div class="row"><input type="number" id="c-opennum" inputmode="numeric" min="1" placeholder="N. da modificare" aria-label="Numero dell'ordine da modificare"><button class="btn" id="c-open">Apri</button></div>
+          <div class="list" id="c-recent"></div>
+        </div>
+        <!-- cassetto: i soldi di questa cassa in riquadri, e l'offerta senza ordine (soldi che entrano senza piatti) -->
+        <div class="panel" id="c-drawer">
+          <div class="panel-head"><h2>Cassetto</h2><button class="btn small" id="d-toggle">+ Offerta senza ordine</button></div>
           <div class="stack" id="d-panel" hidden>
             <div class="row"><input type="text" id="d-amt" inputmode="decimal" placeholder="Offerta €" class="pricein">
               <span class="seg big" id="d-pay"><button data-pay="contanti">Contanti</button><button data-pay="pos">POS</button></span>
               <button class="btn primary" id="d-go">Registra</button></div>
             <div class="msg" id="d-msg"></div>
           </div>
-          <div class="mineline" id="c-mine-panel" hidden><span id="c-mine"></span><span id="c-mine-n" hidden></span><span id="c-fondo-ro" hidden></span>
-            <span id="c-fondo-row" hidden><input type="text" id="c-fondo"><button id="c-fondo-save">Salva</button></span><span id="c-attesi" hidden></span></div>
-          <div class="row"><input type="number" id="c-opennum" inputmode="numeric" min="1" placeholder="N. da modificare" aria-label="Numero dell'ordine da modificare"><button class="btn" id="c-open">Apri</button></div>
-          <div class="list" id="c-recent"></div>
+          <div id="c-mine-panel" hidden><div class="mtiles" id="c-mine"></div><p class="sub" id="c-mine-sub"></p>
+            <span id="c-fondo-row" hidden><input type="text" id="c-fondo"><button id="c-fondo-save">Salva</button></span></div>
         </div>
     </div>
     <div class="stack" id="c-histbox" hidden><button type="button" class="btn histbtn" id="c-histbtn" data-hist="c" aria-expanded="false" aria-controls="c-hist"></button><div class="list" id="c-hist" hidden></div></div>

@@ -371,8 +371,14 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .done-resto small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .paybox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .paybox .totline{padding:0}
-.mineline{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.mineline b{color:var(--ink)}
+/* cassetto: «Nel cassetto» grande su tutta la riga, sotto Contanti e POS; offerte e pagati da altri in piccolo */
+.mtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mtile{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.mtile small{font-weight:700;color:var(--muted)}
+.mtile b{font:800 1.35rem/1.1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.mtile.main{grid-column:1/-1;border:2px solid var(--accent)}
+.mtile.main b{font-size:1.9rem}
+#c-mine-sub{margin:8px 0 0;font-variant-numeric:tabular-nums}
 .toast{display:flex;align-items:center;gap:10px;justify-content:space-between;cursor:pointer;width:min(560px,calc(100% - 32px));text-align:left}
 .toast .tbtn{background:var(--bg);color:var(--ink);border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;flex:0 0 auto}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;background:var(--ready);color:var(--bg);font-weight:700;padding:14px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
@@ -657,9 +663,11 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .rclear-b{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
 #c-lines .cambi,#x-lines .cambi{margin:4px 0}
 #c-lines .cambi .li,#x-lines .cambi .li{grid-template-columns:minmax(0,1fr) auto;padding:4px 0 4px 12px}
-/* nello scontrino il cambio sta già sotto il suo menù: niente titolo né secondo tasto per aprire il modulo */
-#c-lines .cambi>.label,#c-lines .cambi>button[data-cadd],#x-lines .cambi>.label,#x-lines .cambi>button[data-cadd]{display:none}
+/* nello scontrino il cambio sta già sotto i menù: niente titolo; un solo tasto «Cambia o togli un piatto» per tutti i menù */
+#c-lines .cambi>.label,#x-lines .cambi>.label{display:none}
 #c-paybox{border:0;border-top:2px solid var(--line);border-radius:0;padding:10px 0 0}
+/* «Al conto» lo porta sotto la testata fissa */
+#c-paybox{scroll-margin-top:calc(var(--hh) + env(safe-area-inset-top,0px) + 8px)}
 #p-cassa #c-total b,#p-cassa #x-total b{font:800 2.3rem/1.1 var(--f-display)}
 #x-total .paid{color:var(--muted);padding-bottom:2px;border-bottom:1px dashed var(--line)}
 #x-total .paid .amt{font:700 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
@@ -719,9 +727,9 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   .cbar[data-edit="1"] .cb-go{background:var(--edit);color:var(--edit-ink)}
   .cbar[data-edit="1"] .cb-v.in{color:var(--edit)}
   .cbar small{display:block;font:700 .94rem var(--f-body);letter-spacing:.07em;color:var(--muted)}
-  .cb-c{flex:1 1 auto;min-width:0;font-weight:700}
+  .cb-c{flex:1 1 auto;min-width:0;font-weight:700;font-size:.92rem;line-height:1.15}
   .cb-tot{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .cb-go{flex:0 0 auto;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800}
+  .cb-go{flex:0 0 auto;padding:10px 12px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800}
   .cb-n{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}
   .cb-v{margin-left:auto;text-align:right;font:800 2.3rem/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ready);white-space:nowrap}
   .cb-v.in{color:var(--accent)} .cb-v.give,.cb-v.give small{color:var(--call)}

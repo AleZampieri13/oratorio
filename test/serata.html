@@ -61,6 +61,9 @@ const D=n=>F[n].contentDocument,W=n=>F[n].contentWindow;
 async function waitFor(fn,ms,what){const t0=performance.now();ms=ms||4000;while(performance.now()-t0<ms){try{const v=fn();if(v)return v}catch(e){}await sleep(25)}throw new Error("Tempo scaduto: "+(what||String(fn).slice(0,90)))}
 const q=(n,s)=>D(n).querySelector(s),qa=(n,s)=>[...D(n).querySelectorAll(s)];
 async function click(n,s){const e=typeof s==="string"?await waitFor(()=>q(n,s),3000,`[${n}] ${s}`):s;e.click();await sleep(STEP)}
+/* in cassa al telefono l'elenco mostra solo gli ultimi ordini: gli altri stanno sotto «Tutti gli ordini», che si apre se serve */
+const recBtn=(n,num)=>q(n,`#c-recent button[data-open="${num}"]`)||q(n,`#c-hist button[data-open="${num}"]`);
+async function openRec(n,num){if(!recBtn(n,num)){const h=q(n,"#c-histbtn");if(h&&h.getAttribute("aria-expanded")!=="true"){h.click();await sleep(STEP)}}return waitFor(()=>recBtn(n,num),3000,`[${n}] ordine ${num} nell'elenco`)}
 async function clickText(n,s,t,starts){const e=await waitFor(()=>qa(n,s).find(b=>starts?b.textContent.trim().startsWith(t):b.textContent.trim()===t),3000,`[${n}] ${s} «${t}»`);e.click();await sleep(STEP)}
 async function type(n,s,v){const e=typeof s==="string"?await waitFor(()=>q(n,s),3000,`[${n}] ${s}`):s;e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));await sleep(STEP)}
 const txt=(n,s)=>{const e=q(n,s);return e?e.innerText.replace(/\s+/g," ").trim():""};
@@ -465,7 +468,7 @@ async function specialAfterCreate(o,S){
   /* caos: cambi nel menù casuali aggiunti con «Modifica» prima che il cameriere prenda l'ordine (menù, piatto, al posto di, quanti, Scala) */
   if(CAOS&&k>=4&&!o.asp&&!o.pren&&o.waiter&&!o.split&&!o.offer&&rnd()<.8){const n=o.cassa;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);
-    await click(n,`#c-recent button[data-open="${o.n}"]`);await waitFor(()=>q(n,"#x-lines button[data-cadd]"),3000,"cambi in modifica").catch(()=>null);
+    await click(n,await openRec(n,o.n));await waitFor(()=>q(n,"#x-lines button[data-cadd]"),3000,"cambi in modifica").catch(()=>null);
     const selR=async f=>{const e=q(n,`#x-lines select[data-cf="${f}"]`);if(!e)return "";const ops=[...e.options].filter(x=>x.value!==""&&!x.disabled);if(!ops.length)return "";const op=pick(ops);e.value=op.value;e.dispatchEvent(new Event("change",{bubbles:true}));await sleep(STEP);return op.textContent};
     let added=0;const nC=1+(rnd()<.4?1:0)+(ESTREMO&&rnd()<.5?1:0);
     for(let c=0;c<nC;c++){const add=q(n,"#x-lines button[data-cadd]");if(!add)break;await click(n,add);
@@ -479,7 +482,7 @@ async function specialAfterCreate(o,S){
   if(S.checkNext){S.checkNext=false;check(o.n===S.burned+1,`Dopo l'annullo il numero ${S.burned} non viene riusato (nuovo: ${o.n})`)}
   if(k>=3&&!S.edited&&!o.asp&&o.waiter&&!o.split&&!o.offer){S.edited=true;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);
-    await click(o.cassa,`#c-recent button[data-open="${o.n}"]`);await addTile(o.cassa,"#x-sing","Bibita");await click(o.cassa,"#x-save");
+    await click(o.cassa,await openRec(o.cassa,o.n));await addTile(o.cassa,"#x-sing","Bibita");await click(o.cassa,"#x-save");
     const m=await waitFor(()=>/Modifiche salvate|non|Operazione/i.test(modEsito(o.cassa))&&modEsito(o.cassa),3000,"esito modifica").catch(()=>modEsito(o.cassa));
     check(/Modifiche salvate/i.test(m)&&modDelta(m)===2&&/Incassa \(/.test(m)&&!editOpen(o.cassa),`Modifica prima che il cameriere lo prenda: +1 Bibita sul n. ${o.n} → nel riquadro dell'ultimo ordine «Incassa 2,00 €»`,m);
     if(/Modifiche salvate/i.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
@@ -493,11 +496,11 @@ async function specialAfterCreate(o,S){
     else check(false,"Annullo entro un minuto: manca il pulsante")}
   else if(k>=8&&!S.lock&&o.waiter&&!o.asp&&!o.split&&!o.offer){S.lock=true;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);await sleep(STEP*2);await waiterAdd(o.waiter,o.n);await sleep(STEP*2);
-    const btn=q(o.cassa,`#c-recent button[data-open="${o.n}"]`);
+    const btn=await openRec(o.cassa,o.n).catch(()=>null);
     check(btn&&btn.textContent==="Correggi",`Appena ${o.waiter.slice(2)} prende il n. ${o.n}, in cassa «Modifica» diventa «Correggi»`,btn&&btn.textContent);
     // rettifica: nessuna portata ancora chiamata → si può togliere un coperto
     if(o.menu&&o.menu.Standard>1||o.pren){await type(o.cassa,"#c-opennum",String(o.n));await click(o.cassa,"#c-open");
-      check(/l'ha preso/.test(txt(o.cassa,"#x-lockmsg"))&&!q(o.cassa,"#x-fix").hidden&&q(o.cassa,"#x-body").hidden,"La cassa vede chi l'ha preso e il pannello di rettifica (non la modifica)");
+      check(/l'ha (già )?preso/.test(txt(o.cassa,"#x-lockmsg"))&&!q(o.cassa,"#x-fix").hidden&&q(o.cassa,"#x-body").hidden,"La cassa vede chi l'ha preso e il pannello di rettifica (non la modifica)");
       const minus=q(o.cassa,'#x-fix button[data-fq][data-d="-1"]');
       if(minus){const m0=db().ordini[o.n];await click(o.cassa,minus);const sugg=eur(q(o.cassa,"#x-fixamt").value.replace(".",","));
         await click(o.cassa,"#x-fixsave");const m1=db().ordini[o.n];const amt=r2((m0.incassato||0)-(m1.incassato||0));
@@ -602,8 +605,8 @@ async function closing(){
   const busy=screens.filter(([d,s,re])=>!re.test(txt(d,s))).map(([d,s])=>`${d}: ${txt(d,s).slice(0,120)}`);
   check(!busy.length,"Cucine, bar e uscita: niente in coda a fine serata",busy.join(" | "));
   {const hs=[["primo","k"],["bar","b"],["uscita","o"],[CASSE[0].dev,"c"]],res=[];
-   for(const [d,p] of hs){const bt=q(d,`#${p}-histbtn`);if(!bt||q(d,`#${p}-histbox`).hidden){res.push(`${d}: manca`);continue}await click(d,bt);await sleep(80);
-     const n=qa(d,`#${p}-hist .li`).length;res.push(`${d}: ${n}`);if(!n)res.push("vuoto");await click(d,q(d,`#${p}-histbtn`))}
+   for(const [d,p] of hs){const bt=q(d,`#${p}-histbtn`);if(!bt||q(d,`#${p}-histbox`).hidden){res.push(`${d}: manca`);continue}const was=bt.getAttribute("aria-expanded")==="true";if(!was)await click(d,bt);await sleep(80);
+     const n=qa(d,`#${p}-hist .li`).length;res.push(`${d}: ${n}`);if(!n)res.push("vuoto");if(!was)await click(d,q(d,`#${p}-histbtn`))}
    check(!res.some(x=>/manca|vuoto/.test(x)),`Storico in fondo a cassa, cucina, bar e uscita (righe: ${res.join(", ")})`)}
   {const W_=W("master"),pasta=W_.eval(`S.portate.find(p=>p.nome==="Pasta").id`),withC=vals(db().ordini).filter(o=>vals(o.cambi).length);
    const okf=o=>W_.eval(`(()=>{const o=orderByNum(${o.numero}),cc=cambi(o),pz=cc.filter(c=>c.da==="p-primo").reduce((a,c)=>a+c.q,0),pa=cc.filter(c=>c.a==="${pasta}").reduce((a,c)=>a+c.q,0),
