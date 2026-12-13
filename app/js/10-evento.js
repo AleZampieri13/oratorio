@@ -195,7 +195,20 @@ function exportExcel(title){
   const fname=title?`riepilogo-${String(title).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||stamp}.xlsx`:`riepilogo-oratorio-${stamp}.xlsx`;
   try{XLSX.writeFile(wb,fname);m.className="msg ok";m.textContent="Excel scaricato.";return true}catch(e){m.className="msg err";m.textContent="Download non riuscito su questo dispositivo: prova da un computer.";return false}
 }
-$("e-reset").addEventListener("click",()=>{$("e-reset-row").hidden=true;$("e-confirm-row").hidden=false});
+/* prima di archiviare: quello che è rimasto aperto (piatti non ancora in tavola, casse senza «Contati») */
+function openLeft(){
+  const ord=ordersArr().filter(o=>orderCourses(o).some(c=>c.p.stato!=="servita")).length;
+  const casse=postIds().filter(id=>{const c=postCalc(id);return c.contato==null&&(c.n>0||c.libere>0||c.fondo>0)}).length;
+  return {ord,casse};
+}
+function resetWarnText({ord,casse}){
+  const a=ord?(ord===1?"1 ordine non finito":ord+" ordini non finiti"):"",b=casse?(casse===1?"1 cassa non contata":casse+" casse non contate"):"";
+  if(!a&&!b)return "";
+  return `Attenzione: ${(ord||casse)===1?"c'è":"ci sono"} ancora ${[a,b].filter(Boolean).join(" e ")}.`
+    +(b?" I contanti si contano in «Chiusura cassa», qui sopra.":"")+" Se archivi adesso, la serata si chiude così com'è.";
+}
+$("e-reset").addEventListener("click",()=>{const w=$("e-reset-warn"),t=resetWarnText(openLeft());w.textContent=t;w.hidden=!t;
+  $("e-reset-row").hidden=true;$("e-confirm-row").hidden=false});
 $("e-reset-no").addEventListener("click",()=>{$("e-reset-row").hidden=false;$("e-confirm-row").hidden=true});
 $("e-reset-save").addEventListener("click",async()=>{
   const m=$("e-reset-msg");

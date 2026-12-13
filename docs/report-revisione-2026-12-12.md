@@ -127,7 +127,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 
 **Evento e archivio**
 - **P1 – Il «Totale» non torna dopo una rettifica.** Ordine 2: «tolto Torta, restituiti 3,00 €» → incassato 15 €, ma `importo` resta 18 €. Così il Totale del Riepilogo è 2.698 €, 3 € più di incassato + pagati da altri (2.564 + 131 = 2.695). Da guardare in `saveFix` (02-cassa.js, ~riga 680): l'importo ricalcolato dal menù non toglie il piatto tolto. La serata simulata non lo controlla. — fatto il 13/12
-- **P1 – «Nuovo evento» non avvisa se la serata è ancora aperta.** Archiviata a metà servizio (79 piatti da chiamare, casse non contate) senza una parola. Aggiungere: «Ci sono ancora N ordini non finiti e M casse non contate».
+- **P1 – «Nuovo evento» non avvisa se la serata è ancora aperta.** Archiviata a metà servizio (79 piatti da chiamare, casse non contate) senza una parola. Aggiungere: «Ci sono ancora N ordini non finiti e M casse non contate». — fatto il 13/12
 - P2 – Due «incassati» diversi nella stessa pagina: Riepilogo «Incassato in cassa 2.564 €» (senza offerte), Chiusura cassa «Contanti 1.521 + POS 1.104 = 2.625 €» (con le offerte 61 €). Dirlo nelle etichette.
 - P2 – Riepilogo: in alto i piatti contano le porzioni (Pizzoccheri 165), la tabella sotto conta le portate per ordine (Pizzoccheri 55 portati): stessi nomi, numeri che non c'entrano. Scrivere «porzioni» e «ordini».
 - P3 – Cifre senza punto delle migliaia (2564,00 €).
