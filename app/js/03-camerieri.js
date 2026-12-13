@@ -208,7 +208,9 @@ function cardAction(G){
   const left=cs.filter(isTodo).length;
   if(!cs.length)return out.join("")||`<div class="wait big ok">Finito</div>`;
   if(cs.every(c=>c.p.stato==="servita")&&!out.length)out.push(`<div class="wait big ok">Finito</div>`);
-  if(left)out.push(`<div class="sub wleft">Da chiamare: ${[...new Map(cs.filter(isTodo).map(c=>[kBase(c.k),c])).values()].map(c=>`<b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b>`).join(", ")}</div>`);
+  /* il lettore di schermo legge la frase intera (i nomi colorati sono pezzi separati: alcuni li saltavano) */
+  if(left){const nm=[...new Map(cs.filter(isTodo).map(c=>[kBase(c.k),c])).values()];
+    out.push(`<div class="sub wleft"><span class="sr">Da chiamare: ${esc(nm.map(c=>c.l).join(", "))}</span><span aria-hidden="true">Da chiamare: ${nm.map(c=>`<b class="pt" style="${pcv(c.k)}">${esc(c.l)}</b>`).join(", ")}</span></div>`)}
   const rOf=r=>repOfC(r.its[0].o,r.its[0].c),reps=[];rws.forEach(r=>{const x=rOf(r);if(!reps.includes(x))reps.push(x)});
   let cur=S.wTab[gk];if(!reps.includes(cur))cur=reps.find(x=>rws.some(r=>rOf(r)===x&&r.st==="attesa"))||reps[0];
   const tabs=reps.length>1?`<div class="rtabs" role="tablist">${reps.map(r=>{const rc=rws.filter(x=>rOf(x)===r),todo=rc.some(x=>x.st==="attesa"),ok=rc.every(x=>x.st==="servita");
@@ -230,7 +232,7 @@ function wRowM(gk,r,act,dis){const st=r.st,q=itsQ(r.its),a=esc(itsAttr(r.its));l
   else{const t=Math.max(...r.its.map(x=>x.c.p.t||0));right=`<span class="pill wait">portato ✓</span>${act&&t&&Date.now()-t<3*60000?`<button class="btn small" ${dis} data-unservem="${a}">Non portato</button>`:""}`}
   const sx=scTxt(scMerge(r.its.map(x=>x.c.p))),scx=st==="attesa"?(act?wScHtmlG(gk,r.its,r.k):""):sx?`<div class="sub wscd">${esc(sx)}</div>`:"";
   if(part)return `<div class="wpiatto ${st} wpart"><span class="wpn">${esc(r.l)}</span><span class="wbar">${qtyField("wqg",`${gk}|${esc(r.k)}`,x,q,`Quante ${r.l} chiamare adesso`)}<span class="row">${right}</span></span>${scx}</div>`;
-  return `<div class="wpiatto ${st}"><span class="wpn"><b>${q}</b> ${esc(r.l)}</span><span class="row">${right}</span>${scx}</div>`}
+  return `<div class="wpiatto ${st}"><span class="wpn"><span class="sr">${q} ${esc(r.l)}</span><span aria-hidden="true"><b>${q}</b> ${esc(r.l)}</span></span><span class="row">${right}</span>${scx}</div>`}
 function wRow1(o,c,act){const n=o.numero,dis=k=>S.pending.has(n+"|"+k)||!act?"disabled":"";
   {const st=c.p.stato||"attesa",q=cop(righeFor(o,c.k));let right="";
     const part=st==="attesa"&&act&&q>=2,x=part?wNowOf(o,c.k):q;
@@ -242,7 +244,7 @@ function wRow1(o,c,act){const n=o.numero,dis=k=>S.pending.has(n+"|"+k)||!act?"di
     if(mg)right=`<button class="btn small" data-wmerge="${n}|${esc(c.k)}">Unisci</button>`+right;
     const scx=(st==="attesa"?(act?wScHtml(o,c):""):scTxt(c.p)?`<div class="sub wscd">${esc(scTxt(c.p))}</div>`:"");
     if(part)return `<div class="wpiatto ${st} wpart"><span class="wpn">${esc(c.l)}</span><span class="wbar">${wQtyHtml(o,c,q)}<span class="row">${right}</span></span>${scx}</div>`;
-    return `<div class="wpiatto ${st}"><span class="wpn"><b>${q}</b> ${esc(c.l)}</span><span class="row">${right}</span>${scx}</div>`}}
+    return `<div class="wpiatto ${st}"><span class="wpn"><span class="sr">${q} ${esc(c.l)}</span><span aria-hidden="true"><b>${q}</b> ${esc(c.l)}</span></span><span class="row">${right}</span>${scx}</div>`}}
 /* «portato» per sbaglio: il piatto torna pronto da portare */
 async function unserve(n,k){const o=orderByNum(n),p=o&&o.portate&&o.portate[k];if(!p||p.stato!=="servita"){schedule();return}
   try{const ok=await transStato(`ordini/${n}/portate/${k}`,"servita",{stato:"pronta",t:p.tp||Date.now(),tp:null});
@@ -376,7 +378,7 @@ function renderWHist(recent){
   const open=S.wHistOpen||(S.wHistOpen=new Set());
   const html=H.map(o=>{const who=seesAll()?nameOf(ownerId(o),o.cameriere):"";
     return `<details class="whist" data-h="${o.numero}" ${open.has(o.numero)?"open":""}><summary><span class="n">${o.numero}</span><span class="wh-main"><b>${esc(o.nome||"Senza nome")}</b><span class="sub">${plur(copOf(o),"coperto","coperti")}${who?" · "+esc(who):""} · finito alle ${fmtTime(recent(o))}</span></span></summary>
-      <ul>${orderCourses(o).map(c=>`<li><b>${cop(righeFor(o,c.k))}</b> <span class="pt" style="${pcv(c.k)}">${esc(c.l)}</span>${scTxt(c.p)?` <small>(${esc(scTxt(c.p))})</small>`:""}<span class="sub"> · portato alle ${fmtTime(c.p.t)}</span></li>`).join("")}</ul>
+      <ul>${orderCourses(o).map(c=>`<li><span class="sr">${cop(righeFor(o,c.k))} ${esc(c.l)}${scTxt(c.p)?` (${esc(scTxt(c.p))})`:""}, portato alle ${fmtTime(c.p.t)}</span><span aria-hidden="true"><b>${cop(righeFor(o,c.k))}</b> <span class="pt" style="${pcv(c.k)}">${esc(c.l)}</span>${scTxt(c.p)?` <small>(${esc(scTxt(c.p))})</small>`:""}<span class="sub"> · portato alle ${fmtTime(c.p.t)}</span></span></li>`).join("")}</ul>
       ${o.note?`<div class="note">${esc(o.note)}</div>`:""}</details>`}).join("");
   if($("w-hist").dataset.h!==html){$("w-hist").innerHTML=html;$("w-hist").dataset.h=html}
 }

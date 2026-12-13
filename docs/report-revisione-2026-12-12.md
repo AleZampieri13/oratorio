@@ -106,7 +106,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P3 – «1 coperti». — fatto il 13/12
 - P3 – Linguette con un mezzo cerchio colorato a sinistra (es. «BAR», «FRITTO»): vuol dire «in parte», ma non lo dice nessuno. — fatto il 13/12
 - P3 – «Unisci con»: elenco di pillole di larghezze diverse, «5 coperti» che va a capo. — fatto il 13/12
-- P3 – Lettore di schermo: «Da chiamare: Acqua, Caffè» viene letto «Da chiamare: , ,» (i nomi sono pezzi separati).
+- P3 – Lettore di schermo: «Da chiamare: Acqua, Caffè» viene letto «Da chiamare: , ,» (i nomi sono pezzi separati). — fatto il 13/12
 
 **Bar**
 - P2 – Vino: «0 da fare · 24 fatte su 28 caricate · Esaurito». I 4 mancanti sono ordinati ma non ancora chiamati e non si vedono da nessuna parte. Scrivere «4 ordinati, non ancora chiamati». — fatto il 13/12
