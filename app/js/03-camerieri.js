@@ -212,7 +212,7 @@ function cardAction(G){
   const rOf=r=>repOfC(r.its[0].o,r.its[0].c),reps=[];rws.forEach(r=>{const x=rOf(r);if(!reps.includes(x))reps.push(x)});
   let cur=S.wTab[gk];if(!reps.includes(cur))cur=reps.find(x=>rws.some(r=>rOf(r)===x&&r.st==="attesa"))||reps[0];
   const tabs=reps.length>1?`<div class="rtabs" role="tablist">${reps.map(r=>{const rc=rws.filter(x=>rOf(x)===r),todo=rc.some(x=>x.st==="attesa"),ok=rc.every(x=>x.st==="servita");
-      const col=repColor(r),sel=r===cur,sty=ok?"":sel?`background:${col};border-color:${col};color:#fff`:`border-left-color:${col}`;
+      const col=repColor(r),sel=r===cur,sty=ok?"":sel?`background:${col};border-color:${col};color:#fff`:`border-color:${col}`;
       return `<button role="tab" class="${ok?"rdone":""}" data-wtab="${gk}|${esc(r)}" aria-pressed="${sel}" style="${sty}">${esc(repNome(r)||"Altro")}${todo?'<span class="rdot" aria-label="da chiamare"></span>':ok?" ✓":""}</button>`}).join("")}</div>`:"";
   const mineR=rws.filter(r=>rOf(r)===cur),todoR=mineR.filter(r=>r.st==="attesa");
   const rows=mineR.map(r=>r.its.length>1?wRowM(gk,r,act,dis(r.its)):wRow1(r.its[0].o,r.its[0].c,act)).join("");
