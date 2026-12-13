@@ -296,6 +296,8 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .singles summary{cursor:pointer;font-weight:700;padding:10px 0;list-style-position:inside}
 .tog{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.88rem;cursor:pointer;text-decoration:line-through}
 .tog[aria-pressed="true"]{background:var(--ready-bg);color:var(--ready);border-color:var(--ready);text-decoration:none}
+.tog.vabar{text-decoration:none}
+#l-newrep{min-width:10em}
 .vrow{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .vrow:last-child{border-bottom:0}
 .vrow .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

@@ -53,7 +53,7 @@ function renderListino(){
   if(aid&&$(aid)){const el=$(aid);el.value=aval;el.focus();try{el.setSelectionRange(aval.length,aval.length)}catch(e){}}
 }
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#p-listino"))e.target.dataset.dirty="1"});
-function repOpts(sel){return S.L.reparti.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?"selected":""}>${esc(r.nome)}${r.bar?" (bar)":""}</option>`).join("")}
+function repOpts(sel){return S.L.reparti.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?"selected":""}>${esc(r.nome)}${r.bar&&!norm(r.nome).includes("bar")?" (bar)":""}</option>`).join("")}
 /* scelte del cameriere: un elenco, una scelta per riga */
 function sceltaList(p){const sc=p.scelte||[],id=esc(p.id);
   return `<div class="wide sclist"><span class="label">Scelte</span>
@@ -91,7 +91,7 @@ function renderListinoInner(){
   /* reparti */
   $("l-rep").innerHTML=L.reparti.length?L.reparti.map((r,i)=>{const n=L.piatti.filter(p=>p.rep===r.id);
     return `<div class="vrow"><div class="top"><input type="color" class="pcol" data-rcol="${esc(r.id)}" value="${repColor(r.id)}" aria-label="Colore del reparto ${esc(r.nome)}"><input type="text" class="lname" id="lrn-${esc(r.id)}" value="${esc(r.nome)}" aria-label="Nome del reparto">
-      <button class="tog" data-repbar="${esc(r.id)}" aria-pressed="${!!r.bar}" title="Acceso: lo vede la pagina Bar">Bar</button>
+      <button class="tog vabar" data-repbar="${esc(r.id)}" aria-pressed="${!!r.bar}" title="Sì: i suoi piatti li vede la pagina Bar. No: li vede la cucina.">Va al bar: ${r.bar?"sì":"no"}</button>
       <span class="ract"><button class="btn small" data-rup="${i}" ${i?"":"disabled"} aria-label="Sposta su">↑</button><button class="btn small" data-rdown="${i}" ${i<L.reparti.length-1?"":"disabled"} aria-label="Sposta giù">↓</button>
       <button class="btn danger small" data-delrep="${esc(r.id)}">Rimuovi</button></span></div>
       <div class="sub">${n.length?n.map(p=>esc(p.nome)).join(", "):"Nessun piatto"}</div></div>`}).join("")
