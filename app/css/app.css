@@ -229,6 +229,11 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 #u-wnames{width:100%;min-height:96px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-sizing:border-box}
 .wpick{display:grid;gap:8px;padding:10px;border-radius:10px;background:var(--ready-bg);margin:8px 0}
 .wpick .grp button small{opacity:.7;font-weight:400}
+.wpick .jlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.wpick .jlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border-radius:10px;min-height:48px;padding:8px 14px}
+.wpick .jlist button b{min-width:3.2em}
+.wpick .jlist button span{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.wpick .jlist button small{white-space:nowrap}
 .ksum div.zero{opacity:.55}
 .ksum div.kon{border:2px solid var(--accent);background:var(--ready-bg)}
 .ksum div.dim{opacity:.4}

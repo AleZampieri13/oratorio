@@ -281,7 +281,7 @@ function custCard(G){
   const canShare=own&&(mineOrder(o)||capoLike()),canMove=own&&seesAll(),canJoin=G.every(canAct)&&!G.every(orderDone)&&unibili(o).length>0;
   const pk=S.pick&&S.pick.n===o.numero?S.pick.mode:null;
   let pick="";
-  if(pk==="join"){pick=`<div class="wpick"><span class="label">Unisci con</span><div class="grp">${unibili(o).map(x=>`<button data-pkj="${x.numero}"><b>n. ${x.numero}</b>${x.nome?" "+esc(x.nome):""} <small>${plur(copOf(x),"coperto","coperti")}</small></button>`).join("")}</div>
+  if(pk==="join"){pick=`<div class="wpick"><span class="label">Unisci con</span><div class="grp jlist">${unibili(o).map(x=>`<button data-pkj="${x.numero}"><b>n. ${x.numero}</b><span>${esc(x.nome||"")}</span><small>${plur(copOf(x),"coperto","coperti")}</small></button>`).join("")}</div>
       <span class="sub">Una scheda sola qui, in cucina, al bar e all'uscita. In cassa restano ordini separati.</span><button class="btn small" data-pkclose="1">Chiudi</button></div>`}
   else if(pk){const mf=o.fila||myFila();
     const ws=waitersList().filter(u=>u.id!==own&&(pk==="move"||!S.me||u.id!==S.me.id||capoLike()))

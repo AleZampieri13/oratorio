@@ -105,7 +105,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P2 – Dopo «Nuovo evento» il telefono del cameriere mostra la scelta col PIN (Don Paolo, Cassa 1, Capo cucina…) invece di «La serata è finita: inquadra il nuovo QR». — fatto il 13/12
 - P3 – «1 coperti». — fatto il 13/12
 - P3 – Linguette con un mezzo cerchio colorato a sinistra (es. «BAR», «FRITTO»): vuol dire «in parte», ma non lo dice nessuno. — fatto il 13/12
-- P3 – «Unisci con»: elenco di pillole di larghezze diverse, «5 coperti» che va a capo.
+- P3 – «Unisci con»: elenco di pillole di larghezze diverse, «5 coperti» che va a capo. — fatto il 13/12
 - P3 – Lettore di schermo: «Da chiamare: Acqua, Caffè» viene letto «Da chiamare: , ,» (i nomi sono pezzi separati).
 
 **Bar**
