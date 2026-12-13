@@ -424,12 +424,15 @@ async function burnOrder(n,o,back,how){
 }
 /* «tocca di nuovo»: il primo tocco resta valido 4 secondi anche se nel frattempo la pagina si ridisegna */
 const armSig=btn=>Object.entries(btn.dataset).filter(([k])=>k!=="armed"&&k!=="label").map(([k,v])=>k+"="+v).join("&");
+const CONFIRM_GAP=600;
 function armed(btn,label){
   const sig=armSig(btn),live=S.arm&&S.arm.sig===sig&&Date.now()<S.arm.until;
+  /* un doppio tocco veloce non conferma: il secondo tocco vale solo dopo CONFIRM_GAP ms */
+  if((live||btn.dataset.armed==="1")&&S.arm&&Date.now()-S.arm.at<CONFIRM_GAP)return false;
   const disarm=()=>{btn.dataset.armed="";btn.textContent=btn.dataset.label||btn.textContent;btn.classList.remove("solid");clearTimeout(btn._armT)};
   if(btn.dataset.armed==="1"||live){S.arm=null;if(btn.dataset.armed==="1")disarm();return true}
   btn.dataset.label=btn.textContent;btn.dataset.armed="1";btn.textContent=label||"Sicuro? Tocca di nuovo";btn.classList.add("solid");
-  S.arm={sig,until:Date.now()+4000,label:btn.textContent};
+  S.arm={sig,at:Date.now(),until:Date.now()+4000,label:btn.textContent};
   btn._armT=setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed==="1")disarm()},4000);
   return false;
 }

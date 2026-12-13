@@ -188,8 +188,9 @@ $("c-form").addEventListener("click",e=>{const b=e.target.closest("button[data-m
   /* «+ Asporto» attiva subito l'asporto (un tocco solo); un secondo tocco lo toglie */
   if(k==="asp"){$("c-asp").checked=!$("c-asp").checked;renderSteppers();return}
   /* col campo pieno non si chiude (le note o l'offerta partirebbero senza vederle): si va sul campo */
-  if(moreOpen(k)&&moreVal(k)){$(MORE_FIELD[k]).focus();return}
-  S.more[k]=!moreOpen(k);repaintC();if(S.more[k])$(MORE_FIELD[k]).focus()});
+  /* l'offerta si apre senza cursore: un tocco sbagliato non manda le cifre del «Ricevuto» nell'offerta */
+  if(moreOpen(k)&&moreVal(k)){if(k!=="off")$(MORE_FIELD[k]).focus();return}
+  S.more[k]=!moreOpen(k);repaintC();if(S.more[k]&&k!=="off")$(MORE_FIELD[k]).focus()});
 function repaintC(){paintTotal("c",bill(S.qty,{},S.sqty,ccC()),S.pay)}
 /* chi scrive nel campo lo tiene aperto, anche se lo svuota (note o offerta arrivate da prenotazione o dal resto) */
 $("c-off").addEventListener("input",()=>{S.more.off=true;S.restoOff=0;repaintC()});
@@ -197,7 +198,7 @@ $("c-note").addEventListener("input",()=>{S.more.note=true;paintMore()});
 $("c-ric").addEventListener("input",()=>{S.restoOff=0;repaintC()});
 $("c-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();createOrder()}});
 function hideDone(){$("c-last-wrap").hidden=true;paintBar()}
-$("c-last").addEventListener("click",e=>{if(e.target.closest("#c-done-ok"))hideDone()});
+$("c-last").addEventListener("click",e=>{if(e.target.closest("#c-done-ok"))hideDone();if(e.target.closest("#c-reedit"))openEdit(S.lastNum)});
 /* barra in fondo, solo al telefono: il totale mentre si scelgono i piatti; dopo «Crea» o «Salva» biglietto e resto,
    finché non si tocca il piatto successivo. Sparisce quando quello che mostra è già sullo schermo. */
 const PHONE=matchMedia("(max-width:760px)"),scrollHow=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
@@ -280,16 +281,30 @@ function cambiState(pre){return pre==="c"?{qty:S.qty,get:()=>S.cambi,set:v=>{S.c
 /* scontrino: una riga per ogni menù e piatto da solo, col «−»; sotto i menù «Cambia piatto» e i cambi fatti */
 function receiptHtml(pre,qty,sqty,cc){
   const rr=buildRighe(qty),ss=buildSingoli(sqty||{}),open=S.cf&&S.cf.pre===pre;
-  if(!rr.length&&!ss.length)return `<p class="rempty">Tocca un piatto per aggiungerlo</p>`;
+  if(!rr.length&&!ss.length)return pre==="c"&&S.clearSnap?`<div class="rclear"><span class="sub">Ordine svuotato.</span><button type="button" class="btn small" data-unclear="1">Rimetti tutto</button></div>`
+    :`<p class="rempty">Tocca un piatto per aggiungerlo</p>`;
   const line=(k,q,nome,amt)=>`<div class="rline"><span class="rn"><b>${q} ×</b> ${esc(nome)}</span><span class="ra">${amt}</span><button type="button" class="rminus" data-rm="${esc(k)}" aria-label="Togli ${esc(nome)}">−</button></div>`;
   const can=m=>menuPiatti(m).some(p=>cambiFree(qty,cc,m,p.id)>0);
   return rr.map(r=>line("m:"+r.id,r.qta,r.nome,money(r2(r.qta*(r.prezzo||0))))+(!open&&can(r.id)?`<button type="button" class="btn small rcambia" data-cadd="1" data-m="${esc(r.id)}">Cambia piatto</button>`:"")).join("")
     +(rr.length?cambiHtml(pre,qty,cc):"")
-    +ss.map(x=>line("s:"+x.pid+"|"+x.k,x.qta,x.nome,money(r2(x.qta*(x.prezzo||0))))).join("");
+    +ss.map(x=>line("s:"+x.pid+"|"+x.k,x.qta,x.nome,money(r2(x.qta*(x.prezzo||0))))).join("")
+    +(pre==="c"?`<div class="rclear"><button type="button" class="btn small rclear-b" data-clear="1">Svuota</button></div>`:"");
 }
+/* «Svuota»: toglie tutto dal nuovo ordine (piatti, nome, pagamento) e lascia «Rimetti tutto» finché non si aggiunge un piatto */
+const C_FIELDS=["c-nome","c-note","c-off","c-ric","c-offby"];
+function clearOrder(){
+  S.clearSnap={qty:{...S.qty},sqty:{...S.sqty},cambi:S.cambi.map(c=>({...c})),cop:S.cop,copHand:S.copHand,smode:S.smode,split:S.split,
+    parts:JSON.parse(JSON.stringify(S.parts)),pay:S.pay,aspMode:S.aspMode,asp:$("c-asp").checked,more:{...S.more},selPren:S.selPren,restoOff:S.restoOff,
+    f:Object.fromEntries(C_FIELDS.map(id=>[id,$(id).value]))};
+  const snap=S.clearSnap;resetForm();S.clearSnap=snap;clearFieldErr();$("c-msg").textContent="";renderSteppers()}
+function unclearOrder(){const z=S.clearSnap;if(!z)return;S.clearSnap=null;
+  Object.assign(S,{qty:z.qty,sqty:z.sqty,cambi:z.cambi,cop:z.cop,copHand:z.copHand,smode:z.smode,split:z.split,parts:z.parts,pay:z.pay,aspMode:z.aspMode,more:z.more,selPren:z.selPren,restoOff:z.restoOff});
+  C_FIELDS.forEach(id=>{$(id).value=z.f[id]});$("c-asp").checked=z.asp;renderSel();renderSearch();renderSteppers();if(S.split)renderParts()}
 /* i cambi stanno nello scontrino: #c-lines per il nuovo ordine, #x-lines per la modifica */
 ["c","x"].forEach(pre=>{const box=$(pre+"-lines");
   box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const st=cambiState(pre);if(pre==="c")hideDone();
+    if(b.dataset.clear){clearOrder();const u=box.querySelector("[data-unclear]");if(u)u.focus();return}
+    if(b.dataset.unclear){unclearOrder();return}
     if(b.dataset.cx!=null){const cc=st.get().slice();cc.splice(+b.dataset.cx,1);st.set(cc);st.render();return}
     if(b.dataset.cadd){S.cf={pre,...(b.dataset.m?{m:b.dataset.m}:{})};st.render();return}
     if(b.dataset.cfno){S.cf=null;st.render();return}
@@ -304,6 +319,7 @@ function receiptHtml(pre,qty,sqty,cc){
   box.addEventListener("input",e=>{if(e.target.dataset.cfs&&S.cf){S.cf.s=parsePrice(e.target.value);e.target.classList.remove("bad")}});
   box.addEventListener("change",e=>{const f=e.target.dataset.cf;if(!f||!S.cf)return;S.cf[f]=e.target.value;if(f==="m"||f==="da"){S.cf.s=null;S.cf.sc=false}if(f==="m")S.cf.da=null;if(f!=="a"){S.cf.a=null;S.cf.q=1}cambiState(pre).render()})});
 function renderSteppers(){
+  if(S.clearSnap&&(Object.values(S.qty).some(v=>v>0)||Object.values(S.sqty).some(v=>v>0)))S.clearSnap=null;
   S.aspConfirm=null;$("c-create").textContent="Crea ordine";
   S.cambi=clampCambi(S.cambi,S.qty);$("c-lines").innerHTML=receiptHtml("c",S.qty,S.sqty,S.cambi);
   const sl=singlesList();$("c-sing-box").hidden=!sl.length;refreshStepLabels();
@@ -373,6 +389,10 @@ function renderSel(){const p=S.selPren&&S.prenMap[S.selPren];$("c-sel").hidden=!
 function resetForm(){S.restoOff=0;S.more={note:false,asp:false,off:false};S.cop=0;S.copHand=false;S.smode="piatti";S.cambi=[];S.cf=null;S.selPren=null;S.qty={};S.sqty={};S.split=false;S.parts=[];$("c-offby").value="";$("c-partlist").innerHTML="";$("c-asp").checked=false;S.aspMode="subito";S.pay="contanti";S.stockWarn=null;$("c-off").value="";$("c-ric").value="";$("c-nome").value="";$("c-note").value="";renderSel();renderSearch();renderSteppers()}
 $("c-sel-x").addEventListener("click",resetForm);
 function canUndo(o){return !!o&&!o.asportoSubito&&Date.now()-(o.creato||0)<60000&&!isLocked(o)}
+const undoLeft=o=>Math.max(1,Math.ceil((60000-(Date.now()-(o.creato||0)))/1000)),undoLbl=o=>`Annulla ordine · ancora ${undoLeft(o)} s`;
+/* ogni secondo: aggiorna i secondi sul tasto; finiti, al suo posto «Modifica ordine N» */
+setInterval(()=>{const b=$("c-undo");if(!b||!b.isConnected)return;const o=orderByNum(S.lastNum);
+  if(!canUndo(o)){renderTicket();return}if(b.dataset.armed!=="1")b.textContent=undoLbl(o)},1000);
 function renderTicket(){renderTicket0();paintBar()}
 function renderTicket0(){
   const wrap=$("c-last-wrap");
@@ -399,7 +419,8 @@ function renderTicket0(){
     ${resto>0?`<span class="done-resto give"><small>Dai resto</small>${money(resto)}</span>`:""}</div>
     ${piatti?`<span class="done-p">${piatti}</span>`:""}
     <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta in più ${money(o.offerta)})`:""}${o.asportoSubito?" · asporto mandato in cucina":""}</span>${parts}
-    ${canUndo(o)?`<button class="btn danger small" id="c-undo" style="align-self:flex-start">Annulla ordine</button>`:""}${askPrenHtml()}`;
+    ${canUndo(o)?`<button class="btn danger small" id="c-undo" style="align-self:flex-start">${undoLbl(o)}</button>`
+      :`<button class="btn small" id="c-reedit" type="button" style="align-self:flex-start">Modifica ordine ${o.numero}</button>`}${askPrenHtml()}`;
 }
 /* dopo un arrivo in parte: «Aspetta» (resta parziale) o «Chiudi» (stato chiusa). Senza risposta vale Aspetta. */
 function askPrenHtml(){const a=S.askPren;if(!a)return "";const p=S.prenMap[a.id];
@@ -478,6 +499,8 @@ function renderMine(){
 $("c-fondo-save").addEventListener("click",()=>{if(!S.me||!hasRole(S.me,"master"))return;savePost(S.me.id,$("c-fondo").value).then(()=>{$("c-fondo-save").textContent="Salvato";setTimeout(()=>{$("c-fondo-save").textContent="Salva"},1500);schedule()})});
 
 async function createOrder(){
+  /* «premi di nuovo»: il secondo tocco vale solo dopo una pausa, così un doppio tocco veloce non conferma */
+  if(Date.now()-(S.askT||0)<CONFIRM_GAP)return;
   const msg=$("c-msg");msg.className="msg err";clearFieldErr();
   const b=bill(S.qty,{},S.sqty,ccC());
   if(!b.rr.length&&!b.ss.length&&!b.xx.length){msg.textContent="Aggiungi almeno un menù o un piatto.";return}
@@ -489,9 +512,9 @@ async function createOrder(){
   const cc=clampCambi(S.cambi,S.qty),probs=stockProblems(b.rr,b.ss,b.xx,cc),key=JSON.stringify([S.qty,S.sqty,cc,probs.map(x=>x.p.id)]);
   if(probs.length){
     if(!isBoss()){msg.textContent=stockBlockMsg(probs);return}
-    if(S.stockWarn!==key){S.stockWarn=key;msg.textContent=stockTxt(probs)+". Sei master: premi di nuovo «Crea ordine» per venderle lo stesso.";return}}
+    if(S.stockWarn!==key){S.stockWarn=key;S.askT=Date.now();msg.textContent=stockTxt(probs)+". Sei master: premi di nuovo «Crea ordine» per venderle lo stesso.";return}}
   const direct=$("c-asp").checked&&S.aspMode==="subito",ckey=JSON.stringify([S.qty,S.sqty,cc,n]);
-  if(direct&&S.aspConfirm!==ckey){S.aspConfirm=ckey;msg.className="msg err";
+  if(direct&&S.aspConfirm!==ckey){S.aspConfirm=ckey;S.askT=Date.now();msg.className="msg err";
     const what=[...b.rr.map(r=>`${r.qta} ${r.nome}`),...b.ss.map(s=>`${s.qta} ${s.nome}`)].join(", ")+(cc.length?` (cambi: ${cambiTxt(cc)})`:"");
     msg.textContent=`Asporto diretto: ${what} vanno subito in cucina e al bar e l'ordine non si potrà più cambiare. Controlla e premi «Conferma e manda in cucina».`;
     $("c-create").textContent="Conferma e manda in cucina";return}
@@ -526,7 +549,6 @@ async function createOrder(){
         R("prenotazioni/"+pren).update({stato:st,ordine:n,["arr/n"+n]:a}).catch(()=>{})}
       else R("prenotazioni/"+pren).update({stato:"arrivata",ordine:n}).catch(()=>{})}
     S.lastNum=n;S.editDone=null;S.undoMsg="";S.numDirty=false;resetForm();$("c-last-wrap").hidden=false;
-    setTimeout(()=>{if(S.lastNum===n)renderTicket()},61000);
     if(plan.offerto>0)logChange(`Ordine ${n}${base.nome?" ("+base.nome+")":""}: pasto pagato da ${plan.offertoDa} (${money(plan.offerto)})`);
     renderTicket();prefillNum();msg.className="msg";msg.textContent="";
     const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash");toTop();
@@ -562,13 +584,13 @@ function openEdit(n){
   S.editOrder=n;S.xCop=copOf(o);S.ecambi=cambi(o).map(c=>({...c}));S.eqty={};righe(o).forEach(r=>{S.eqty[r.id]=r.qta});S.esqty={};singoli(o).forEach(s=>{S.esqty[s.pid+"|"+s.k]=s.qta});S.xpay=o.metodo==="pos"?"pos":"contanti";$("x-ric").value="";$("x-offby").value=o.offertoDa||"";
   $("x-off").value=o.offerta?o.offerta.toFixed(2).replace(".",","):"";S.xOffOpen=!!o.offerta;paintXOff();$("x-title").textContent=(locked?"Stai rettificando l'ordine ":"Stai modificando l'ordine ")+n+(o.nome?" · "+o.nome:"")+(o.asporto?" · asporto":"");$("x-nome").value=o.nome||"";$("x-note").value=o.note||"";
   $("x-msg").textContent="";$("x-del-row").hidden=locked&&!boss;$("x-confirm-row").hidden=true;$("c-form").hidden=true;$("x-panel").hidden=false;$("c-last-wrap").hidden=true;
-  S.xBar=null;renderEditSteppers();if(locked)renderFix(true);paintBar();
+  S.xBar=null;askLeave(false);renderEditSteppers();if(locked)renderFix(true);S.xSig0=editSig();paintBar();
   /* aperto dalla lista sotto: il pannello finisce sopra lo schermo; si scorre solo se il titolo non si vede (sotto la testata fissa) */
   const hd=document.querySelector("header.top"),hb=hd?hd.getBoundingClientRect().bottom:0,r=$("x-title").getBoundingClientRect();
   if(r.top<hb||r.bottom>innerHeight)scrollBy({top:$("x-panel").getBoundingClientRect().top-hb-8,behavior:"smooth"});
 }
 /* la modifica prende il posto del nuovo ordine, che torna com'era: quantità, campi e pagamento non si toccano */
-function closeEdit(){S.editOrder=null;S.fix=null;S.cf=null;S.xBar=null;$("x-panel").hidden=true;$("c-form").hidden=false;
+function closeEdit(){askLeave(false);S.xSig0=null;S.editOrder=null;S.fix=null;S.cf=null;S.xBar=null;$("x-panel").hidden=true;$("c-form").hidden=false;
   $("c-lines").innerHTML=receiptHtml("c",S.qty,S.sqty,S.cambi);paintBar()}
 
 /* ---------- rettifica di un ordine già partito ---------- */
@@ -689,12 +711,16 @@ $("x-pay").addEventListener("click",e=>{const b=e.target.closest("button[data-pa
 $("x-off").addEventListener("input",()=>{S.xOffOpen=true;paintXOff();renderEditSteppers()});
 /* «+ Offerta» come nel nuovo ordine: apre il campo; col campo pieno non si chiude, si va sul campo */
 function paintXOff(){const v=!!$("x-off").value.trim(),open=!!S.xOffOpen||v,b=$("x-off-more");$("x-off-row").hidden=!open;b.setAttribute("aria-expanded",String(open));if(v)b.setAttribute("data-on","1");else b.removeAttribute("data-on")}
-$("x-off-more").addEventListener("click",()=>{if($("x-off").value.trim()){$("x-off").focus();return}S.xOffOpen=!S.xOffOpen;paintXOff();if(S.xOffOpen)$("x-off").focus()});
-$("x-cancel").addEventListener("click",closeEdit);
+$("x-off-more").addEventListener("click",()=>{if($("x-off").value.trim())return;S.xOffOpen=!S.xOffOpen;paintXOff()});
 $("x-ric").addEventListener("input",()=>{$("x-ric").classList.remove("bad");if(/ti ha dato|hai ricevuto/.test($("x-msg").textContent))$("x-msg").textContent="";renderEditSteppers()});
 $("x-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("x-save").click()}});
 $("x-offby").addEventListener("input",()=>{$("x-offby").classList.remove("bad");if(/chi paga/.test($("x-msg").textContent))$("x-msg").textContent=""});
-$("x-close").addEventListener("click",closeEdit);
+/* «Chiudi» è l'unica uscita: se l'ordine è stato cambiato chiede, con i tasti in un altro punto (un doppio tocco non butta via niente) */
+function editSig(){return JSON.stringify(S.editLocked?[S.fix]:[S.eqty,S.esqty,S.ecambi,S.xCop,S.xpay,...["x-nome","x-note","x-off","x-ric","x-offby"].map(id=>$(id).value.trim())])}
+function askLeave(on){$("x-leave").hidden=!on;$("x-close").hidden=on;if(on)$("x-leave-no").focus()}
+$("x-close").addEventListener("click",()=>{if(S.xSig0!=null&&editSig()!==S.xSig0)askLeave(true);else closeEdit()});
+$("x-leave-no").addEventListener("click",()=>askLeave(false));
+$("x-leave-yes").addEventListener("click",closeEdit);
 $("x-save").addEventListener("click",async()=>{
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg");clearFieldErr();if(!o){closeEdit();return}
   if(isLocked(o)){m.className="msg err";m.textContent=LOCK_MSG(n);return}

@@ -162,15 +162,17 @@
             <div class="row"><button class="btn small" id="c-addpart" type="button">+ Parte</button></div>
             <div class="sub" id="c-partsum"></div>
           </div>
+          <div class="cmrow"><button type="button" class="cmore" data-more="off" aria-expanded="false" aria-controls="c-off-row">+ Offerta in più</button><button type="button" class="cmore" data-more="split" aria-expanded="false" aria-controls="c-parts">+ Dividi conto</button></div>
           <div class="payrow" id="c-off-row" hidden><label class="label" for="c-off">Offerta in più</label>
             <input type="text" id="c-off" inputmode="decimal" class="pricein" placeholder="0,00 €"></div>
-          <div class="cmrow"><button type="button" class="cmore" data-more="off" aria-expanded="false" aria-controls="c-off-row">+ Offerta in più</button><button type="button" class="cmore" data-more="split" aria-expanded="false" aria-controls="c-parts">+ Dividi conto</button></div>
         </div>
         <div class="cfoot"><div class="msg" id="c-msg"></div><button class="btn primary big" id="c-create">Crea ordine</button></div>
       </div>
     </div>
         <div class="panel edit-panel" id="x-panel" hidden>
-          <div class="xstrip" id="x-strip"><h2 id="x-title">Stai modificando l'ordine</h2><button class="btn small" id="x-close">Chiudi</button></div>
+          <div class="xstrip" id="x-strip"><h2 id="x-title">Stai modificando l'ordine</h2><button class="btn small" id="x-close">Chiudi</button>
+            <div class="xleave" id="x-leave" hidden role="alertdialog" aria-labelledby="x-leave-q"><p id="x-leave-q">Hai cambiato l'ordine: se esci, le modifiche si perdono.</p>
+              <div class="xleave-b"><button type="button" class="btn danger" id="x-leave-yes">Esci senza salvare</button><button type="button" class="btn" id="x-leave-no">Torna all'ordine</button></div></div></div>
           <div class="note" id="x-lockmsg" hidden></div>
           <div class="stack" id="x-fix" hidden></div>
           <div class="cgrid" id="x-body">
@@ -190,11 +192,11 @@
               <div class="payrow cash" id="x-cash" hidden><label class="label" for="x-ric">Ricevuto</label>
                 <input type="text" id="x-ric" inputmode="decimal" class="pricein" placeholder="0,00 €">
                 <div class="restorow" aria-live="polite"><span class="resto" id="x-resto"></span></div></div>
+              <div class="cmrow"><button type="button" class="cmore" id="x-off-more" aria-expanded="false" aria-controls="x-off-row">+ Offerta in più</button></div>
               <div class="payrow" id="x-off-row" hidden><label class="label" for="x-off">Offerta in più</label>
                 <input type="text" id="x-off" inputmode="decimal" class="pricein" placeholder="0,00 €"></div>
-              <div class="cmrow"><button type="button" class="cmore" id="x-off-more" aria-expanded="false" aria-controls="x-off-row">+ Offerta in più</button></div>
               <div class="cfoot" id="x-foot"><div class="msg" id="x-msg"></div>
-                <div class="xbtns"><button type="button" class="btn" id="x-cancel">Chiudi senza salvare</button><button class="btn primary big" id="x-save">Salva modifiche</button></div></div>
+                <button class="btn primary big" id="x-save">Salva modifiche</button></div>
             </div>
           </div>
           <div class="row xdel" id="x-del-row"><button class="btn danger" id="x-del">Elimina ordine</button></div>
