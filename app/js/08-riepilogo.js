@@ -78,7 +78,7 @@ function renderEvent(){
   const pc=P.reduce((a,p)=>a+copOf(p),0);
   const perX={};O.forEach(o=>extras(o).forEach(r=>{perX[r.nome]=(perX[r.nome]||0)+r.qta}));
   $("e-stats").innerHTML=`<div><span class="label">Ordini</span><b>${T.n}</b></div><div><span class="label">Coperti</span><b>${T.cop}</b></div>`+
-    S.portate.map(p=>`<div><span class="label">${esc(p.nome)}</span><b>${usedFor(p.id)}</b></div>`).join("")+
+    S.portate.map(p=>`<div><span class="label">${esc(p.nome)} (porzioni)</span><b>${usedFor(p.id)}</b></div>`).join("")+
     (P.length?`<div><span class="label">Coperti prenotati</span><b>${pc}</b></div>`:"")+
     Object.keys(perX).map(n=>`<div><span class="label">${esc(n)}</span><b>${perX[n]}</b></div>`).join("")+
     (T.offerti>0?`<div><span class="label">Pagati da altri</span><b>${money(T.offerti)}</b></div>`:"")+
@@ -88,7 +88,7 @@ function renderEvent(){
     (PT.contanti+PT.pos>0?`<div><span class="label">Totale in cassa, offerte comprese</span><b>${money(r2(PT.contanti+PT.pos))}</b></div>`:"");
   renderClose();renderTimes();
   const cnt=(k,st)=>O.filter(o=>o.portate&&o.portate[k]&&(o.portate[k].stato||"attesa")===st).length;
-  $("e-table").innerHTML=`<table><thead><tr><th>Piatto</th><th>Da chiamare</th><th>In preparazione</th><th>Pronti</th><th>Portati</th></tr></thead><tbody>`+
+  $("e-table").innerHTML=`<table><thead><tr><th>Ordini per piatto</th><th>Da chiamare</th><th>In preparazione</th><th>Pronti</th><th>Portati</th></tr></thead><tbody>`+
     S.portate.map(p=>`<tr><td>${esc(p.nome)}</td><td>${cnt(p.id,"attesa")}</td><td>${cnt(p.id,"chiamata")}</td><td>${cnt(p.id,"pronta")}</td><td>${cnt(p.id,"servita")}</td></tr>`).join("")+`</tbody></table>`;
   renderPrenList();
 }
