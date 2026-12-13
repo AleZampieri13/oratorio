@@ -92,8 +92,8 @@ function renderListinoInner(){
   $("l-rep").innerHTML=L.reparti.length?L.reparti.map((r,i)=>{const n=L.piatti.filter(p=>p.rep===r.id);
     return `<div class="vrow"><div class="top"><input type="color" class="pcol" data-rcol="${esc(r.id)}" value="${repColor(r.id)}" aria-label="Colore del reparto ${esc(r.nome)}"><input type="text" class="lname" id="lrn-${esc(r.id)}" value="${esc(r.nome)}" aria-label="Nome del reparto">
       <button class="tog" data-repbar="${esc(r.id)}" aria-pressed="${!!r.bar}" title="Acceso: lo vede la pagina Bar">Bar</button>
-      <button class="btn small" data-rup="${i}" ${i?"":"disabled"} aria-label="Sposta su">↑</button><button class="btn small" data-rdown="${i}" ${i<L.reparti.length-1?"":"disabled"} aria-label="Sposta giù">↓</button>
-      <button class="btn danger small" data-delrep="${esc(r.id)}">Rimuovi</button></div>
+      <span class="ract"><button class="btn small" data-rup="${i}" ${i?"":"disabled"} aria-label="Sposta su">↑</button><button class="btn small" data-rdown="${i}" ${i<L.reparti.length-1?"":"disabled"} aria-label="Sposta giù">↓</button>
+      <button class="btn danger small" data-delrep="${esc(r.id)}">Rimuovi</button></span></div>
       <div class="sub">${n.length?n.map(p=>esc(p.nome)).join(", "):"Nessun piatto"}</div></div>`}).join("")
     :'<div class="empty">Nessun reparto: aggiungine almeno uno (es. Cucina, Bar).</div>';
   renderLog();
