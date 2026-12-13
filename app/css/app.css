@@ -746,12 +746,9 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   .brand:has(#who:not([hidden])) #conn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tabs{margin-top:6px}
   .tabs button{padding:8px 2px;min-height:44px}
-  /* master (più di 4 schede): una riga sola che scorre di lato, scritte a 15 px intere; si vede che continua */
-  .tabs.many{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-  .tabs.many::-webkit-scrollbar{display:none}
-  .tabs.many button{flex:0 0 auto;font-size:.95rem;padding:8px 14px;overflow:visible}
-  .tabs.many button:last-child{margin-right:24px}
+  /* master (più di 4 schede): due righe come al computer, tutte visibili; scritte un po' più strette perché «CAMERIERI» stia intera */
+  .tabs.many{gap:4px}
+  .tabs.many button{font-size:.8125rem;letter-spacing:-.01em;padding:6px 1px;min-height:44px}
 }
 /* Correggi (ordine già in cucina): un piatto per riga con «Togli» / «Rimetti»; tolto = barrato */
 .fixrow{display:flex;align-items:center;justify-content:space-between;gap:10px}

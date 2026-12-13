@@ -197,7 +197,7 @@ function renderGate(){
   $("who").hidden=false;$("who-t").textContent=whoLbl();
   const tabs=$("tabs");tabs.hidden=allowed.length<2;/* linguette almeno 14px: al massimo 4 in fila (5 e 6 vanno su due righe da 3) */
   tabs.style.setProperty("--n",allowed.length<=4?allowed.length:allowed.length<=6?3:4);
-  tabs.classList.toggle("many",allowed.length>4);/* al telefono: una riga sola che scorre di lato */
+  tabs.classList.toggle("many",allowed.length>4);/* al telefono: due righe con scritte un po' più strette */
   tabs.innerHTML=allowed.map(r=>`<button role="tab" data-role="${r}" aria-selected="${r===S.role}">${TAB_LBL[r]}</button>`).join("");
   {const sel=tabs.querySelector('[aria-selected="true"]');if(sel&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=Math.max(0,sel.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-sel.offsetWidth)/2)}
   showOnly("p-"+S.role);

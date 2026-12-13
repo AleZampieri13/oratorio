@@ -121,7 +121,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P3 – Nome e prezzo del menù senza etichetta né «€»; «Pronto entro» vuoto mostra «15» in grigio, sembra già scritto.
 
 **Persone e finestra del QR**
-- P2 – Master al telefono: le 8 schede stanno in una fila che scorre; Bar, Listino, Persone ed Evento sono fuori schermo e si vede solo «USC…» tagliato. Due righe come al computer, o un segno che si scorre.
+- P2 – Master al telefono: le 8 schede stanno in una fila che scorre; Bar, Listino, Persone ed Evento sono fuori schermo e si vede solo «USC…» tagliato. Due righe come al computer, o un segno che si scorre. — fatto il 13/12
 - P3 – Persone al telefono: 4.700 px, 4 tasti per persona.
 - P3 – La finestra del QR non è una finestra vera: «Esc» non la chiude, il cursore resta sul tasto dietro, il lettore di schermo non la annuncia.
 
