@@ -80,22 +80,35 @@ function partRow(p,k){const byI=S.smode==="piatti",L=byI?splitLines():[];
         <button type="button" data-pq="${esc(l.k)}" data-d="1" ${free-q>0?"":"disabled"} aria-label="Aggiungi ${esc(l.nome)} alla parte ${k+1}">+</button></span></div>`}).join("")}
       ${L.some(l=>l.qta-assigned(l.k,-1)>0)?`<button type="button" class="btn small" data-prest="${k}">Tutto il resto a questa parte</button>`:""}
       ${k===0&&parsePrice($("c-off").value)>0?`<div class="sub">+ offerta in più ${money(parsePrice($("c-off").value))}</div>`:""}</div>`:"";
-  return `<div class="part" data-pi="${k}"><div class="row"><span class="label">Parte ${k+1}</span>
+  return `<div class="part" data-pi="${k}"><div class="row phead"><span class="label">Parte ${k+1}</span>
     ${byI?`<b class="pamt">${money(p.i)}</b>`:`<input type="text" inputmode="decimal" class="pricein" data-pf="i" value="${eurIn(p.i)}" placeholder="0,00 €" aria-label="Importo della parte ${k+1}">`}
+    ${S.parts.length>1?`<button class="btn small prm" type="button" data-prm="${k}" aria-label="Togli la parte ${k+1}">✕</button>`:""}</div>
     <span class="seg">${["contanti","pos","offerto"].map(m=>`<button type="button" data-pm="${m}" aria-pressed="${p.m===m}">${m==="pos"?"POS":m==="offerto"?"Pagato da altri":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</span>
-    ${S.parts.length>1?`<button class="btn small" type="button" data-prm="${k}" aria-label="Togli la parte ${k+1}">✕</button>`:""}</div>
     ${p.m==="contanti"?`<div class="row"><span class="label">Ricevuto</span><input type="text" inputmode="decimal" class="pricein" data-pf="r" value="${eurIn(p.r)}" placeholder="0,00 €" aria-label="Ricevuto parte ${k+1}"><span class="resto" data-presto="${k}"></span></div>`:""}
     ${items}
     ${p.m==="offerto"?`<div class="row"><span class="label">Chi paga</span><input type="text" data-pf="chi" value="${esc(p.chi)}" placeholder="Es. Parrocchia" aria-label="Chi paga la parte ${k+1}"></div>`:""}</div>`}
 function renderParts(){if(S.smode==="piatti")recalcByItems();
   $("c-smode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.smode===S.smode)));$("c-eqrow").hidden=S.smode==="piatti";
-  $("c-smode-hint").textContent=S.smode==="piatti"?"Per ogni parte tocca + sui menù e sui piatti che paga: l'importo si calcola da solo.":"Scrivi l'importo di ogni parte, oppure dividi in parti uguali.";
   $("c-partlist").innerHTML=S.parts.map(partRow).join("");paintParts()}
 $("c-smode").addEventListener("click",e=>{const b=e.target.closest("button[data-smode]");if(!b)return;S.smode=b.dataset.smode;
   if(S.smode==="piatti")S.parts.forEach(p=>{p.sel={}});renderParts();repaintC()});
+function partWhy(p,k){const n=`Parte ${k+1}: `;
+  return !(p.i>0)?n+(S.smode==="piatti"?"non paga niente (dalle un piatto o toglila con ✕)":"scrivi l'importo"):p.m==="offerto"?n+"scrivi chi la paga":`${n}scrivi quanto ha dato${p.r>0?` (mancano ${money(r2(p.i-p.r))})`:""}`}
+/* conto diviso: guida a passi; il passo da fare è evidenziato, quelli fatti hanno il ✓ */
+function paintSteps(d){const byI=S.smode==="piatti";
+  const left=byI?splitLines().map(l=>({n:l.nome,q:l.qta-assigned(l.k,-1)})).filter(l=>l.q>0):[];
+  const one=byI?!left.length:d===0&&S.parts.every(p=>p.i>0);
+  const badPart=S.parts.findIndex(p=>!(p.i>0)||p.m==="offerto"&&!(p.chi||"").trim()||p.m==="contanti"&&!(p.r>=p.i));
+  const st=[[byI?"Per ogni parte tocca + sui piatti che paga (l'importo si calcola da solo)":"Dividi in parti uguali oppure scrivi l'importo di ogni parte",one,
+      byI?(left.length?"Ancora da assegnare: "+left.map(l=>l.q+" "+l.n).join(", "):""):(d>0?`Mancano ${money(d)}`:d<0?`${money(-d)} di troppo`:"")],
+    ["Per ogni parte scegli come paga; se contanti, scrivi quanto ha dato",badPart<0,badPart>=0&&one?partWhy(S.parts[badPart],badPart):""],
+    ["Premi «Crea ordine (conto diviso)»",false,""]];
+  const now=st.findIndex(s=>!s[1]);
+  $("c-steps").innerHTML=st.map(([t,ok,why],k)=>`<li class="${ok?"done":k===now?"now":""}"${k===now?' aria-current="step"':""}>${ok?"✓ ":""}${esc(t)}${why&&k===now?`<small>${esc(why)}</small>`:""}</li>`).join("")}
 function paintParts(){
   const b=bill(S.qty,{},S.sqty,ccC()),toPay=r2(b.due+parsePrice($("c-off").value)),sum=r2(S.parts.reduce((a,p)=>a+(p.i||0),0)),d=r2(toPay-sum);
   $("c-partsum").innerHTML=`Parti: <b>${money(sum)}</b> su ${money(toPay)}${d>0?` · <span style="color:var(--danger)">mancano ${money(d)}</span>`:d<0?` · <span style="color:var(--danger)">${money(-d)} di troppo</span>`:" · ✓"}`;
+  paintSteps(d);
   S.parts.forEach((p,k)=>{const el=document.querySelector(`[data-presto="${k}"]`);if(!el)return;if(!(p.r>0)){el.className="resto";el.innerHTML="";return}
     const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"give");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Dai resto</small>${money(r)}`});
 }
@@ -336,13 +349,11 @@ function renderSteppers(){
 /* Coperti del nuovo ordine: seguono i menù finché il cassiere non li cambia a mano (− / + o scrivendo) */
 function copMenu(){return S.varianti.reduce((a,v)=>a+(S.qty[v.id]||0),0)}
 function copNow(){return S.copHand?S.cop:copMenu()}
-function paintCop(){const n=copNow(),m=copMenu(),i=$("c-cop");if(document.activeElement!==i)i.value=n;$("c-coprow").querySelector('button[data-cop="-1"]').disabled=!(n>0);
+function paintCop(){const n=copNow(),m=copMenu();$("c-cop").value=n;$("c-coprow").querySelector('button[data-cop="-1"]').disabled=!(n>0);
   /* la nota compare solo quando i coperti non sono più quelli contati dai menù */
   const hint=$("c-cop-hint");hint.hidden=n===m;if(n!==m)hint.textContent=`Coperti cambiati a mano: dai menù sarebbero ${m}.`}
 $("c-coprow").addEventListener("click",e=>{const b=e.target.closest("button[data-cop]");if(!b)return;
   S.cop=Math.max(0,copNow()+Number(b.dataset.cop));S.copHand=true;hideDone();$("c-cop").value=S.cop;paintCop()});
-$("c-cop").addEventListener("input",e=>{const v=copParse(e.target.value);if(v==null)S.copHand=false;else{S.cop=v;S.copHand=true}hideDone()});
-$("c-cop").addEventListener("blur",paintCop);
 $("c-sing").addEventListener("click",e=>{const b=e.target.closest("button[data-sstep]");if(!b||b.disabled)return;
   const id=b.dataset.sstep;S.sqty[id]=Math.max(0,(S.sqty[id]||0)+Number(b.dataset.d||1));S.stockWarn=null;renderSteppers();$("c-msg").textContent=""});
 $("c-asp").addEventListener("change",renderSteppers);
@@ -354,7 +365,7 @@ $("c-aspmode").addEventListener("click",e=>{const b=e.target.closest("button[dat
 $("c-steppers").addEventListener("click",e=>{const b=e.target.closest("button[data-step]");if(!b||b.disabled)return;
   const id=b.dataset.step;S.qty[id]=Math.max(0,(S.qty[id]||0)+Number(b.dataset.d||1));S.stockWarn=null;renderSteppers();$("c-msg").textContent=""});
 $("c-pay").addEventListener("click",e=>{const b=e.target.closest("button[data-pay]");if(!b)return;S.pay=b.dataset.pay;renderSteppers();if(S.pay==="offerto")$("c-offby").focus()});
-$("c-num").addEventListener("input",()=>{S.numDirty=true;S.aspConfirm=null;$("c-create").textContent="Crea ordine"});
+$("c-num").addEventListener("input",()=>{S.numDirty=true;S.aspConfirm=null;repaintC()});
 function prefillNum(){if(!S.numDirty&&document.activeElement!==$("c-num"))$("c-num").value=S.ordLoaded?nextNum():""}
 function renderSearch(){
   const P=prensArr(),box=$("c-results"),q=(!S.selPren&&P.length)?norm($("c-nome").value):"";
@@ -513,6 +524,9 @@ function renderMine(){
 }
 $("c-fondo-save").addEventListener("click",()=>{if(!S.me||!hasRole(S.me,"master"))return;savePost(S.me.id,$("c-fondo").value).then(()=>{$("c-fondo-save").textContent="Salvato";setTimeout(()=>{$("c-fondo-save").textContent="Salva"},1500);schedule()})});
 
+/* numero già usato: il campo prende il primo libero e l'errore resta lì sotto (non in fondo allo scontrino) */
+function numTaken(why){const m=$("c-msg");m.className="msg";m.textContent="";S.numDirty=false;$("c-num").value=nextNum();
+  fieldErr($("c-num"),`${why}: ho messo il ${nextNum()}. Scrivi questo numero sul biglietto e premi di nuovo «Crea».`)}
 async function createOrder(){
   /* «premi di nuovo»: il secondo tocco vale solo dopo una pausa, così un doppio tocco veloce non conferma */
   if(Date.now()-(S.askT||0)<CONFIRM_GAP)return;
@@ -541,7 +555,7 @@ async function createOrder(){
     ...(plan.offerto>0?{offerto:plan.offerto,offertoDa:plan.offertoDa}:{}),singoli:b.ss,importoSingoli:b.sing,
     ...(cc.length?{cambi:cc}:{}),asporto:$("c-asp").checked,asportoSubito:$("c-asp").checked&&S.aspMode==="subito",portate:coursesFor(b.rr,b.ss,b.xx,cc),v:2};
   if(base.asportoSubito){const now=Date.now();Object.entries(base.portate).forEach(([k,c])=>{c.stato="chiamata";c.t=now;c.da="Asporto";c.daId=S.me?S.me.id:"";const rs=repSnap(k);if(rs)c.rep=rs;const sc=scDefault(base,k);if(sc)c.sc=sc});if(base.bar)base.bar.stato="chiamata"}
-  if(S.annMap[n]&&!auto){btn.disabled=false;clearTimeout(slow);msg.className="msg err";msg.textContent=`Il numero ${n} era di un ordine annullato. Usa ${nextNum()}.`;S.numDirty=false;prefillNum();return}
+  if(S.annMap[n]&&!auto){btn.disabled=false;clearTimeout(slow);numTaken(`Il numero ${n} era di un ordine annullato`);return}
   try{
     let done=false;
     for(let i=0;i<8&&!done;i++){
@@ -549,7 +563,7 @@ async function createOrder(){
       const order={...base,numero:n};
       const r=await R("ordini/"+n).transaction(cur=>cur===null?order:undefined);
       if(r.committed){done=true;break}
-      if(!auto){clearTimeout(slow);msg.className="msg err";msg.textContent=`Il numero ${n} esiste già. Usa ${nextNum()}.`;S.numDirty=false;prefillNum();return}
+      if(!auto){clearTimeout(slow);numTaken(`Il numero ${n} esiste già`);return}
       n=Math.max(n+1,nextNum());
     }
     clearTimeout(slow);
@@ -659,12 +673,8 @@ $("x-fix").addEventListener("click",async e=>{const b=e.target.closest("button")
   for(const [a,map] of [["fq","q"],["fsq","sq"],["fxq","xq"]])if(b.dataset[a]!=null){const k=b.dataset[a],max=+b.dataset.max,cur=F[map][k]!=null?F[map][k]:max;
     F[map][k]=Math.max(0,Math.min(max,cur+Number(b.dataset.d)));F.amt=null;renderFix(true);return}
   if(b.id==="x-fixsave")saveFix()});
-$("x-fix").addEventListener("input",e=>{if(e.target.id==="x-fcop"&&S.fix){const o=orderByNum(S.editOrder);if(!o)return;const v=copParse(e.target.value);S.xCop=v==null?copOf(o):v;
-    const sv=$("x-fixsave");if(sv&&!fixCalc(o).desc.length){sv.disabled=S.xCop===copOf(o);sv.textContent="Salva i coperti"}return}
-  if(e.target.id==="x-fixamt"&&S.fix){S.fix.amt=parsePrice(e.target.value);S.fix.sig=JSON.stringify([orderByNum(S.editOrder),{...S.fix,sig:""}])}});
-$("x-fix").addEventListener("change",e=>{if(e.target.id==="x-fixamt"&&S.fix)renderFix(true);
-  /* coperti: solo il numero pulito, senza ridisegnare (il tocco su «Salva» non va perso) */
-  if(e.target.id==="x-fcop"&&S.fix){e.target.value=S.xCop;const m=e.target.parentNode.querySelector('button[data-fcop="-1"]');if(m)m.disabled=!(S.xCop>0)}});
+$("x-fix").addEventListener("input",e=>{if(e.target.id==="x-fixamt"&&S.fix){S.fix.amt=parsePrice(e.target.value);S.fix.sig=JSON.stringify([orderByNum(S.editOrder),{...S.fix,sig:""}])}});
+$("x-fix").addEventListener("change",e=>{if(e.target.id==="x-fixamt"&&S.fix)renderFix(true)});
 async function saveFix(){
   const n=S.editOrder,o=orderByNum(n),m=$("x-msg"),F=S.fix;if(!o||!F)return;m.className="msg err";
   const c=fixCalc(o),late=orderCourses(o).filter(x=>F.rm[x.k]&&(x.p.stato||"attesa")!=="attesa");
@@ -709,11 +719,9 @@ function renderEditSteppers(){
   paintXCop();
 }
 /* Coperti in Modifica / Rettifica: partono da quelli salvati e cambiano solo a mano (non seguono i menù) */
-function paintXCop(){const i=$("x-cop");if(document.activeElement!==i)i.value=S.xCop;$("x-coprow").querySelector('button[data-xcop="-1"]').disabled=!(S.xCop>0)}
+function paintXCop(){$("x-cop").value=S.xCop;$("x-coprow").querySelector('button[data-xcop="-1"]').disabled=!(S.xCop>0)}
 $("x-coprow").addEventListener("click",e=>{const b=e.target.closest("button[data-xcop]");if(!b)return;S.xCop=Math.max(0,S.xCop+Number(b.dataset.xcop));$("x-cop").value=S.xCop;paintXCop()});
-$("x-cop").addEventListener("input",e=>{const v=copParse(e.target.value),o=orderByNum(S.editOrder);S.xCop=v==null?copOf(o):v});
-$("x-cop").addEventListener("blur",paintXCop);
-function fixCopRow(){return `<div class="stepper coprow"><label class="name" for="x-fcop">Coperti</label><span class="ctl"><button type="button" data-fcop="-1" ${S.xCop>0?"":"disabled"} aria-label="Un coperto in meno">−</button><input type="text" id="x-fcop" class="copin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${S.xCop}"><button type="button" data-fcop="1" aria-label="Un coperto in più">+</button></span></div>`}
+function fixCopRow(){return `<div class="stepper coprow"><label class="name" for="x-fcop">Coperti</label><span class="ctl"><button type="button" data-fcop="-1" ${S.xCop>0?"":"disabled"} aria-label="Un coperto in meno">−</button><output id="x-fcop" class="copin" aria-live="polite">${S.xCop}</output><button type="button" data-fcop="1" aria-label="Un coperto in più">+</button></span></div>`}
 /* tasto = +1; «−» nello scontrino = −1 (a zero la riga sparisce) */
 $("x-steppers").addEventListener("click",e=>{const b=e.target.closest("button[data-estep]");if(!b||b.disabled)return;
   const id=b.dataset.estep;S.eqty[id]=(S.eqty[id]||0)+1;renderEditSteppers();$("x-msg").textContent=""});

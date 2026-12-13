@@ -189,7 +189,8 @@ function renderGate(){
   const allowed=allowedFor(S.me);
   if(!allowed.includes(S.role)){const r=lsGet("ruolo");S.role=allowed.includes(r)?r:allowed[0]}
   $("who").hidden=false;$("who-t").textContent=whoLbl();
-  const tabs=$("tabs");tabs.hidden=allowed.length<2;tabs.style.setProperty("--n",allowed.length<=5?allowed.length:allowed.length===6?3:4);
+  const tabs=$("tabs");tabs.hidden=allowed.length<2;/* linguette almeno 14px: al massimo 4 in fila (5 e 6 vanno su due righe da 3) */
+  tabs.style.setProperty("--n",allowed.length<=4?allowed.length:allowed.length<=6?3:4);
   tabs.innerHTML=allowed.map(r=>`<button role="tab" data-role="${r}" aria-selected="${r===S.role}">${TAB_LBL[r]}</button>`).join("");
   showOnly("p-"+S.role);
   keepAwake();

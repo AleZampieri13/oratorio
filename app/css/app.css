@@ -108,7 +108,7 @@ textarea{min-height:64px;resize:vertical}
 .li .n{font:800 1.4rem var(--f-display);font-variant-numeric:tabular-nums}
 .li .sub{color:var(--muted);font-size:.9rem}
 .dots{display:flex;gap:4px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--wait-bg);border:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;background:transparent;border:2px solid var(--muted)}
 .dot.chiamata{background:var(--call);border-color:var(--call)} .dot.pronta{background:var(--ready);border-color:var(--ready)} .dot.servita{background:var(--done);border-color:var(--done)}
 .empty{color:var(--muted);padding:12px 0}
 .course{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:10px;background:var(--wait-bg)}
@@ -186,7 +186,7 @@ pre.rules{background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto;fo
 .port-row label{display:flex;align-items:center;gap:6px;font-size:.92rem}
 .port-row label input{width:18px;height:18px;accent-color:var(--accent)}
 .ksum .brk{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
-.tabs button{font-size:clamp(.72rem,2.5vw,1rem)!important;padding:12px 2px!important}
+.tabs button{font-size:clamp(.875rem,3.6vw,1rem)!important;padding:12px 2px!important}
 .payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg.big button{padding:12px 18px;font-size:1rem;min-height:48px}
 .pill.low{background:var(--call-bg);color:var(--call)} .pill.out{background:var(--danger-bg);color:var(--danger)}
@@ -510,6 +510,14 @@ ul.kitems li .kin{flex:1;font-weight:700}
 /* cassa: conto diviso in parti */
 #c-parts .part{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r)}
 #c-parts .part .row{gap:8px;align-items:center;flex-wrap:wrap}
+#c-parts .part .phead{flex-wrap:nowrap}
+#c-parts .part .phead .prm{margin-left:auto;min-width:44px;min-height:44px}
+#c-parts .part>.seg{align-self:flex-start}
+/* conto diviso: guida a passi */
+#c-steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+#c-steps li.done{color:var(--muted)}
+#c-steps li.now{color:var(--ink);font-weight:700}
+#c-steps li small{display:block;font-weight:400;color:var(--call)}
 #c-parts .part .pricein{width:136px;max-width:none;flex:0 0 auto}
 #c-nparts{width:64px}
 #c-parts .plines{display:flex;flex-direction:column;gap:2px;padding-top:4px;border-top:1px dashed var(--line)}
@@ -533,7 +541,7 @@ ul.kitems li .kqty{flex:none}
 /* campo della quantità («3 di 20») */
 .qtyf{display:inline-flex;align-items:baseline;gap:4px;flex:none;margin-right:6px}
 /* campo Coperti in cassa (nuovo ordine, Modifica, Rettifica): si scrive o si cambia con − / + */
-.coprow .copin{width:3.2em;padding:6px 4px;text-align:center;font:800 1.4rem var(--f-display);font-variant-numeric:tabular-nums}
+.coprow .copin{display:inline-block;width:2.2em;padding:6px 4px;text-align:center;font:800 1.4rem var(--f-display);font-variant-numeric:tabular-nums}
 .qtyf .qtyin{width:3.4em;padding:6px 4px;text-align:center;font:800 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
 .qtyf .qtyof{color:var(--ink);font-weight:700;white-space:nowrap}
 /* cucina e bar: nome del piatto come nell'uscita (grande, maiuscolo, colore del reparto) */
