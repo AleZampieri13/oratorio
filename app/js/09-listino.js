@@ -41,10 +41,6 @@ function convertV35(d){
 function saveL(key,list,msgId,okT,log){
   return R("config/listino/"+key).set(list).then(()=>{if(okT)emsg(msgId,okT,true);logChange(log)},e=>emsg(msgId,errText(e)));
 }
-function priceDiffs(oldL,newL,label,key){
-  return newL.map(n=>{const o=oldL.find(x=>x.id===n.id);if(!o)return null;const a=o[key||"prezzo"]||0,b=n[key||"prezzo"]||0;
-    return a!==b?`${label} ${n.nome}: ${money(a)} → ${money(b)}`:null}).filter(Boolean).join("; ");
-}
 const pNome=id=>(S.L.piatti.find(p=>p.id===id)||{}).nome||"";
 
 /* ---------- disegno ---------- */
@@ -123,8 +119,6 @@ $("l-var").addEventListener("change",e=>{const id=e.target.id||"",L=S.L;
   if(id.startsWith("lmn-")){const m=L.menu.find(x=>"lmn-"+x.id===id);if(!m)return;const v=e.target.value.trim();e.target.dataset.dirty="";if(!v||v===m.nome){e.target.value=m.nome;return}
     saveL("menu",L.menu.map(x=>x.id===m.id?{...x,nome:v}:x),"l-vmsg","Nome salvato.",`Menù ${m.nome} → ${v}`)}
 });
-$("l-saveprices").addEventListener("click",()=>{const L=S.L,n=L.menu.map(m=>({...m,prezzo:parsePrice(($("lmv-"+m.id)||{}).value)}));
-  saveL("menu",n,"l-vmsg","Prezzi menù salvati.",priceDiffs(L.menu,n,"Prezzo menù"))});
 $("l-newports").addEventListener("click",e=>{const b=e.target.closest("button[data-np]");if(!b)return;const id=b.dataset.np;
   S.newMenu.has(id)?S.newMenu.delete(id):S.newMenu.add(id);b.setAttribute("aria-pressed",String(S.newMenu.has(id)))});
 $("l-addvar").addEventListener("click",async()=>{const L=S.L;
