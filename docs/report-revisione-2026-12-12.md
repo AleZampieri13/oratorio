@@ -109,7 +109,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P3 – Lettore di schermo: «Da chiamare: Acqua, Caffè» viene letto «Da chiamare: , ,» (i nomi sono pezzi separati).
 
 **Bar**
-- P2 – Vino: «0 da fare · 24 fatte su 28 caricate · Esaurito». I 4 mancanti sono ordinati ma non ancora chiamati e non si vedono da nessuna parte. Scrivere «4 ordinati, non ancora chiamati».
+- P2 – Vino: «0 da fare · 24 fatte su 28 caricate · Esaurito». I 4 mancanti sono ordinati ma non ancora chiamati e non si vedono da nessuna parte. Scrivere «4 ordinati, non ancora chiamati». — fatto il 13/12
 - P3 – Campo «2 / 2» davanti a «Pronto» senza parola: non si capisce che è «quanti sono pronti».
 - P3 – Cucina: senza tasto «Pronto» (lo segna l'uscita, giusto), ma la pagina non lo dice. Una riga: «Il pronto lo segna l'uscita piatti».
 

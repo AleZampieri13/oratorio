@@ -12,10 +12,15 @@ function missTot(pid,sc){const lim=S.scorte[pid],tot=(lim==null||lim==="")?0:Num
     let ok=st==="pronta"||st==="servita";
     if(!ok&&sc&&st==="chiamata"){const rp=Object.entries(c.p.rep||{}).filter(([r])=>sc.includes(r));ok=rp.length>0&&rp.every(([,v])=>v&&v.s==="pronta")}
     if(ok)done+=cop(righeFor(o,c.k))}));
-  return {done,tot}}
+  return {done,tot,wait:waitTot(pid)}}
+/* porzioni ordinate ma non ancora chiamate (come le conta usedFor, meno quelle già chiamate, pronte o portate) */
+function waitTot(pid){return ordersArr().reduce((a,o)=>{const ks=Object.keys(o.portate||{}).filter(k=>kBase(k)===pid);if(!ks.length)return a;
+  const via=ks.filter(k=>(o.portate[k].stato||"attesa")!=="attesa").reduce((s,k)=>s+cop(righeFor(o,k)),0);return a+Math.max(0,cop(righeAll(o,pid))-via)},0)}
 /* scritto a parole (al telefono non c'è il suggerimento al passaggio del mouse); senza porzioni caricate niente «su 0» */
-function missHtml(pid,sc){const m=missTot(pid,sc);if(!m.tot&&!m.done)return "";
-  return `<span class="miss${m.tot&&m.done>=m.tot?" ok":""}"><b>${m.done}</b> ${m.done===1?"fatta":"fatte"}${m.tot?` su <b>${m.tot}</b> ${m.tot===1?"caricata":"caricate"}`:""}</span>`}
+function missHtml(pid,sc){const m=missTot(pid,sc);
+  const w=m.wait>0?`<span class="miss nocall"><b>${m.wait}</b> ${m.wait===1?"ordinato, non ancora chiamato":"ordinati, non ancora chiamati"}</span>`:"";
+  if(!m.tot&&!m.done)return w;
+  return `<span class="miss${m.tot&&m.done>=m.tot?" ok":""}"><b>${m.done}</b> ${m.done===1?"fatta":"fatte"}${m.tot?` su <b>${m.tot}</b> ${m.tot===1?"caricata":"caricate"}`:""}</span>${w}`}
 /* linguette dei reparti: fino a 4 su una riga, oltre su due righe pari (3+2, non 4+1) */
 function segCols(n){return `--h:${n<=4?n:Math.ceil(n/2)}`}
 function kFilt(){const f=S.kFilt;return f&&S.portate.some(p=>p.id===f)?f:""}
