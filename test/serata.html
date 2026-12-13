@@ -473,16 +473,16 @@ async function specialAfterCreate(o,S){
       if(/^Niente/.test(a)&&rnd()<.5){const sc=q(n,'#x-lines button[data-cfp="1"]');if(sc){await click(n,sc);STAT.scalati++}}
       const ok=q(n,'#x-lines button[data-cfok]:not([disabled])');if(ok){await click(n,ok);added++}else{const no=q(n,'#x-lines button[data-cfno]');if(no)await click(n,no)}}
     if(added){await click(n,"#x-save");const m=await waitFor(()=>/Modifiche salvate|esaurit|ne restano|non|rifiut/i.test(modEsito(n))&&modEsito(n),3000,"esito modifica").catch(()=>modEsito(n));
-      if(/Modifiche salvate/.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
-      if(/Modifiche salvate/.test(m))STAT.cz.cambiModifica=(STAT.cz.cambiModifica||0)+added;else if(/esaurito|ne restano solo/.test(m))STAT.cz.cambiBloccati=(STAT.cz.cambiBloccati||0)+1;else STAT.czKo.push(`cambi con Modifica sul n. ${o.n}: «${m}»`)}
+      if(/Modifiche salvate/i.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
+      if(/Modifiche salvate/i.test(m))STAT.cz.cambiModifica=(STAT.cz.cambiModifica||0)+added;else if(/esaurito|ne restano solo/.test(m))STAT.cz.cambiBloccati=(STAT.cz.cambiBloccati||0)+1;else STAT.czKo.push(`cambi con Modifica sul n. ${o.n}: «${m}»`)}
     if(editOpen(n))await click(n,"#x-close");queueFor[o.waiter].push(o.n)}
   if(S.checkNext){S.checkNext=false;check(o.n===S.burned+1,`Dopo l'annullo il numero ${S.burned} non viene riusato (nuovo: ${o.n})`)}
   if(k>=3&&!S.edited&&!o.asp&&o.waiter&&!o.split&&!o.offer){S.edited=true;
     queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);
     await click(o.cassa,`#c-recent button[data-open="${o.n}"]`);await addTile(o.cassa,"#x-sing","Bibita");await click(o.cassa,"#x-save");
-    const m=await waitFor(()=>/Modifiche salvate|non|Operazione/.test(modEsito(o.cassa))&&modEsito(o.cassa),3000,"esito modifica").catch(()=>modEsito(o.cassa));
-    check(/Modifiche salvate/.test(m)&&modDelta(m)===2&&/Incassa \(/.test(m)&&!editOpen(o.cassa),`Modifica prima che il cameriere lo prenda: +1 Bibita sul n. ${o.n} → nel riquadro dell'ultimo ordine «Incassa 2,00 €»`,m);
-    if(/Modifiche salvate/.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
+    const m=await waitFor(()=>/Modifiche salvate|non|Operazione/i.test(modEsito(o.cassa))&&modEsito(o.cassa),3000,"esito modifica").catch(()=>modEsito(o.cassa));
+    check(/Modifiche salvate/i.test(m)&&modDelta(m)===2&&/Incassa \(/.test(m)&&!editOpen(o.cassa),`Modifica prima che il cameriere lo prenda: +1 Bibita sul n. ${o.n} → nel riquadro dell'ultimo ordine «Incassa 2,00 €»`,m);
+    if(/Modifiche salvate/i.test(m))L[o.cassa][o.pay]=r2(L[o.cassa][o.pay]+modDelta(m));
     if(editOpen(o.cassa))await click(o.cassa,"#x-close");queueFor[o.waiter].push(o.n)}
   else if(k>=5&&!S.undo&&o.asp!=="subito"&&!o.split&&!o.offer){S.undo=true;
     if(o.waiter)queueFor[o.waiter]=queueFor[o.waiter].filter(x=>x!==o.n);

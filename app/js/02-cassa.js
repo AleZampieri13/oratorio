@@ -97,7 +97,7 @@ function paintParts(){
   const b=bill(S.qty,{},S.sqty,ccC()),toPay=r2(b.due+parsePrice($("c-off").value)),sum=r2(S.parts.reduce((a,p)=>a+(p.i||0),0)),d=r2(toPay-sum);
   $("c-partsum").innerHTML=`Parti: <b>${money(sum)}</b> su ${money(toPay)}${d>0?` · <span style="color:var(--danger)">mancano ${money(d)}</span>`:d<0?` · <span style="color:var(--danger)">${money(-d)} di troppo</span>`:" · ✓"}`;
   S.parts.forEach((p,k)=>{const el=document.querySelector(`[data-presto="${k}"]`);if(!el)return;if(!(p.r>0)){el.className="resto";el.innerHTML="";return}
-    const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"ok");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Resto</small>${money(r)}`});
+    const r=r2(p.r-p.i);el.className="resto "+(r<0?"err":"give");el.innerHTML=r<0?`<small>Mancano</small>${money(-r)}`:`<small>Dai resto</small>${money(r)}`});
 }
 function setSplit(on){S.split=on;
   if(S.split&&!S.parts.length){const bb=bill(S.qty,{},S.sqty,ccC()),t=r2(bb.due+parsePrice($("c-off").value));S.parts=S.smode==="piatti"?[newPart(),newPart()]:equalParts(t,2).map(newPart)}
@@ -168,7 +168,12 @@ function paintCash(p,toPay,pay){
   if(box.hidden||!ric){el.className="resto";el.innerHTML="";return}
   const resto=r2(ric-toPay);
   if(resto<0){el.className="resto err";el.innerHTML=`<small>Mancano</small>${money(-resto)}`}
-  else{el.className="resto ok";el.innerHTML=`<small>Resto</small>${money(resto)}`;btn.hidden=resto<=0}
+  else if(resto===0){el.className="resto";el.innerHTML=`<small>Nessun resto</small>`}
+  else{el.className="resto give";el.innerHTML=`<small>Dai resto</small>${money(resto)}`;btn.hidden=resto<=0}
+  /* resto già messo in offerta: lo stesso tasto lo toglie (un tocco sbagliato si rimedia subito) */
+  if(p==="c"){const ro=S.restoOff>0;if(ro)btn.hidden=false;btn.dataset.on=ro?"1":"";
+    btn.textContent=ro?`Offerta ${money(S.restoOff)} ✕`:"Il resto è un'offerta";
+    btn.setAttribute("aria-label",ro?`Togli l'offerta di ${money(S.restoOff)} e dai il resto`:"Il resto è un'offerta")}
 }
 /* tastini «+ …»: aprono e chiudono note, asporto, offerta e conto diviso; restano aperti finché il campo ha un valore */
 S.more={note:false,asp:false,off:false};
@@ -187,11 +192,12 @@ $("c-form").addEventListener("click",e=>{const b=e.target.closest("button[data-m
   S.more[k]=!moreOpen(k);repaintC();if(S.more[k])$(MORE_FIELD[k]).focus()});
 function repaintC(){paintTotal("c",bill(S.qty,{},S.sqty,ccC()),S.pay)}
 /* chi scrive nel campo lo tiene aperto, anche se lo svuota (note o offerta arrivate da prenotazione o dal resto) */
-$("c-off").addEventListener("input",()=>{S.more.off=true;repaintC()});
+$("c-off").addEventListener("input",()=>{S.more.off=true;S.restoOff=0;repaintC()});
 $("c-note").addEventListener("input",()=>{S.more.note=true;paintMore()});
-$("c-ric").addEventListener("input",repaintC);
+$("c-ric").addEventListener("input",()=>{S.restoOff=0;repaintC()});
 $("c-ric").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();createOrder()}});
 function hideDone(){$("c-last-wrap").hidden=true;paintBar()}
+$("c-last").addEventListener("click",e=>{if(e.target.closest("#c-done-ok"))hideDone()});
 /* barra in fondo, solo al telefono: il totale mentre si scelgono i piatti; dopo «Crea» o «Salva» biglietto e resto,
    finché non si tocca il piatto successivo. Sparisce quando quello che mostra è già sullo schermo. */
 const PHONE=matchMedia("(max-width:760px)"),scrollHow=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
@@ -218,7 +224,8 @@ $("c-nome").addEventListener("input",()=>{$("c-nome").classList.remove("bad");if
 ["c-steppers","c-sing"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.closest("button"))hideDone()}));
 $("c-off-resto").addEventListener("click",()=>{
   const b=bill(S.qty,{},S.sqty,ccC()),off=parsePrice($("c-off").value),ric=parsePrice($("c-ric").value);
-  const resto=r2(ric-(b.due+off));if(resto>0){$("c-off").value=r2(off+resto).toFixed(2).replace(".",",");repaintC()}
+  if(S.restoOff>0){const v=r2(off-S.restoOff);$("c-off").value=v>0?v.toFixed(2).replace(".",","):"";S.restoOff=0;repaintC();return}
+  const resto=r2(ric-(b.due+off));if(resto>0){$("c-off").value=r2(off+resto).toFixed(2).replace(".",",");S.restoOff=resto;repaintC()}
 });
 function stockProblems(rr,ss,xx,cc){const f={righe:rr,singoli:ss||[],cambi:cc||[]};
   return S.portate.map(p=>{const l=stockLeft(p.id);if(l==null)return null;const need=cop(righeFor(f,p.id));return need>l?{p,l,need,what:"porzioni"}:null}).filter(Boolean);
@@ -363,7 +370,7 @@ function selectPren(id){
   renderSearch();renderSteppers();renderSel();$("c-msg").textContent="";
 }
 function renderSel(){const p=S.selPren&&S.prenMap[S.selPren];$("c-sel").hidden=!p;if(p)$("c-sel-t").textContent="Prenotazione: "+p.nome+(p.stato==="parziale"?` (arrivati in parte: qui c'è solo quello che manca)`:"")}
-function resetForm(){S.more={note:false,asp:false,off:false};S.cop=0;S.copHand=false;S.smode="piatti";S.cambi=[];S.cf=null;S.selPren=null;S.qty={};S.sqty={};S.split=false;S.parts=[];$("c-offby").value="";$("c-partlist").innerHTML="";$("c-asp").checked=false;S.aspMode="subito";S.pay="contanti";S.stockWarn=null;$("c-off").value="";$("c-ric").value="";$("c-nome").value="";$("c-note").value="";renderSel();renderSearch();renderSteppers()}
+function resetForm(){S.restoOff=0;S.more={note:false,asp:false,off:false};S.cop=0;S.copHand=false;S.smode="piatti";S.cambi=[];S.cf=null;S.selPren=null;S.qty={};S.sqty={};S.split=false;S.parts=[];$("c-offby").value="";$("c-partlist").innerHTML="";$("c-asp").checked=false;S.aspMode="subito";S.pay="contanti";S.stockWarn=null;$("c-off").value="";$("c-ric").value="";$("c-nome").value="";$("c-note").value="";renderSel();renderSearch();renderSteppers()}
 $("c-sel-x").addEventListener("click",resetForm);
 function canUndo(o){return !!o&&!o.asportoSubito&&Date.now()-(o.creato||0)<60000&&!isLocked(o)}
 function renderTicket(){renderTicket0();paintBar()}
@@ -371,22 +378,26 @@ function renderTicket0(){
   const wrap=$("c-last-wrap");
   if(S.lastNum==null||wrap.hidden){return}
   const o=orderByNum(S.lastNum);
-  if(!o){$("c-last").innerHTML=S.undoMsg?`<b>${esc(S.undoMsg)}</b>`:"";S.barDone=S.undoMsg?{txt:S.undoMsg}:null;return}
+  const ok=`<button class="btn small" id="c-done-ok" type="button">OK, ordine dopo</button>`;
+  if(!o){$("c-last").innerHTML=S.undoMsg?`<div class="done-h"><b>${esc(S.undoMsg)}</b>${ok}</div>`:"";S.barDone=S.undoMsg?{txt:S.undoMsg}:null;return}
   /* dopo «Salva modifiche»: l'esito della modifica, con quanto incassare o restituire in grande */
   const X=S.editDone;
   if(X&&X.n===o.numero){
     const M=X.main;S.barDone=M?{n:o.numero,...M}:{n:o.numero,l:"Modifiche salvate"};
-    $("c-last").innerHTML=`<div class="stack" style="gap:8px"><b style="font-size:1.25rem">Modifiche salvate</b>
+    $("c-last").innerHTML=`<div class="stack" style="gap:8px"><div class="done-h"><b>Ordine ${o.numero}: modifiche salvate</b>${ok}</div>
       <div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
       ${M?`<span class="done-resto ${M.k}"><small>${esc(M.l)}</small>${money(M.v)}</span>`:""}</div>
       ${X.txt?`<span class="sub">${esc(X.txt)}</span>`:""}
       <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta in più ${money(o.offerta)})`:""}</span></div>`;
     return}
   const P=pagamenti(o),tp=r2((o.incassato||0)+(o.offerta||0)),resto=o.ricevuto?r2(o.ricevuto-tp):0;
-  S.barDone=resto>0?{n:o.numero,l:"Resto",v:resto,k:"ok"}:{n:o.numero,l:payDesc(o)};
+  S.barDone=resto>0?{n:o.numero,l:"Dai resto",v:resto,k:"give"}:{n:o.numero,l:payDesc(o)};
+  const piatti=[...righe(o),...singoli(o)].map(r=>`${r.qta} × ${esc(r.nome)}`).join(" · ");
   const parts=P.length>1?`<div class="stack" style="gap:2px">${P.map((p,k)=>`<span class="sub">Parte ${k+1}: <b>${money(p.i)}</b> ${PAY_LBL[p.m]||""}${p.m==="contanti"&&p.r>p.i?` · resto <b>${money(r2(p.r-p.i))}</b>`:""}${p.chi?" · "+esc(p.chi):""}${p.cosa?` <span class="label">(${esc(p.cosa)})</span>`:""}</span>`).join("")}</div>`:"";
-  $("c-last").innerHTML=`<div class="done-top"><span class="done-n"><small>Biglietto</small>${o.numero}</span>
-    ${resto>0?`<span class="done-resto"><small>Resto</small>${money(resto)}</span>`:""}</div>
+  $("c-last").innerHTML=`<div class="done-h"><b>Ordine ${o.numero} creato</b>${ok}</div>
+    <div class="done-top"><span class="done-n"><small>Scrivi sul biglietto</small>${o.numero}</span>
+    ${resto>0?`<span class="done-resto give"><small>Dai resto</small>${money(resto)}</span>`:""}</div>
+    ${piatti?`<span class="done-p">${piatti}</span>`:""}
     <span class="sub">${o.nome?esc(o.nome)+" · ":""}${esc(payDesc(o))}${o.offerta>0?` (offerta in più ${money(o.offerta)})`:""}${o.asportoSubito?" · asporto mandato in cucina":""}</span>${parts}
     ${canUndo(o)?`<button class="btn danger small" id="c-undo" style="align-self:flex-start">Annulla ordine</button>`:""}${askPrenHtml()}`;
 }
@@ -514,12 +525,10 @@ async function createOrder(){
         if(st==="parziale")S.askPren={id:pren,n,nome:p.nome,txt:prenMancaTxt({...p,arr})};
         R("prenotazioni/"+pren).update({stato:st,ordine:n,["arr/n"+n]:a}).catch(()=>{})}
       else R("prenotazioni/"+pren).update({stato:"arrivata",ordine:n}).catch(()=>{})}
-    const pay=S.pay,split=S.split;S.lastNum=n;S.editDone=null;S.undoMsg="";S.numDirty=false;resetForm();$("c-last-wrap").hidden=false;
+    S.lastNum=n;S.editDone=null;S.undoMsg="";S.numDirty=false;resetForm();$("c-last-wrap").hidden=false;
     setTimeout(()=>{if(S.lastNum===n)renderTicket()},61000);
-    const resto=ric>0?r2(ric-toPay):0;
     if(plan.offerto>0)logChange(`Ordine ${n}${base.nome?" ("+base.nome+")":""}: pasto pagato da ${plan.offertoDa} (${money(plan.offerto)})`);
-    msg.className="msg ok";msg.textContent=`Ordine ${n} creato${base.asportoSubito?" e mandato in cucina":""}.`+(split?" Conto diviso: vedi le parti sul biglietto.":plan.money>0?` Incassa ${money(toPay)} (${PAY_LBL[pay]}).`:plan.offerto>0?" Lo paga un altro.":"")+(resto>0?` Resto ${money(resto)}.`:"");
-    renderTicket();prefillNum();$("c-msg").textContent="";
+    renderTicket();prefillNum();msg.className="msg";msg.textContent="";
     const w=$("c-last-wrap");w.classList.remove("flash");void w.offsetWidth;w.classList.add("flash");toTop();
   }catch(e){clearTimeout(slow);msg.className="msg err";msg.textContent=errText(e)}
   finally{btn.disabled=false}
@@ -727,7 +736,7 @@ $("x-save").addEventListener("click",async()=>{
     await R("ordini/"+n).update(upd);
     const money2=addOff?`Altri ${money(diff)} offerti da ${chi}.`:diff>0?`Incassa altri ${money(diff)} (${PAY_LBL[xp]})${ric>diff?`: resto ${money(r2(ric-diff))}`:""}.`:diff<0?`Restituisci ${money(-diff)}.`:"Nessuna differenza da incassare.";
     /* in grande solo quello che c'è da fare adesso: il resto (verde), l'incasso o quanto restituire (rosso); il resto va sotto, piccolo */
-    const rest=diff>0&&ric>diff,main=addOff?null:rest?{l:"Resto",v:r2(ric-diff),k:"ok"}:diff>0?{l:`Incassa (${PAY_LBL[xp]})`,v:diff,k:"in"}:diff<0?{l:"Restituisci",v:-diff,k:"give"}:null;
+    const rest=diff>0&&ric>diff,main=addOff?null:rest?{l:"Dai resto",v:r2(ric-diff),k:"give"}:diff>0?{l:`Incassa (${PAY_LBL[xp]})`,v:diff,k:"in"}:diff<0?{l:"Restituisci",v:-diff,k:"give"}:null;
     const txt=rest?`Incassati ${money(diff)} (${PAY_LBL[xp]}).`:main?"":money2;
     /* il pannello si chiude, torna il nuovo ordine com'era e l'esito va nel riquadro dell'ultimo ordine */
     $("x-ric").value="";m.textContent="";closeEdit();

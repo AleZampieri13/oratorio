@@ -355,7 +355,17 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 .done-n{font:800 2.4rem/1 var(--f-display);font-variant-numeric:tabular-nums}
 .done-n small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .done-resto{font:800 2.4rem/1 var(--f-display);color:var(--ready);text-align:right;font-variant-numeric:tabular-nums}
-.done-resto.in{color:var(--accent)} .done-resto.give{color:var(--danger)}
+.done-resto.in{color:var(--accent)}
+/* soldi che escono (resto, restituisci): arancione, diverso dal verde di «Incassa»; l'etichetta è il verbo, ben leggibile */
+.done-resto.give,.resto.give,.resto.give small,.done-resto.give small{color:var(--call)}
+.resto.give small,.done-resto.give small{font-size:.94rem;letter-spacing:.05em}
+/* esito: titolo con OK a destra, piatti dell'ordine sotto il numero */
+.done-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.done-h b{font:800 1.3rem/1.2 var(--f-display)}
+.done-p{font-weight:700;overflow-wrap:anywhere}
+#c-last-wrap{margin-bottom:16px}
+#c-last{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#c-last #c-undo{align-self:flex-start}
 .done-resto small{display:block;font:700 .75rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .paybox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .paybox .totline{padding:0}
@@ -648,7 +658,7 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 #p-cassa #c-total b,#p-cassa #x-total b{font:800 2.3rem/1.1 var(--f-display)}
 #x-total .paid{color:var(--muted);padding-bottom:2px;border-bottom:1px dashed var(--line)}
 #x-total .paid .amt{font:700 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
-#x-total .give,#x-total .give .label{color:var(--danger)}
+#x-total .give,#x-total .give .label{color:var(--call)}
 #p-cassa #x-total .nodiff b{font-size:1.5rem;color:var(--muted)}
 /* messaggio e «Crea ordine» restano in vista in fondo allo scontrino anche quando scorre */
 .cfoot{position:sticky;bottom:-16px;margin-bottom:-16px;padding:8px 0 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
@@ -686,6 +696,7 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
 .restorow .resto small{display:block;margin:0 0 2px}
 /* a sinistra: sotto il campo (a destra) c'è solo il resto, e dal campo si scende dritti al tasto principale */
 .restorow .restoff{order:-1;flex:0 1 auto;max-width:10em;white-space:normal;line-height:1.15;background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:700}
+.restorow .restoff[data-on="1"]{border:2px solid var(--call);color:var(--ink)}
 /* barra in fondo al telefono (nascosta sopra i 760 px) */
 .cbar{display:none}
 @media (max-width:760px){
@@ -702,12 +713,13 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   .cb-go{flex:0 0 auto;padding:10px 14px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800}
   .cb-n{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}
   .cb-v{margin-left:auto;text-align:right;font:800 2.3rem/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ready);white-space:nowrap}
-  .cb-v.in{color:var(--accent)} .cb-v.give{color:var(--danger)}
+  .cb-v.in{color:var(--accent)} .cb-v.give,.cb-v.give small{color:var(--call)}
   .cb-t{flex:1 1 auto;min-width:0;font-weight:700;text-align:right}
   #p-cassa{padding-bottom:84px}
   .ctiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cgrid{grid-template-columns:1fr}
-  .creceipt{position:static;max-height:none;overflow:visible}
+  /* anche in Modifica: la regola #x-panel .creceipt (più specifica) altrimenti tiene l'altezza massima e i tasti escono dal pannello */
+  .creceipt,#x-panel .creceipt{position:static;max-height:none;overflow:visible}
   .cbelow{grid-template-columns:1fr}
 }
 

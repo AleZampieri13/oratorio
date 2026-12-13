@@ -118,6 +118,8 @@
   <!-- CASSA -->
   <section id="p-cassa" hidden>
     <div class="cmain">
+    <!-- esito dell'ultimo ordine: in cima, sopra il biglietto successivo, finché non si tocca OK o un piatto -->
+    <div class="donebox" id="c-last-wrap" hidden><div id="c-last" role="status"></div></div>
     <div class="cgrid" id="c-form">
       <div class="panel" id="c-left">
         <div class="cbig"><label class="label" for="c-num">Biglietto</label><input type="number" id="c-num" inputmode="numeric" min="1" class="ticketnum"><span class="label" id="c-prencount"></span></div>
@@ -142,7 +144,6 @@
       </div>
       <div class="panel creceipt" id="c-right">
         <div id="c-lines"></div>
-        <div class="donebox" id="c-last-wrap" hidden><div id="c-last"></div></div>
         <div class="paybox" id="c-paybox" hidden>
           <div class="totline" id="c-total"></div>
           <div class="stack" id="c-one">
