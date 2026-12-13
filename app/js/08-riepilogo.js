@@ -44,6 +44,7 @@ function renderClose(){
   const X=closeTotals();
   $("e-close-tot").innerHTML=`<div class="post tot"><b>Totale di tutte le casse</b><div class="nums">
     <span><small>Contanti</small>${money(X.T.contanti)}</span><span><small>POS</small>${money(X.T.pos)}</span><span><small>di cui offerte</small>${money(X.T.offerte)}</span>
+    <span><small>Totale in cassa, offerte comprese</small>${money(r2(X.T.contanti+X.T.pos))}</span>
     <span><small>Fondi</small>${money(X.fondo)}</span><span><small>Contanti attesi</small>${money(X.attesi)}</span>${X.contato!=null?`<span><small>Contati</small>${money(X.contato)}</span>`:""}</div>
     ${X.contato!=null?diffHtml(r2(X.contato-X.attesi)):""}</div>`;
 }
@@ -72,7 +73,7 @@ function renderTimes(){
     rows.map(r=>`<tr><td>${r.tipo==="Reparto"?"Reparto ":""}<b>${esc(r.nome)}</b></td><td>${r.cook.n}</td><td>${mins(r.cook.avg)}</td><td>${mins(r.cook.max)}</td><td>${r.wait?mins(r.wait.avg):""}</td><td>${r.wait?mins(r.wait.max):""}</td></tr>`).join("")+`</tbody></table>`;
 }
 function renderEvent(){
-  const O=ordersArr(),P=prensArr(),T=totals();
+  const O=ordersArr(),P=prensArr(),T=totals(),PT=payTotals();
   const perVar={};O.forEach(o=>righe(o).forEach(r=>{perVar[r.nome]=(perVar[r.nome]||0)+r.qta}));
   const pc=P.reduce((a,p)=>a+copOf(p),0);
   const perX={};O.forEach(o=>extras(o).forEach(r=>{perX[r.nome]=(perX[r.nome]||0)+r.qta}));
@@ -80,9 +81,11 @@ function renderEvent(){
     S.portate.map(p=>`<div><span class="label">${esc(p.nome)}</span><b>${usedFor(p.id)}</b></div>`).join("")+
     (P.length?`<div><span class="label">Coperti prenotati</span><b>${pc}</b></div>`:"")+
     Object.keys(perX).map(n=>`<div><span class="label">${esc(n)}</span><b>${perX[n]}</b></div>`).join("")+
-    (payTotals().offerte>0?`<div><span class="label">Offerte</span><b>${money(payTotals().offerte)}</b></div>`:"")+
     (T.offerti>0?`<div><span class="label">Pagati da altri</span><b>${money(T.offerti)}</b></div>`:"")+
-    (T.valore>0?`<div><span class="label">Incassato in cassa</span><b>${money(T.cassa)}</b></div><div><span class="label">Totale</span><b>${money(T.valore)}</b></div>`:"");
+    /* tre numeri che si spiegano da soli: incassato per gli ordini + offerte = totale in cassa (lo stesso della Chiusura cassa) */
+    (T.valore>0?`<div><span class="label">Valore degli ordini</span><b>${money(T.valore)}</b></div><div><span class="label">Incassato per gli ordini (senza offerte)</span><b>${money(T.cassa)}</b></div>`:"")+
+    (PT.offerte>0?`<div><span class="label">Offerte</span><b>${money(PT.offerte)}</b></div>`:"")+
+    (PT.contanti+PT.pos>0?`<div><span class="label">Totale in cassa, offerte comprese</span><b>${money(r2(PT.contanti+PT.pos))}</b></div>`:"");
   renderClose();renderTimes();
   const cnt=(k,st)=>O.filter(o=>o.portate&&o.portate[k]&&(o.portate[k].stato||"attesa")===st).length;
   $("e-table").innerHTML=`<table><thead><tr><th>Piatto</th><th>Da chiamare</th><th>In preparazione</th><th>Pronti</th><th>Portati</th></tr></thead><tbody>`+

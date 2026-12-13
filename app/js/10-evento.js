@@ -167,7 +167,7 @@ function exportExcel(title){
   const qtyOf=(o,v)=>{const r=righe(o).find(x=>x.id===v.id);return r?r.qta:0};
   const XN=[...new Set([...S.extra.map(x=>x.nome),...O.flatMap(o=>extras(o).map(x=>x.nome))])];
   const xOf=(o,n)=>{const r=extras(o).find(x=>x.nome===n);return r?r.qta:0};
-  const ord=[["Numero","Nominativo",...V.map(v=>v.nome),"Coperti","Piatti da soli","Cambi nel menù","Asporto",...XN,"Importo menù €","Importo piatti da soli €","Importo extra €","Importo totale €","Incassato in cassa €","Restituito con rettifiche €","Offerta €","Ricevuto €","Pagamenti","Pagato da altri €","Chi paga","Ora","Creato da","Fila","Dove","Note",...S.portate.map(p=>p.nome)]];
+  const ord=[["Numero","Nominativo",...V.map(v=>v.nome),"Coperti","Piatti da soli","Cambi nel menù","Asporto",...XN,"Importo menù €","Importo piatti da soli €","Importo extra €","Importo totale €","Incassato senza offerta €","Restituito con rettifiche €","Offerta €","Ricevuto €","Pagamenti","Pagato da altri €","Chi paga","Ora","Creato da","Fila","Dove","Note",...S.portate.map(p=>p.nome)]];
   O.forEach(o=>ord.push([o.numero,o.nome||"",...V.map(v=>qtyOf(o,v)),copOf(o),singoli(o).map(s=>`${s.qta} ${s.nome}`).join(", "),cambiTxt(cambi(o)),o.asporto?(o.asportoSubito?"Sì, subito":"Sì"):"No",...XN.map(n=>xOf(o,n)),o.importoMenu!=null?o.importoMenu:(o.importo||0),o.importoSingoli||0,o.importoExtra||0,o.importo||0,
     o.incassato||0,o.stornato||0,o.offerta||0,o.ricevuto||"",payDesc(o),o.offerto||0,o.offertoDa||"",fmtTime(o.creato),nameOf(o.creatoDaId,o.creatoDa),o.fila?filaNome(o.fila):"",o.dove||o.tavolo||"",o.note||"",
     ...S.portate.map(p=>o.portate&&o.portate[p.id]?(o.portate[p.id].stato||"attesa"):"—")]));
@@ -177,11 +177,11 @@ function exportExcel(title){
   const per={};O.forEach(o=>righe(o).forEach(r=>{per[r.nome]=(per[r.nome]||0)+r.qta}));
   const rie=[["Voce","Valore"],["Ordini",T.n],["Coperti",T.cop],...S.portate.map(p=>[p.nome+" (porzioni)",usedFor(p.id)]),
     ...XN.map(n=>["Venduti "+n,O.reduce((a,o)=>a+xOf(o,n),0)]),
-    ["Incassato per menù ed extra €",T.cassa],["Pagati da altri (non incassati) €",T.offerti],["Offerte in più negli ordini €",r2(O.reduce((a,o)=>a+(o.offerta||0),0))],["Offerte senza ordine €",r2(Object.values(S.offMap).reduce((a,d)=>a+(d.importo||0),0))],["Restituito con rettifiche (già tolto dagli incassi) €",r2(O.reduce((a,o)=>a+(o.stornato||0),0))],
-    ["Totale incassato in cassa (contanti + POS) €",r2(payTotals().contanti+payTotals().pos)],["di cui contanti €",payTotals().contanti],["di cui POS €",payTotals().pos],
+    ["Valore degli ordini (incassato + pagati da altri) €",T.valore],["Incassato per gli ordini (senza offerte) €",T.cassa],["Pagati da altri (non incassati) €",T.offerti],["Offerte in più negli ordini €",r2(O.reduce((a,o)=>a+(o.offerta||0),0))],["Offerte senza ordine €",r2(Object.values(S.offMap).reduce((a,d)=>a+(d.importo||0),0))],["Restituito con rettifiche (già tolto dagli incassi) €",r2(O.reduce((a,o)=>a+(o.stornato||0),0))],
+    ["Totale in cassa, offerte comprese (contanti + POS) €",r2(payTotals().contanti+payTotals().pos)],["di cui contanti €",payTotals().contanti],["di cui POS €",payTotals().pos],
     ...(()=>{const X=closeTotals();return [["Fondi cassa €",X.fondo],["Contanti attesi nei cassetti €",X.attesi],...(X.contato!=null?[["Contanti contati €",X.contato],["Differenza €",r2(X.contato-X.attesi)]]:[]),
       ...X.ids.flatMap(id=>{const c=postCalc(id),n=postNome(id);return [[`${n}: fondo €`,c.fondo],[`${n}: contanti €`,c.contanti],[`${n}: POS €`,c.pos],[`${n}: contanti attesi €`,c.attesi],...(c.contato!=null?[[`${n}: contati €`,c.contato],[`${n}: differenza €`,c.diff]]:[])]})]})(),
-    ["Totale €",T.valore],["Prenotazioni",P.length],["Prenotazioni arrivate",P.filter(p=>p.stato==="arrivata").length],["Prenotazioni chiuse",P.filter(p=>p.stato==="chiusa").length]];
+    ["Prenotazioni",P.length],["Prenotazioni arrivate",P.filter(p=>p.stato==="arrivata").length],["Prenotazioni chiuse",P.filter(p=>p.stato==="chiusa").length]];
   const wb=XLSX.utils.book_new();
   const off=[["Ora","Importo €","Pagamento","Registrata da"]];
   Object.values(S.offMap).sort((a,b)=>a.t-b.t).forEach(d=>off.push([fmtTime(d.t),d.importo||0,d.metodo==="pos"?"POS":"Contanti",nameOf(d.daId,d.da)]));
