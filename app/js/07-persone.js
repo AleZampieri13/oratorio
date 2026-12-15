@@ -145,10 +145,23 @@ function showQR(title,hint,link,code){
   const box=$("qr-box");box.innerHTML="";
   const draw=()=>{if(box.dataset.link!==link)return;box.innerHTML="";try{new QRCode(box,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent="QR non disponibile: usa il link o il codice."}};
   box.dataset.link=link;if(window.QRCode)draw();else{box.textContent="Carico il QR…";needLib("qr").then(draw,()=>{if(box.dataset.link===link)box.textContent="QR non disponibile senza rete: usa il link o il codice."})}
-  $("qr-modal").hidden=false;
+  const m=$("qr-modal");if(m.hidden)qrOpener=document.activeElement;
+  m.hidden=false;$("qr-close").focus();
 }
-$("qr-close").addEventListener("click",()=>{$("qr-modal").hidden=true});
-$("qr-modal").addEventListener("click",e=>{if(e.target.id==="qr-modal")$("qr-modal").hidden=true});
+/* finestra vera: Esc chiude, Tab resta dentro, alla chiusura il cursore torna al tasto che l'ha aperta */
+let qrOpener=null;
+function closeQR(){const m=$("qr-modal");if(m.hidden)return;m.hidden=true;
+  const o=qrOpener;qrOpener=null;if(o&&o.isConnected&&typeof o.focus==="function")o.focus()}
+$("qr-close").addEventListener("click",closeQR);
+$("qr-modal").addEventListener("click",e=>{if(e.target.id==="qr-modal")closeQR()});
+$("qr-modal").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();closeQR();return}
+  if(e.key!=="Tab")return;
+  const f=[...$("qr-modal").querySelectorAll("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(x=>!x.disabled&&x.offsetParent!==null);
+  if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  else if(!$("qr-modal").contains(document.activeElement)){e.preventDefault();first.focus()}});
 $("qr-copy").addEventListener("click",()=>{const t=$("qr-link").textContent;
   try{navigator.clipboard.writeText(t).then(()=>{$("qr-copy").textContent="Copiato"},()=>{})}catch(e){}
   const r=document.createRange();r.selectNodeContents($("qr-link"));const s=getSelection();s.removeAllRanges();s.addRange(r)});
