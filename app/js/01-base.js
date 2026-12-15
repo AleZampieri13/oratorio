@@ -1,6 +1,6 @@
 /* Stato dell'app, ruoli, accesso, funzioni comuni */
 /* la versione si cambia solo qui: la scritta in basso e la memoria del service worker (sw.js?v=…) la prendono da questo numero */
-const VERSIONE=52;
+const VERSIONE=53;
 document.querySelectorAll(".ver").forEach(e=>{e.textContent="Versione "+VERSIONE});
 const DEFAULT_VAR=[{id:"std",nome:"Standard",prezzo:0},{id:"bimbi",nome:"Bambini",prezzo:0}];
 const DEFAULT_PORT=[{id:"antipasto",nome:"Antipasto"},{id:"primo",nome:"Primo"},{id:"secondo",nome:"Secondo"},{id:"dolce",nome:"Dolce"}];

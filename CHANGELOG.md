@@ -1,5 +1,15 @@
 # Versioni
 
+## 53
+- **Cameriere:** il nome del cliente si legge per intero (i tasti «Unisci / Condividi» stanno in una riga sotto); i clienti finiti diventano una riga piccola in fondo all'elenco; «Unisci con» è un elenco di righe uguali; le linguette dei reparti hanno il bordo intero del loro colore; «1 coperto» al singolare (anche negli altri conteggi); il lettore di schermo legge le righe per intero.
+- **Ingresso dal QR:** se un nome è «in uso» l'app dice di chiedere al capo camerieri di toccare «Libera»; dopo «Nuovo evento» il cameriere vede «La serata è finita: inquadra il nuovo QR».
+- **Avvisi:** «Suono bloccato» e i messaggi verdi compaiono sotto l'intestazione, senza coprire nome, «Esci» e schede.
+- **Cucina, bar e uscita:** «N ordinati, non ancora chiamati» nei riquadri in alto; «PRONTI» davanti al campo «2 / 2»; in cucina una riga dice che il pronto lo segna l'uscita piatti.
+- **Listino:** pagina molto più corta al telefono (suggerimento sulle scelte scritto una volta sola); tolto «Salva prezzi menù» (i prezzi si salvano da soli); frecce dei reparti su una riga; «Va al bar: sì/no» al posto del tasto «Bar» barrato; etichette e «€» su nome e prezzo del menù, «vuoto = 15 min» sotto «Pronto entro».
+- **Master:** schede su due righe al telefono e su una riga al tablet e al computer (intestazione più bassa); camerieri su più colonne al computer; pagina Persone più compatta; la finestra del QR si chiude con Esc e il lettore di schermo la annuncia.
+- **Evento e soldi:** togliere un piatto del menù in Rettifica abbassa anche il Totale; «Nuovo evento» avvisa se ci sono ordini non finiti o casse non contate; etichette che dicono se le offerte sono comprese; «porzioni» e «ordini» distinti nel Riepilogo; importi col punto delle migliaia (2.564,00 €); nelle serate passate anche offerte e totale, e il tasto «Guarda»; «Tempi della cucina» senza dati mostra una frase invece di una tabella di zeri.
+- **Serata simulata:** controlli aggiornati (Rettifica e Totale, «La serata è finita»): 88 ok, 0 non ok.
+
 ## 52
 - **Sicurezza:** senza accesso (PIN o QR d'iscrizione) non si leggono più ordini, listino, codice d'iscrizione né i codici dei camerieri: si vedono solo i nomi per scegliere chi si è. I codici dei camerieri stanno in un posto che nessuno legge.
 - **Camerieri:** il database accetta l'ingresso solo col codice d'iscrizione giusto e a ingressi aperti (prima lo controllava solo il telefono). «Nuovo evento» azzera i codici: alla serata dopo si rientra dal QR. Dopo l'aggiornamento i camerieri già dentro devono rientrare dal QR una volta.
