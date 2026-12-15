@@ -60,8 +60,11 @@ const validPin=p=>/^\d{4,6}$/.test(p);
 const R=p=>S.root.child(p);
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
-const fmtEur=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
-const money=v=>fmtEur.format(v||0);
+/* l'unico formato degli euro in tutta l'app: 2.564,00 € (Intl it-IT non mette il punto sotto 10.000, quindi lo forziamo) */
+const fmtEur=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:true});
+const money=v=>{const p=fmtEur.formatToParts(Math.abs(v||0)),dec=(p.find(x=>x.type==="fraction")||{value:"00"}).value,
+  int=p.filter(x=>x.type==="integer").map(x=>x.value).join("").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  return (v<0&&(int!=="0"||dec!=="00")?"-":"")+int+","+dec+"\u00a0€"};
 function parsePrice(s){const n=parseFloat(String(s==null?"":s).replace(/[€\s]/g,"").replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:0}
 const hasPrices=()=>S.varianti.some(v=>v.prezzo>0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

@@ -130,7 +130,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - **P1 – «Nuovo evento» non avvisa se la serata è ancora aperta.** Archiviata a metà servizio (79 piatti da chiamare, casse non contate) senza una parola. Aggiungere: «Ci sono ancora N ordini non finiti e M casse non contate». — fatto il 13/12
 - P2 – Due «incassati» diversi nella stessa pagina: Riepilogo «Incassato in cassa 2.564 €» (senza offerte), Chiusura cassa «Contanti 1.521 + POS 1.104 = 2.625 €» (con le offerte 61 €). Dirlo nelle etichette. — fatto il 13/12
 - P2 – Riepilogo: in alto i piatti contano le porzioni (Pizzoccheri 165), la tabella sotto conta le portate per ordine (Pizzoccheri 55 portati): stessi nomi, numeri che non c'entrano. Scrivere «porzioni» e «ordini». — fatto il 13/12
-- P3 – Cifre senza punto delle migliaia (2564,00 €).
+- P3 – Cifre senza punto delle migliaia (2564,00 €). — fatto il 15/12
 - P3 – Serate passate: la riga mostra contanti e POS ma non totale e offerte; si può solo scaricare l'Excel o eliminare, non guardare la serata (dal telefono non comodo).
 - P3 – Dopo l'archivio «Tempi della cucina» mostra una tabella di 0 e trattini invece di «Nessun dato».
 - Nota: nella serata simulata i tempi sono tutti «meno di 1 min» (finti), quindi la tabella dei tempi non si può giudicare qui.
