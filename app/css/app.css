@@ -119,6 +119,10 @@ textarea{min-height:64px;resize:vertical}
 .li.plain{cursor:default}
 .li.two{grid-template-columns:minmax(0,1fr) auto}
 .li:last-child{border-bottom:0}
+.arch-view{padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.arch-view:last-child{border-bottom:0}
+/* serate passate: tre tasti accanto al testo lo schiacciano (anche al computer, la colonna è stretta): vanno sotto */
+.li.arch{grid-template-columns:minmax(0,1fr)}
 .li .n{font:800 1.4rem var(--f-display);font-variant-numeric:tabular-nums}
 .li .sub{color:var(--muted);font-size:.9rem}
 .dots{display:flex;gap:4px}

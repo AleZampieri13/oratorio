@@ -72,12 +72,12 @@ function renderTimes(){
   $("e-times").innerHTML=`<table><thead><tr><th></th><th>Piatti</th><th>Preparazione media</th><th>Più lunga</th><th>Attesa al bancone</th><th>Più lunga</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td>${r.tipo==="Reparto"?"Reparto ":""}<b>${esc(r.nome)}</b></td><td>${r.cook.n}</td><td>${mins(r.cook.avg)}</td><td>${mins(r.cook.max)}</td><td>${r.wait?mins(r.wait.avg):""}</td><td>${r.wait?mins(r.wait.max):""}</td></tr>`).join("")+`</tbody></table>`;
 }
-function renderEvent(){
+/* i numeri del Riepilogo: servono anche per guardare una serata archiviata (con withArchive) */
+function statsHtml(){
   const O=ordersArr(),P=prensArr(),T=totals(),PT=payTotals();
-  const perVar={};O.forEach(o=>righe(o).forEach(r=>{perVar[r.nome]=(perVar[r.nome]||0)+r.qta}));
   const pc=P.reduce((a,p)=>a+copOf(p),0);
   const perX={};O.forEach(o=>extras(o).forEach(r=>{perX[r.nome]=(perX[r.nome]||0)+r.qta}));
-  $("e-stats").innerHTML=`<div><span class="label">Ordini</span><b>${T.n}</b></div><div><span class="label">Coperti</span><b>${T.cop}</b></div>`+
+  return `<div><span class="label">Ordini</span><b>${T.n}</b></div><div><span class="label">Coperti</span><b>${T.cop}</b></div>`+
     S.portate.map(p=>`<div><span class="label">${esc(p.nome)} (porzioni)</span><b>${usedFor(p.id)}</b></div>`).join("")+
     (P.length?`<div><span class="label">Coperti prenotati</span><b>${pc}</b></div>`:"")+
     Object.keys(perX).map(n=>`<div><span class="label">${esc(n)}</span><b>${perX[n]}</b></div>`).join("")+
@@ -86,6 +86,10 @@ function renderEvent(){
     (T.valore>0?`<div><span class="label">Valore degli ordini</span><b>${money(T.valore)}</b></div><div><span class="label">Incassato per gli ordini (senza offerte)</span><b>${money(T.cassa)}</b></div>`:"")+
     (PT.offerte>0?`<div><span class="label">Offerte</span><b>${money(PT.offerte)}</b></div>`:"")+
     (PT.contanti+PT.pos>0?`<div><span class="label">Totale in cassa, offerte comprese</span><b>${money(r2(PT.contanti+PT.pos))}</b></div>`:"");
+}
+function renderEvent(){
+  const O=ordersArr();
+  $("e-stats").innerHTML=statsHtml();
   renderClose();renderTimes();
   const cnt=(k,st)=>O.filter(o=>o.portate&&o.portate[k]&&(o.portate[k].stato||"attesa")===st).length;
   $("e-table").innerHTML=`<table><thead><tr><th>Ordini per piatto</th><th>Da chiamare</th><th>In preparazione</th><th>Pronti</th><th>Portati</th></tr></thead><tbody>`+

@@ -255,8 +255,8 @@ $("e-newkey").addEventListener("click",async()=>{const b=$("e-newkey"),m=$("e-ne
 async function loadArchive(){
   const box=$("e-arch"),m=$("e-arch-msg");S.archShown=true;$("e-arch-load").textContent="Aggiorna";
   try{const s=await R("archivioIndice").once("value"),L=Object.values(s.val()||{}).sort((a,b)=>b.t-a.t);
-    box.innerHTML=L.length?L.map(a=>`<div class="li plain two"><span><b>${esc(a.nome)}</b><div class="sub">${new Date(a.t).toLocaleDateString("it-IT")} · ${plur(a.ordini,"ordine","ordini")} · ${plur(a.coperti,"coperto","coperti")} · contanti ${money(a.contanti)} · POS ${money(a.pos)}</div></span>
-      <span class="row"><button class="btn small" data-archxl="${esc(a.id)}">Scarica Excel</button>${isBoss()?`<button class="btn small danger" data-archdel="${esc(a.id)}">Elimina</button>`:""}</span></div>`).join("")
+    box.innerHTML=L.length?L.map(a=>`<div class="li plain two arch"><span><b>${esc(a.nome)}</b><div class="sub">${new Date(a.t).toLocaleDateString("it-IT")} · ${plur(a.ordini,"ordine","ordini")} · ${plur(a.coperti,"coperto","coperti")} · contanti ${money(a.contanti)} · POS ${money(a.pos)} · offerte ${money(a.offerte)} · totale in cassa, offerte comprese ${money(r2((a.contanti||0)+(a.pos||0)))}</div></span>
+      <span class="row"><button class="btn small" data-archsee="${esc(a.id)}" aria-expanded="false">Guarda</button><button class="btn small" data-archxl="${esc(a.id)}">Scarica Excel</button>${isBoss()?`<button class="btn small danger" data-archdel="${esc(a.id)}">Elimina</button>`:""}</span></div>`).join("")
       :'<div class="empty">Nessuna serata archiviata. Si archivia con «Nuovo evento».</div>'}
   catch(e){m.className="msg err";m.textContent=errText(e)}
 }
@@ -272,6 +272,14 @@ function withArchive(A,fn){
   finally{keys.forEach(k=>S[k]=bak[k])}
 }
 $("e-arch").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const m=$("e-arch-msg");
+  /* Guarda: il riepilogo della serata archiviata, in sola lettura, sotto la sua riga */
+  if(b.dataset.archsee){const li=b.closest(".li"),nx=li.nextElementSibling;
+    if(nx&&nx.classList.contains("arch-view")){nx.remove();b.textContent="Guarda";b.setAttribute("aria-expanded","false");return}
+    b.disabled=true;try{const s=await R("archivio/"+b.dataset.archsee).once("value"),A=s.val();if(!A){m.className="msg err";m.textContent="Serata non trovata.";return}
+      const html=withArchive(A,()=>{const P=payTotals();return `<div><span class="label">Contanti</span><b>${money(P.contanti)}</b></div><div><span class="label">POS</span><b>${money(P.pos)}</b></div>`+statsHtml()});
+      const v=document.createElement("div");v.className="arch-view";v.innerHTML=`<p class="hint">Riepilogo di «${esc(A.nome)}», solo da guardare.</p><div class="stats">${html}</div>`;
+      li.after(v);b.textContent="Chiudi";b.setAttribute("aria-expanded","true")}
+    catch(err){m.className="msg err";m.textContent=errText(err)}finally{b.disabled=false}return}
   if(b.dataset.archxl){b.disabled=true;try{const s=await R("archivio/"+b.dataset.archxl).once("value"),A=s.val();if(!A){m.className="msg err";m.textContent="Serata non trovata.";return}
       try{await needLib("xlsx")}catch(e){}
       const ok=withArchive(A,()=>exportExcel(A.nome));m.className=ok?"msg ok":"msg err";m.textContent=ok?`Excel di «${A.nome}» scaricato.`:$("e-export-msg").textContent}
