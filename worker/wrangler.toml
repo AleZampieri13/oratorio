@@ -6,6 +6,8 @@ workers_dev = true
 
 [vars]
 PROGETTO = "giovanichef-65d46"
+# database dove il Worker controlla che il telefono abbia una sessione aperta (sessioni/<id>)
+DATABASE = "https://giovanichef-65d46-default-rtdb.europe-west1.firebasedatabase.app"
 VAPID_PUBBLICA = "BA1lBu9iwwVKOFHXMZKrx0_K5qZ663-hHlRw0ERTx93NSgx8qLrSpTlnhOksgW2tySD3-y4UixMLLMiU4Gw3BjY"
 VAPID_SUBJECT = "mailto:oratoriopare@gmail.com"
 ORIGINI = "https://giovanichef.web.app,https://giovanichef.firebaseapp.com,https://giovanichef-65d46.web.app,https://giovanichef-65d46.firebaseapp.com,http://localhost:5520"

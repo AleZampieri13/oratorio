@@ -1,10 +1,26 @@
 /* Avvisi ai camerieri con l'app chiusa (Web Push).
    Il telefono che fa l'azione (uscita, bar, cassa) manda qui le iscrizioni dei camerieri e il testo;
-   questo Worker controlla che sia un telefono dell'app (ID token di Firebase) e spedisce le notifiche.
-   Non legge e non scrive il database. Nessuna libreria esterna: solo WebCrypto. */
+   questo Worker controlla che sia un telefono dell'app (ID token di Firebase) con una sessione aperta
+   (sessioni/<suo id> nel database, scritta solo dopo il PIN o il gettone del cameriere) e spedisce le
+   notifiche solo ai servizi push veri (Google, Mozilla, Apple, Microsoft).
+   Del database legge solo quella sessione, con il token del telefono stesso; non scrive niente.
+   Nessuna libreria esterna: solo WebCrypto. */
 
 const MAX_ISCRIZIONI = 20;
 const enc = new TextEncoder();
+
+/* indirizzi ammessi per le iscrizioni: solo i servizi push dei browser.
+   Esatti: l'host deve essere proprio questo. Suffissi: l'host deve finire così (es. updates.push.services.mozilla.com). */
+const PUSH_ESATTI = ["fcm.googleapis.com", "web.push.apple.com"];
+const PUSH_SUFFISSI = [".push.services.mozilla.com", ".notify.windows.com"];
+function endpointAmmesso(e) {
+  if (typeof e !== "string" || e.length > 1024) return false;
+  let u;
+  try { u = new URL(e); } catch (x) { return false; }
+  if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
+  const h = u.hostname.toLowerCase();
+  return PUSH_ESATTI.includes(h) || PUSH_SUFFISSI.some(x => h.endsWith(x) && h.length > x.length);
+}
 
 export default {
   async fetch(req, env) {
@@ -31,7 +47,9 @@ export default {
     if (!a || !a.length || a.length > MAX_ISCRIZIONI || !titolo || titolo.length > 40 || testo.length > 200)
       return risposta(400, { errore: "richiesta non valida" });
 
-    if (!(await tokenValido(d.token, env.PROGETTO))) return risposta(401, { errore: "telefono non autorizzato" });
+    const uid = await tokenValido(d.token, env.PROGETTO);
+    if (!uid) return risposta(401, { errore: "telefono non autorizzato" });
+    if (!(await sessioneAperta(uid, d.token, env.DATABASE))) return risposta(403, { errore: "nessuna sessione aperta" });
 
     const payload = enc.encode(JSON.stringify({ titolo, testo, tag }));
     const scaduti = [], errori = [];
@@ -39,7 +57,8 @@ export default {
     await Promise.all(a.map(async s => {
       const dove = s && typeof s.endpoint === "string" ? s.endpoint.slice(0, 40) : "?";
       try {
-        if (!s || typeof s.endpoint !== "string" || !s.endpoint.startsWith("https://") || !s.keys) { errori.push(dove + ": iscrizione non valida"); return; }
+        if (!s || !endpointAmmesso(s.endpoint) || !s.keys || typeof s.keys.p256dh !== "string" || typeof s.keys.auth !== "string")
+          { errori.push(dove + ": iscrizione non valida"); return; }
         const r = await spedisci(s, payload, env);
         if (r.status === 404 || r.status === 410) scaduti.push(s.endpoint);
         else if (r.ok) inviati++;
@@ -79,21 +98,35 @@ async function chiaviGoogle() {
   jwksCache = { t: Date.now(), keys: j.keys || [] };
   return jwksCache.keys;
 }
+/* ritorna l'id del telefono (uid) se il token è valido, altrimenti "" */
 async function tokenValido(token, progetto) {
   try {
-    if (typeof token !== "string" || !progetto) return false;
+    if (typeof token !== "string" || !progetto) return "";
     const [h, p, f] = token.split(".");
     if (!h || !p || !f) return false;
     const head = JSON.parse(new TextDecoder().decode(deB64u(h)));
     const c = JSON.parse(new TextDecoder().decode(deB64u(p)));
-    if (head.alg !== "RS256") return false;
+    if (head.alg !== "RS256") return "";
     const now = Math.floor(Date.now() / 1000);
-    if (c.aud !== progetto || c.iss !== "https://securetoken.google.com/" + progetto) return false;
-    if (!(c.exp > now) || !(c.iat <= now + 300) || !c.sub) return false;
+    if (c.aud !== progetto || c.iss !== "https://securetoken.google.com/" + progetto) return "";
+    if (!(c.exp > now) || !(c.iat <= now + 300) || typeof c.sub !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(c.sub)) return "";
     const jwk = (await chiaviGoogle()).find(k => k.kid === head.kid);
-    if (!jwk) return false;
+    if (!jwk) return "";
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, deB64u(f), enc.encode(h + "." + p));
+    return (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, deB64u(f), enc.encode(h + "." + p))) ? c.sub : "";
+  } catch (e) { return ""; }
+}
+/* sessione aperta = sessioni/<uid> esiste e dice chi è (u). Le regole del database la accettano solo con
+   il PIN giusto (o il gettone del cameriere) e la fanno leggere solo al suo telefono: la si legge con il
+   suo stesso token. Se il database non risponde si rifiuta (meglio un avviso perso che uno abusivo). */
+async function sessioneAperta(uid, token, database) {
+  try {
+    const base = String(database || "").trim().replace(/\/+$/, "");
+    if (!base.startsWith("https://")) return false;
+    const r = await fetch(base + "/sessioni/" + encodeURIComponent(uid) + ".json?auth=" + encodeURIComponent(token));
+    if (!r.ok) return false;
+    const v = await r.json();
+    return !!v && typeof v === "object" && typeof v.u === "string" && v.u.length > 0;
   } catch (e) { return false; }
 }
 
