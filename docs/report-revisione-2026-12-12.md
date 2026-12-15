@@ -132,7 +132,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 - P2 – Riepilogo: in alto i piatti contano le porzioni (Pizzoccheri 165), la tabella sotto conta le portate per ordine (Pizzoccheri 55 portati): stessi nomi, numeri che non c'entrano. Scrivere «porzioni» e «ordini». — fatto il 13/12
 - P3 – Cifre senza punto delle migliaia (2564,00 €). — fatto il 15/12
 - P3 – Serate passate: la riga mostra contanti e POS ma non totale e offerte; si può solo scaricare l'Excel o eliminare, non guardare la serata (dal telefono non comodo). — fatto il 15/12
-- P3 – Dopo l'archivio «Tempi della cucina» mostra una tabella di 0 e trattini invece di «Nessun dato».
+- P3 – Dopo l'archivio «Tempi della cucina» mostra una tabella di 0 e trattini invece di «Nessun dato». — fatto il 15/12
 - Nota: nella serata simulata i tempi sono tutti «meno di 1 min» (finti), quindi la tabella dei tempi non si può giudicare qui.
 
 **Vista da computer e tablet**

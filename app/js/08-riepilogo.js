@@ -69,6 +69,8 @@ function timesData(){
 const mins=ms=>ms==null?"—":ms<60000?"meno di 1 min":Math.round(ms/60000)+" min";
 function renderTimes(){
   const rows=timesData();
+  /* niente tempi ancora (inizio serata o dopo l'archivio): una frase invece di una tabella di zeri e trattini */
+  if(!rows.some(r=>r.cook.n||(r.wait&&r.wait.n))){$("e-times").innerHTML='<div class="empty">Nessun dato ancora: i tempi compaiono quando la cucina segna pronto il primo piatto.</div>';return}
   $("e-times").innerHTML=`<table><thead><tr><th></th><th>Piatti</th><th>Preparazione media</th><th>Più lunga</th><th>Attesa al bancone</th><th>Più lunga</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td>${r.tipo==="Reparto"?"Reparto ":""}<b>${esc(r.nome)}</b></td><td>${r.cook.n}</td><td>${mins(r.cook.avg)}</td><td>${mins(r.cook.max)}</td><td>${r.wait?mins(r.wait.avg):""}</td><td>${r.wait?mins(r.wait.max):""}</td></tr>`).join("")+`</tbody></table>`;
 }
