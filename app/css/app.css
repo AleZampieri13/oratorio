@@ -283,6 +283,12 @@ input.bad{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-bg)}
 #u-list .li.two>span.row{flex-wrap:wrap;gap:6px}
 #u-list .li.two .pill{vertical-align:middle}
 #u-list select{min-width:112px;flex:0 0 auto}
+/* riga compatta: nome e stato a sinistra, «Libera» e «Altro» a destra; le altre azioni si aprono sotto */
+#u-list .li.urow{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:6px 0}
+#u-list .urow>.uquick{flex-wrap:nowrap}
+#u-list .urow>.uacts{grid-column:1/-1}
+#u-list .urow .btn.small{min-height:44px}
+#u-list .urow .pill{white-space:normal;text-wrap:balance;max-width:100%}
 .li .tag{color:var(--muted);font-size:.9rem;white-space:nowrap}
 .srow .sub{color:var(--muted);font-size:.9rem}
 .extra-chip{background:var(--ready-bg);color:var(--ready)}

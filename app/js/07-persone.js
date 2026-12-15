@@ -38,12 +38,15 @@ function renderUsers(){
       <span class="row"><button class="btn small primary" data-save="${esc(u.id)}">Salva</button><button class="btn small" data-cancel="1">Annulla</button></span></div>`;
     const fsel=(u.ruolo==="cameriere"||hasRole(u,"capo"))?`<select data-ufila="${esc(u.id)}" aria-label="Fila di ${esc(u.nome)}" class="sel-sm"><option value="">${u.ruolo!=="cameriere"?"Tutte le file":"Nessuna fila"}</option>${fileList().map(f=>`<option value="${esc(f.id)}" ${u.fila===f.id?"selected":""}>${esc(f.nome)}</option>`).join("")}</select>`:"";
     const cam=u.ruolo==="cameriere";
-    const acts=fsel+(cam?(u.entrato?`<button class="btn small" data-free="${esc(u.id)}">Libera</button>`:""):`<button class="btn small" data-editpin="${esc(u.id)}">Cambia PIN</button>${hasRole(S.me,"master")?`<button class="btn small" data-roles="${esc(u.id)}">Ruoli</button>`:""}${hasRole(S.me,"master")&&hasRepRole(u)&&repList().length?`<button class="btn small" data-reps="${esc(u.id)}">Reparto</button>`:""}`);
-    const ur=hasRepRole(u)?userReps(u):[];
-    const st=cam?(u.entrato?'<span class="pill ok">entrato</span>':'<span class="pill no">non entrato</span>'):`<span class="pill wait">${esc(rolesLbl(u))}${ur.length?" · "+esc(ur.map(repNome).join(", ")):hasRepRole(u)&&repList().length?" · tutti i reparti":""}</span>`;
-    return `<div class="li plain two"><span><b>${esc(u.nome)}</b> ${st}${self?' <span class="label">(tu)</span>':""}</span>
-      <span class="row">${acts}<button class="btn small" data-rename="${esc(u.id)}">Rinomina</button>
-      <button class="btn small danger" data-deluser="${esc(u.id)}" ${self?"disabled":""}>Rimuovi</button></span></div>`}).join("");
+    /* in vista solo «Libera» (serve durante la serata); fila, PIN, ruoli, reparto, nome e rimozione stanno dietro «Altro» */
+    const more=S.moreUser===u.id;
+    const acts=fsel+(cam?"":`<button class="btn small" data-editpin="${esc(u.id)}">Cambia PIN</button>${hasRole(S.me,"master")?`<button class="btn small" data-roles="${esc(u.id)}">Ruoli</button>`:""}${hasRole(S.me,"master")&&hasRepRole(u)&&repList().length?`<button class="btn small" data-reps="${esc(u.id)}">Reparto</button>`:""}`);
+    const ur=hasRepRole(u)?userReps(u):[],fl=u.fila&&fileList().some(f=>f.id===u.fila)?" · "+esc(filaNome(u.fila)):"";
+    const st=cam?(u.entrato?`<span class="pill ok">entrato${fl}</span>`:`<span class="pill no">non entrato${fl}</span>`):`<span class="pill wait">${esc(rolesLbl(u))}${ur.length?" · "+esc(ur.map(repNome).join(", ")):hasRepRole(u)&&repList().length?" · tutti i reparti":""}${hasRole(u,"capo")?fl:""}</span>`;
+    return `<div class="li plain two urow"><span class="uinfo"><b>${esc(u.nome)}</b> ${st}${self?' <span class="label">(tu)</span>':""}</span>
+      <span class="row uquick">${cam&&u.entrato?`<button class="btn small" data-free="${esc(u.id)}">Libera</button>`:""}<button class="btn small" data-umore="${esc(u.id)}" aria-expanded="${more}">${more?"Chiudi ▴":"Altro ▾"}</button></span>
+      ${more?`<span class="row uacts">${acts}<button class="btn small" data-rename="${esc(u.id)}">Rinomina</button>
+      <button class="btn small danger" data-deluser="${esc(u.id)}" ${self?"disabled":""}>Rimuovi</button></span>`:""}</div>`}).join("");
 }
 function umsg(t,ok){const m=$("u-msg");m.className="msg "+(ok?"ok":"err");m.textContent=t}
 $("u-list").addEventListener("change",async e=>{const s=e.target.closest("select[data-ufila]");if(!s)return;const u=S.users.find(x=>x.id===s.dataset.ufila);if(!canManage(u))return;
@@ -105,6 +108,7 @@ $("u-newjoin").addEventListener("click",async()=>{
 $("u-list").addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.cancel){S.editUser=null;renderUsers();return}
+  if(t.dataset.umore){S.moreUser=S.moreUser===t.dataset.umore?null:t.dataset.umore;renderUsers();const nb=document.querySelector(`#u-list [data-umore="${t.dataset.umore}"]`);if(nb)nb.focus();return}
   const id=t.dataset.editpin||t.dataset.rename||t.dataset.deluser||t.dataset.save||t.dataset.free||t.dataset.roles||t.dataset.reps;
   const u=S.users.find(x=>x.id===id);if(!canManage(u))return;
   try{
