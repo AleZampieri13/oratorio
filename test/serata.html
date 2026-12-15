@@ -682,7 +682,8 @@ async function closing(){
   await waitFor(()=>!rawDb().gettoni&&!vals(db().config.utenti).some(u=>u.entrato||u.token),3000,"codici dei camerieri azzerati").catch(()=>null);
   {const raw=rawDb(),cams=vals(db().config.utenti).filter(u=>u.ruolo==="cameriere");
    check(!raw.gettoni&&cams.every(u=>!u.entrato&&!u.token),"Nuovo evento: i codici dei camerieri sono azzerati (rientrano dal QR)",JSON.stringify({gettoni:Object.keys(raw.gettoni||{}).length,entrati:cams.filter(u=>u.entrato).length}))}
-  await sleep(STEP*3);check(CAM.slice(0,3).every(c=>!q(c.dev,"#v-login").hidden||!q(c.dev,"#v-join").hidden),"Nuovo evento: i camerieri della serata escono dall'app",CAM.slice(0,3).map(c=>c.dev).join());
+  await waitFor(()=>CAM.slice(0,3).every(c=>!q(c.dev,"#v-finita").hidden),STEP*6,"«La serata è finita» ai camerieri").catch(()=>null);
+  check(CAM.slice(0,3).every(c=>!q(c.dev,"#v-finita").hidden),"Nuovo evento: i camerieri entrati dal QR vedono «La serata è finita» (non la scelta col PIN)",CAM.slice(0,3).map(c=>c.dev+": "+(["v-finita","v-login","v-join"].find(v=>!q(c.dev,"#"+v).hidden)||"altro")).join(", "));
   check(idx&&idx.nome==="Serata simulata "+ORDERS&&idx.ordini===nOrd&&Math.abs(idx.contanti-totC)<.01&&Math.abs(idx.pos-totP)<.01,`Archivio: «${idx&&idx.nome}» con ${idx&&idx.ordini} ordini e gli stessi incassi`);
   await click("master","#e-arch-load");await waitFor(()=>q("master","#e-arch [data-archxl]"),3000).catch(()=>null);
   await click("master","#e-arch [data-archxl]");await waitFor(()=>R.excel,3000).catch(()=>null);
