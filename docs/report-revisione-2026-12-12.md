@@ -137,7 +137,7 @@ Al momento dello stop la serata simulata aveva 34 ok e **1 non ok**: «Modifica 
 
 **Vista da computer e tablet**
 - P2 – Camerieri (master, capo camerieri) al computer: una colonna sola di 640 px al centro; 20 schede = 8.800 px. Il bar usa già 3 colonne: farlo anche qui. — fatto il 13/12
-- P3 – Al tablet l'intestazione con le schede è alta 173 px.
+- P3 – Al tablet l'intestazione con le schede è alta 173 px. — fatto il 15/12
 
 **Notifiche push: non provate**
 - Nella copia di prova non partono mai: `pushPronto()` (12-notifiche.js) richiede `https:`, e il server di prova è `http://localhost`. Vanno provate sul sito vero (giovanichef.web.app) con due telefoni (Android con Chrome e iPhone con l'app sulla schermata Home), oppure servendo la prova in https.

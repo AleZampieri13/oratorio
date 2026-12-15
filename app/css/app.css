@@ -782,6 +782,13 @@ ul.kitems li:has(.kscq) .kbtn{grid-column:2}
   .tabs.many{gap:4px}
   .tabs.many button{font-size:.8125rem;letter-spacing:-.01em;padding:6px 1px;min-height:44px}
 }
+/* intestazione da tablet e computer: master (più di 4 schede) su una riga sola, larghe quanto la scritta; meno spazio sopra e sotto */
+@media (min-width:761px){
+  header.top{padding-block:8px}
+  .tabs{margin-top:8px}
+  .tabs.many{display:flex;gap:4px}
+  .tabs.many button{flex:1 1 auto;padding-inline:4px}
+}
 /* Correggi (ordine già in cucina): un piatto per riga con «Togli» / «Rimetti»; tolto = barrato */
 .fixrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fixrow.off>span{color:var(--muted)}
